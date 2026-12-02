@@ -14,6 +14,8 @@ import { EVIDENCE_TEST, SESSIONS, stageOf } from "@/lib/curriculum";
 import { contentOf, quizOf, type SessionContent } from "@/lib/session-content";
 import { extraOf, PROFILE_ITEMS, type AiUse } from "@/lib/session-extra";
 import { resourcesOf, SMARTEDU_URL } from "@/lib/resources";
+import { ideologyOf } from "@/lib/ideology";
+import { FDE_PROJECTS } from "@/lib/fde-projects";
 
 type Answer = { session_no: number; item_key: string; answer: Record<string, unknown>; score: number | null };
 type Round = { id: string; round_no: number; phase: string; plan: string; do_note: string; check_result: string | null; check_basis: string; act_note: string };
@@ -86,6 +88,15 @@ export default function SessionPage() {
         {quizOf(no).length > 0 && <Block n="P" title="前测" color={st.color}><Quiz no={no} kind="pre" done={got("quiz_pre")} onSaved={load} /></Block>}
 
         <Block n="P" title={s.type === "lab" ? "参与 · PDCA 闯关" : "参与 · 课堂任务"} color={st.color}>
+          {no === 5 && (
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>📋 本学期 5 个 FDE 真实项目需求单（队长到“我的团队”领取）</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 8 }}>
+                {FDE_PROJECTS.map((p) => <div key={p.key} style={{ padding: 10, borderRadius: 8, background: "var(--card2)", border: "1px solid var(--line)", fontSize: 14.5, lineHeight: 1.65 }}><b style={{ fontSize: 15.5 }}>{p.icon} {p.name}</b><div>需求方：{p.client}</div><div>场景：{p.scene}</div><div style={{ color: "var(--mut)" }}>思政：{p.ideology}</div></div>)}
+              </div>
+              <Link href="/studio" style={{ display: "inline-block", marginTop: 8, fontWeight: 700, color: lift(C.primary) }}>去我的团队领取 →</Link>
+            </div>
+          )}
           {no === 2 && <div style={{ marginBottom: 12 }}><DirectionPick key={JSON.stringify(got("direction")?.answer || {})} saved={got("direction")?.answer as never} onSaved={load} /></div>}
           {ct.tasks.map((t) => <TaskBox key={t.key} no={no} t={t} saved={got(`task:${t.key}`)?.answer.text as string | undefined} onSaved={load} />)}
           {ct.pdca && <PdcaBoard no={no} ct={ct} color={st.color} />}
@@ -100,7 +111,7 @@ export default function SessionPage() {
 
         <Block n="S" title="总结" color={st.color}>
           <div style={{ fontSize: 18, fontWeight: 800, color: lift(st.color), padding: "12px 16px", borderRadius: 12, background: `${st.color}10`, borderLeft: `5px solid ${st.color}`, marginBottom: 12 }}>💡 今天的核心观点：{ct.core}</div>
-          {ex && <div style={{ fontSize: 15.5, lineHeight: 1.7, color: "var(--mut)", margin: "0 0 12px" }}>💭 今天的思考：{ex.values}</div>}
+          <IdeologyCard no={no} saved={got("ideology")?.answer.text as string | undefined} onSaved={load} />
           <Reflect no={no} saved={got("reflect")?.answer.text as string | undefined} onSaved={load} />
           <AiDeclare no={no} saved={got("ai_declare")?.answer as { uses: string[]; judged: string } | undefined} onSaved={load} />
         </Block>
@@ -580,6 +591,32 @@ function AssistCard({ it, onDone }: { it: AssistItem; onDone: () => void }) {
           ) : it.note && <div style={{ fontSize: 14.5, marginTop: 8 }}><b>我的判断：</b>{it.note}</div>}
         </div>
       )}
+    </div>
+  );
+}
+
+/** 课程思政 · 决策情境（沿用演知思政的知识点与思政融入图谱框架）：思政元素、情境、融入方式、思考题，学生可作答 */
+function IdeologyCard({ no, saved, onSaved }: { no: number; saved?: string; onSaved: () => void }) {
+  const r = ideologyOf(no);
+  const [v, setV] = useState(saved || "");
+  const [msg, setMsg] = useState("");
+  useEffect(() => { setV(saved || ""); }, [saved]);
+  if (!r) return null;
+  const save = async () => { setMsg(""); try { await api("/api/me/answer", { body: { session_no: no, item_key: "ideology", answer: { text: v } } }); setMsg("已保存"); onSaved(); } catch (e) { setMsg((e as Error).message); } };
+  return (
+    <div style={{ margin: "0 0 12px", padding: 12, borderRadius: 10, background: "var(--card2)", borderLeft: "4px solid #DC2626" }}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
+        <b style={{ fontSize: 15.5 }}>💭 今天的思考</b><Tag color="#DC2626">{r.element}</Tag><span style={{ fontSize: 14, color: "var(--mut)" }}>{r.short}</span>
+      </div>
+      <div style={{ fontSize: 15, lineHeight: 1.75 }}><b>情境（{r.project}）：</b>{r.scene}</div>
+      <div style={{ fontSize: 14.5, color: "var(--mut)", margin: "4px 0" }}>关联知识：{r.knowledge} · 融入方式：{r.method}</div>
+      <div style={{ fontSize: 15, fontWeight: 700, margin: "6px 0" }}>❓ {r.question}</div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input style={{ ...field, flex: "1 1 300px" }} value={v} onChange={(e) => setV(e.target.value)} placeholder="写下你的判断和理由（可选）" />
+        <Btn small onClick={save}>{saved ? "更新" : "提交"}</Btn>
+        {msg && <span style={{ fontSize: 14, alignSelf: "center", color: msg === "已保存" ? lift(C.ok) : lift(C.danger) }}>{msg}</span>}
+      </div>
+      <div style={{ fontSize: 12.5, color: "var(--mut)", marginTop: 4 }}>来源：{r.source}</div>
     </div>
   );
 }

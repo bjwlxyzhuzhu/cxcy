@@ -151,20 +151,20 @@ export default function AppShell({ title, subtitle, children, actions }: { title
         </div>
       </div>
 
-      <style>{`
+      <style dangerouslySetInnerHTML={{ __html: `
         .app-shell{display:flex;min-height:100vh;background:var(--page)}
-        .app-side{width:232px;flex:none;background:#1E3A8A;color:#DBE4FF;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
-        .app-brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:#fff;padding:0 6px 14px}
-        .app-brand b{display:block;font-size:17px;line-height:1.3}.app-brand small{display:block;font-size:12.5px;color:#B9C6F0}
-        .app-logo{width:38px;height:38px;border-radius:10px;background:#fff;color:#1E3A8A;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+        .app-side{width:232px;flex:none;background:#FFFFFF;color:#0F172A;border-right:1px solid #CBD5E1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
+        .app-brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:#0F172A;padding:0 6px 14px}
+        .app-brand b{display:block;font-size:17px;line-height:1.3}.app-brand small{display:block;font-size:12.5px;color:#334155}
+        .app-logo{width:38px;height:38px;border-radius:10px;background:#1E3A8A;color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
         .app-role{font-size:13px;color:#1E3A8A;background:#DBEAFE;border-radius:999px;padding:2px 12px;align-self:flex-start;margin:0 6px 10px;font-weight:700}
         .app-nav{flex:1;overflow-y:auto}
         .app-group{margin-bottom:14px}
-        .app-group-title{font-size:13px;color:#93A7E0;padding:4px 10px}
-        .app-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#E0E8FF;text-decoration:none;font-size:16px;margin:2px 0}
-        .app-link:hover{background:#2E4BA8}
-        .app-link.on{background:#fff;color:#1E3A8A;font-weight:700}
-        .app-galaxy{font-size:13.5px;color:#B9C6F0;text-decoration:none;padding:8px 10px;border-top:1px solid #34509E}
+        .app-group-title{font-size:13px;color:#334155;padding:4px 10px;font-weight:700}
+        .app-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#0F172A;text-decoration:none;font-size:16px;margin:2px 0}
+        .app-link:hover{background:#E0E7FF}
+        .app-link.on{background:#1E3A8A;color:#fff;font-weight:700}
+        .app-galaxy{font-size:13.5px;color:#334155;text-decoration:none;padding:8px 10px;border-top:1px solid #CBD5E1}
         .app-main{flex:1;min-width:0;display:flex;flex-direction:column}
         .app-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line);padding:16px 28px;position:sticky;top:0;z-index:20}
         .app-title{font-size:24px;font-weight:800;color:#111827;line-height:1.3}
@@ -172,20 +172,19 @@ export default function AppShell({ title, subtitle, children, actions }: { title
         .app-content{padding:22px 28px 40px;max-width:1440px;width:100%}
         .app-foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
         .app-shell.hud{background:transparent}
-        .hud .app-main{background:linear-gradient(90deg,rgba(2,6,23,.55),rgba(2,6,23,.25))} /* 压暗背景世界，保证面板文字清晰 */
-        .hud .app-side{background:rgba(2,6,23,.84);backdrop-filter:blur(10px);border-right:1px solid rgba(74,222,128,.25)}
-        .hud .app-logo{background:#4ADE80;color:#052E16}
-        .hud .app-brand small{color:#94A3B8}
-        .hud .app-role{background:rgba(74,222,128,.15);color:#4ADE80}
-        .hud .app-group-title{color:#94A3B8;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
-        .hud .app-link{color:#E2E8F0;border-radius:4px}
-        .hud .app-link:hover{background:rgba(74,222,128,.14)}
-        .hud .app-link.on{background:#4ADE80;color:#052E16}
-        .hud .app-galaxy{border-top-color:rgba(148,163,184,.25)}
-        .hud .app-top{background:rgba(2,6,23,.74);backdrop-filter:blur(10px);border-bottom:1px solid rgba(74,222,128,.25)}
-        .hud .app-title{color:#fff}
-        .hud .app-title::before{content:"AI PARK · ";font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:2px;color:#4ADE80;vertical-align:middle}
-        .hud .app-foot{color:#CBD5E1;text-shadow:0 1px 2px #000}
+        .hud .app-main{background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.25))} /* 浅色薄纱：背景世界淡一点，面板文字更清楚 */
+        .hud .app-side{background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-right:1px solid #CBD5E1}
+        .hud .app-top{background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid #CBD5E1}
+        .hud .app-title::before{content:"AI PARK · ";font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:2px;color:#0E7490;vertical-align:middle}
+        .hud .app-foot{color:#334155}
+        html.big .app-side{width:340px}
+        html.big .app-brand b{font-size:32px}html.big .app-brand small{font-size:32px}
+        html.big .app-logo{width:60px;height:60px;font-size:34px}
+        html.big .app-role,html.big .app-group-title,html.big .app-galaxy,html.big .app-sub,html.big .app-foot{font-size:32px}
+        html.big .app-link{font-size:32px;padding:12px 14px}
+        html.big .app-link svg{width:30px;height:30px}
+        html.big .app-title{font-size:40px}
+        html.big .app-top{padding:18px 28px}
         @media (max-width:900px){
           .app-shell{flex-direction:column}
           .app-side{width:auto;height:auto;position:static;padding:10px 12px}
@@ -194,7 +193,7 @@ export default function AppShell({ title, subtitle, children, actions }: { title
           .app-link{white-space:nowrap;font-size:15px;padding:8px 10px}
           .app-top{padding:12px 16px;position:static}.app-content{padding:16px}
         }
-      `}</style>
+      ` }} />
     </div>
   );
 }

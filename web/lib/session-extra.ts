@@ -3,6 +3,7 @@
 //   · AI 应用标注：教案与课件须“明确标注其应用环节、设计目的、操作流程及预期效果”；
 //   · 课程思政：利用人工智能技术呈现课程思政元素，引导学生树立正确的技术伦理观、社会责任感，培养负责任的创新精神。
 import { SESSIONS } from "./curriculum";
+import { ideologyOf } from "./ideology";
 
 export type AiUse = { phase: "课前" | "课中" | "课后"; tool: string; purpose: string; steps: string; expect: string; scene: string };
 export type SessionExtra = { pre: string; post: string; values: string; ai: AiUse[] };
@@ -69,7 +70,9 @@ export function extraOf(no: number): SessionExtra | null {
   const s = SESSIONS.find((x) => x.no === no);
   const p = PRE[no];
   if (!s || !p) return null;
-  return { pre: p[0], post: p[1], values: p[2], ai: OVERRIDE[no] || (s.type === "lab" ? LAB_AI(no) : THEORY_AI(no)) };
+  // 课程思政以“课程思政融入图谱”（lib/ideology.ts，沿用演知思政框架）为准
+  const ide = ideologyOf(no);
+  return { pre: p[0], post: p[1], values: ide ? `${ide.element}：${ide.short}` : p[2], ai: OVERRIDE[no] || (s.type === "lab" ? LAB_AI(no) : THEORY_AI(no)) };
 }
 
 /** 第 1 次课学情问卷（李克特 5 级：1 很不符合 … 5 很符合）。用于“基于数据的学情分析”，不计分。 */

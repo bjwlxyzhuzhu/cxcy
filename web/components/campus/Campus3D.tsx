@@ -42,7 +42,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setClearColor("#0F1A2E"); // 夜间监控屏：与共享 3D 世界的夜景一致
+    renderer.setClearColor("#EEF2F7");
     el.appendChild(renderer.domElement);
     const labels = new CSS2DRenderer();
     labels.setSize(W(), H());
@@ -74,7 +74,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     };
 
     // 地面与中央广场（教师讲台）
-    const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#1B2840"), false);
+    const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#E7ECF3"), false);
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; scene.add(ground);
     const plaza = mesh(geo(new THREE.CylinderGeometry(4.2, 4.4, 0.4, 48)), mat("#FFFFFF"));
     plaza.position.y = 0.2; scene.add(plaza);
@@ -87,7 +87,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     const R = n <= 6 ? 12 : n <= 10 ? 15 : 18;
     type Pad = { id: string; group: THREE.Group; top: THREE.Mesh; base: THREE.Color; people: THREE.Group[]; lamps: THREE.Mesh[]; current: number; active: boolean; marker?: THREE.Mesh; pos: THREE.Vector3 };
     const pads: Pad[] = [];
-    const roadMat = mat("#334155");
+    const roadMat = mat("#D6DEE9");
     teams.forEach((t, i) => {
       const a = (i / n) * Math.PI * 2 - Math.PI / 4;
       const pos = new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R);
@@ -296,6 +296,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
         .campus-tag.muted{cursor:default;font-size:13px;color:#475569}
         .campus-tag.warn{border:2px solid #F97316}
         .campus-tag i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#C2410C}
+        html.big .campus-tag b,html.big .campus-tag span,html.big .campus-tag i,html.big .campus-tag.muted{font-size:32px}
       `}</style>
     </div>
   );

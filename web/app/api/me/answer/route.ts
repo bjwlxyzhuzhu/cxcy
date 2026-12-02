@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     const arr = Array.isArray(b.answer) ? b.answer.map((x) => Math.round(Number(x))) : [];
     if (arr.length !== PROFILE_ITEMS.length || arr.some((x) => !(x >= 1 && x <= 5))) return NextResponse.json({ error: "请完成全部题目" }, { status: 400 });
     answer = Object.fromEntries(PROFILE_ITEMS.map((it, i) => [it.key, arr[i]]));
-  } else if (key === "pre_task" || key === "post_task") {
+  } else if (key === "pre_task" || key === "post_task" || key === "ideology") {
     const text = String((b.answer as { text?: string })?.text || "").trim().slice(0, 1500);
     if (text.length < 5) return NextResponse.json({ error: "至少写 5 个字" }, { status: 400 });
     answer = { text };

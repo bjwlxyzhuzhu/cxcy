@@ -6,6 +6,7 @@ import LearnChrome from "../learn/LearnChrome";
 import { box, field, lab, Btn, Tag, api } from "@/components/arena/ui";
 import RadarChart from "../apply/RadarChart";
 import FdePanel from "@/components/fde/FdePanel";
+import { FDE_PROJECTS } from "@/lib/fde-projects";
 import { STEP_GUIDE, STEP_STATUS_LABEL, STEP_GEN, STEP_ARTIFACT, getCurrentProject, setCurrentProject, type StepStatus } from "@/lib/ontology/pipeline";
 
 type ProjectItem = { id: string; name: string; role: string; members: number };
@@ -122,6 +123,7 @@ export default function StudioPage() {
           </div>
           {msg && <div style={{ fontSize: 14.5, color: `color-mix(in srgb, ${msg.startsWith("✓") ? "#15803D" : "#B91C1C"}, #fff var(--lift, 0%))`, marginBottom: 10 }}>{msg}</div>}
 
+          <ClaimFde onClaimed={async (id) => { setCurrentProject(id); await loadProjects(); setPid(id); }} />
           {pid && <FdePanel key={pid} projectId={pid} />}
           {!pid && <div style={{ ...box, fontSize: 14.5, color: "var(--mut)" }}>先由队长新建一个项目，再在上方“添加队友”里按学号把队友拉进来。</div>}
 
@@ -262,5 +264,36 @@ export default function StudioPage() {
         </>
       )}
     </LearnChrome>
+  );
+}
+
+/** 领取 FDE 真实项目（第 5 次课）：队长点一下即新建团队项目并预填任务书，再添加队友 */
+function ClaimFde({ onClaimed }: { onClaimed: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState("");
+  const claim = async (key: string) => {
+    setMsg("");
+    try { const r = await api<{ id: string; existed?: boolean }>("/api/fde", { body: { action: "claim", key } }); setMsg(r.existed ? "你已经领取过这个项目" : "✓ 已领取，请在上方添加队友，并在任务书里和需求方商定验收标准"); onClaimed(r.id); setOpen(false); }
+    catch (e) { setMsg((e as Error).message); }
+  };
+  return (
+    <div style={{ ...box, marginBottom: 14 }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <b style={{ fontSize: 16 }}>FDE 真实项目库</b><span style={{ fontSize: 14.5, color: "var(--mut)" }}>5 个来自真实需求方的项目，第 5 次课由队长领取立项</span>
+        <span style={{ marginLeft: "auto" }}><Btn small ghost onClick={() => setOpen(!open)}>{open ? "收起" : "查看并领取"}</Btn></span>
+      </div>
+      {msg && <div style={{ marginTop: 6, fontSize: 14.5, color: msg.startsWith("✓") ? "#15803D" : "#B45309" }}>{msg}</div>}
+      {open && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 10, marginTop: 10 }}>
+          {FDE_PROJECTS.map((p) => (
+            <div key={p.key} style={{ padding: 12, borderRadius: 10, background: "var(--card2)", border: "1px solid var(--line)" }}>
+              <b style={{ fontSize: 16 }}>{p.icon} {p.name}</b>
+              <div style={{ fontSize: 14.5, lineHeight: 1.7, marginTop: 4 }}><div>需求方：{p.client}</div><div>场景：{p.scene}</div><div style={{ color: "var(--mut)" }}>{p.need}</div><div style={{ color: "var(--mut)" }}>区域：{p.region} · 思政：{p.ideology}</div></div>
+              <div style={{ marginTop: 8 }}><Btn small onClick={() => claim(p.key)}>领取这个项目</Btn></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
