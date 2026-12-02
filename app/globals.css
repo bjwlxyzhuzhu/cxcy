@@ -18,11 +18,11 @@
 /* 沉浸式页面（星系展示、创业星舰、对局大屏）保留深色 */
 .theme-dark{--ink:#eef1fb;--mut:#9aa6c8;--cyan:#22d3ee;--violet:#7c5cff;--magenta:#ff5cf0;--line:rgba(255,255,255,.12);--card:rgba(255,255,255,.04);--page:#05060f;color:var(--ink)}
 /* HUD 主题（2026-11-28）：共享 3D 世界上的深色玻璃面板，游戏界面风格；字号与对比度仍按 ≥16px、≥4.5:1 */
-.theme-hud{--page:transparent;--card:rgba(10,18,36,.9);--card2:rgba(30,41,59,.78);--track:rgba(148,163,184,.2);--field:rgba(2,6,23,.75);
-  --line:rgba(148,163,184,.3);--line-strong:rgba(148,163,184,.5);--ink:#F1F5F9;--mut:#B4C0D4;--lift:58%;--cyan:#22D3EE;--violet:#A78BFA;
-  --shadow:0 10px 30px rgba(0,0,0,.35);color:var(--ink)}
+.theme-hud{--page:transparent;--card:rgba(255,255,255,.95);--card2:#F1F5F9;--track:#E2E8F0;--field:#FFFFFF;
+  --line:#CBD5E1;--line-strong:#94A3B8;--ink:#0F172A;--mut:#334155;--lift:0%;--cyan:#0E7490;--violet:#5B21B6;
+  --shadow:0 2px 10px rgba(15,23,42,.10);color:var(--ink)}
 .theme-hud section{backdrop-filter:blur(8px)}
-.theme-hud select option{background:#0F172A;color:#F1F5F9}
+.theme-hud select option{background:#fff;color:#0F172A}
 .theme-hud input,.theme-hud textarea,.theme-hud select{color:var(--ink)}
 .theme-hud a{color:inherit}
 /* 打印（成长报告另存 PDF 等）：一律白底黑字，不打印 3D 世界与外壳 */
@@ -191,4 +191,68 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:24px 0;border-t
 .bt-roster{flex-direction:row;overflow-x:auto;padding-bottom:4px}
 .bt-roster>*{flex-shrink:0}
 .bt-roster .bt-rhead{display:none}
+}
+
+/* ===== 评审大字模式（html.big，默认开启）：所有文字不小于 32px（24pt），标题按比例放大；学生可在右下角切回标准字号 ===== */
+@media screen{
+html.big body{font-size:32px}
+html.big button,html.big input,html.big select,html.big textarea,html.big option{font-size:32px}
+html.big h1,html.big h2,html.big h3{font-size:40px!important}
+html.big [style*="font-size: 9px"],html.big [style*="font-size:9px"]{font-size:32px!important}
+html.big [style*="font-size: 9.5px"],html.big [style*="font-size:9.5px"]{font-size:32px!important}
+html.big [style*="font-size: 10px"],html.big [style*="font-size:10px"]{font-size:32px!important}
+html.big [style*="font-size: 10.5px"],html.big [style*="font-size:10.5px"]{font-size:32px!important}
+html.big [style*="font-size: 11px"],html.big [style*="font-size:11px"]{font-size:32px!important}
+html.big [style*="font-size: 11.5px"],html.big [style*="font-size:11.5px"]{font-size:32px!important}
+html.big [style*="font-size: 12px"],html.big [style*="font-size:12px"]{font-size:32px!important}
+html.big [style*="font-size: 12.5px"],html.big [style*="font-size:12.5px"]{font-size:32px!important}
+html.big [style*="font-size: 13px"],html.big [style*="font-size:13px"]{font-size:32px!important}
+html.big [style*="font-size: 13.5px"],html.big [style*="font-size:13.5px"]{font-size:32px!important}
+html.big [style*="font-size: 14px"],html.big [style*="font-size:14px"]{font-size:32px!important}
+html.big [style*="font-size: 14.5px"],html.big [style*="font-size:14.5px"]{font-size:32px!important}
+html.big [style*="font-size: 15px"],html.big [style*="font-size:15px"]{font-size:32px!important}
+html.big [style*="font-size: 15.5px"],html.big [style*="font-size:15.5px"]{font-size:32px!important}
+html.big [style*="font-size: 16px"],html.big [style*="font-size:16px"]{font-size:32px!important}
+html.big [style*="font-size: 16.5px"],html.big [style*="font-size:16.5px"]{font-size:32px!important}
+html.big [style*="font-size: 17px"],html.big [style*="font-size:17px"]{font-size:32px!important}
+html.big [style*="font-size: 18px"],html.big [style*="font-size:18px"]{font-size:32px!important}
+html.big [style*="font-size: 19px"],html.big [style*="font-size:19px"]{font-size:32px!important}
+html.big [style*="font-size: 20px"],html.big [style*="font-size:20px"]{font-size:32px!important}
+html.big [style*="font-size: 21px"],html.big [style*="font-size:21px"]{font-size:32px!important}
+html.big [style*="font-size: 22px"],html.big [style*="font-size:22px"]{font-size:32px!important}
+html.big [style*="font-size: 24px"],html.big [style*="font-size:24px"]{font-size:32px!important}
+html.big [style*="font-size: 26px"],html.big [style*="font-size:26px"]{font-size:35px!important}
+html.big [style*="font-size: 27px"],html.big [style*="font-size:27px"]{font-size:36px!important}
+html.big [style*="font-size: 28px"],html.big [style*="font-size:28px"]{font-size:38px!important}
+html.big [style*="font-size: 30px"],html.big [style*="font-size:30px"]{font-size:40px!important}
+html.big [style*="font-size: 32px"],html.big [style*="font-size:32px"]{font-size:43px!important}
+html.big [style*="font-size: 34px"],html.big [style*="font-size:34px"]{font-size:46px!important}
+html.big [style*="font-size: 36px"],html.big [style*="font-size:36px"]{font-size:49px!important}
+html.big [style*="font-size: 38px"],html.big [style*="font-size:38px"]{font-size:51px!important}
+html.big [style*="font-size: 40px"],html.big [style*="font-size:40px"]{font-size:54px!important}
+html.big [style*="font-size: 44px"],html.big [style*="font-size:44px"]{font-size:59px!important}
+html.big [style*="font-size: 46px"],html.big [style*="font-size:46px"]{font-size:62px!important}
+html.big [style*="font-size: 50px"],html.big [style*="font-size:50px"]{font-size:68px!important}
+html.big [style*="font-size: 54px"],html.big [style*="font-size:54px"]{font-size:73px!important}
+html.big [style*="font-size: 64px"],html.big [style*="font-size:64px"]{font-size:86px!important}
+html.big [style*="font-size: 74px"],html.big [style*="font-size:74px"]{font-size:100px!important}
+html.big svg text[font-size="12"]{font-size:23px}
+html.big svg text[font-size="12.5"]{font-size:24px}
+html.big svg text[font-size="13"]{font-size:25px}
+html.big svg text[font-size="14"]{font-size:27px}
+html.big svg text[font-size="26"]{font-size:40px}
+/* 大字模式下版心按 1.4 倍放宽，避免 32px 文字在窄栏里挤成一列 */
+html.big [style*="max-width: 180px"],html.big [style*="max-width:180px"]{max-width:252px!important}
+html.big [style*="max-width: 220px"],html.big [style*="max-width:220px"]{max-width:308px!important}
+html.big [style*="max-width: 260px"],html.big [style*="max-width:260px"]{max-width:364px!important}
+html.big [style*="max-width: 280px"],html.big [style*="max-width:280px"]{max-width:392px!important}
+html.big [style*="max-width: 360px"],html.big [style*="max-width:360px"]{max-width:504px!important}
+html.big [style*="max-width: 620px"],html.big [style*="max-width:620px"]{max-width:868px!important}
+html.big [style*="max-width: 780px"],html.big [style*="max-width:780px"]{max-width:1092px!important}
+html.big [style*="max-width: 820px"],html.big [style*="max-width:820px"]{max-width:1148px!important}
+html.big [style*="max-width: 860px"],html.big [style*="max-width:860px"]{max-width:1204px!important}
+html.big [style*="max-width: 1000px"],html.big [style*="max-width:1000px"]{max-width:1400px!important}
+html.big [style*="max-width: 1080px"],html.big [style*="max-width:1080px"]{max-width:1512px!important}
+html.big [style*="max-width: 1180px"],html.big [style*="max-width:1180px"]{max-width:1652px!important}
+html.big .app-content{max-width:none}
 }

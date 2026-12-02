@@ -11,7 +11,7 @@ import { SESSIONS, STAGES } from "@/lib/curriculum";
 type Step = { t: string; d: React.ReactNode };
 const NAV = [
   ["start", "1 第一次登录"], ["map", "2 认识平台"], ["class", "3 每次课怎么上"], ["lab", "4 上机课 PDCA 闯关"], ["team", "5 组队与项目"],
-  ["works", "6 提交作品"], ["tests", "7 问卷与测验"], ["ai", "8 AI 使用规范"], ["open", "9 公开课当天"], ["plaza", "作品广场"], ["award", "10 参赛获奖登记"], ["faq", "11 常见问题"],
+  ["works", "6 提交作品"], ["tests", "7 问卷与测验"], ["ai", "8 AI 使用规范"], ["fde", "FDE 项目与本体验证"], ["open", "9 公开课当天"], ["plaza", "作品广场"], ["award", "10 参赛获奖登记"], ["faq", "11 常见问题"],
 ];
 
 function Steps({ items }: { items: Step[] }) {
@@ -37,7 +37,7 @@ export default function GuidePage() {
         <Section>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <b style={{ fontSize: 16 }}>目录</b>
-            {NAV.map(([id, l]) => <a key={id} href={`#${id}`} style={{ fontSize: 14.5, color: "#22D3EE", textDecoration: "none", border: "1px solid var(--line)", borderRadius: 999, padding: "3px 10px" }} className="no-print">{l}</a>)}
+            {NAV.map(([id, l]) => <a key={id} href={`#${id}`} style={{ fontSize: 14.5, color: "#0E7490", textDecoration: "none", border: "1px solid var(--line)", borderRadius: 999, padding: "3px 10px" }} className="no-print">{l}</a>)}
             <button onClick={() => window.print()} className="no-print" style={{ marginLeft: "auto", fontSize: 14.5, fontWeight: 700, background: C.primary, color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", cursor: "pointer", fontFamily: "inherit" }}>🖨 打印 / 另存 PDF</button>
           </div>
           <Insight color={C.accent}>一句话记住：每次课都走“课前 → 课中 → 课后”三段；所有结论都要有证据；AI 能帮你讲解、追问、质询，但判断由你自己做。</Insight>
@@ -158,6 +158,16 @@ export default function GuidePage() {
             </div>
           </div>
           <P>每次课的“总结”里都有 <K>AI 使用申报</K>：勾选这次用 AI 做了什么，写一句哪些判断是你自己做的、核对了什么；没用就选“没有使用 AI”。</P>
+        </Section>
+
+        <Section title={<span id="fde">FDE 项目、本体验证与“今天的思考”</span>}>
+          <Steps items={[
+            { t: "领取项目（第 5 次课）", d: "队长打开“项目工作台”，在“FDE 真实项目库”里点“查看并领取”，选 1 个项目。平台会建好项目，并预填任务书里的需求方和场景。需求一栏是要你们去问清楚的问题，不是现成答案。" },
+            { t: "填任务书", d: "在“我的团队 → FDE 真实项目”里把需求、验收标准写清楚，并上传需求方确认的证明（聊天截图、会议记录等）。" },
+            { t: "本体验证", d: "在“本体验证”里输入一个需求方真的会问的问题。平台会列出问题里的关键词，告诉你哪些在本体里找得到、哪些找不到。找不到的就是缺口：去补访谈、测试数据，再认证。至少命中 1 个已认证对象，才算“答得上”。" },
+            { t: "今天的思考", d: "每次课的课次页上有一张“今天的思考”卡片，是一个和项目有关的决策情境。写下你会怎么做、为什么，答案会留在你的成长档案里。" },
+          ]} />
+          <P>本体验证只做提示，不打分；最后由团队和老师判断。</P>
         </Section>
 
         <Section title={<span id="open">9 公开课当天（第 20 次课 · FDE 交付评审会）</span>}>

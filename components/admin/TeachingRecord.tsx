@@ -9,6 +9,7 @@ import { Bars, Insight, C } from "@/components/ui/kit";
 import { downloadCsv } from "./csv";
 import type { Outcomes } from "@/lib/outcomes";
 import { MODEL } from "@/lib/model";
+import { IDEOLOGY, IDEOLOGY_GOAL } from "@/lib/ideology";
 
 type Lesson = { id: string; class: string; unit_no: number; started_at: string; ended_at: string | null; marks: { key: string; label: string; at: string }[] };
 type Data = { scope: string; at: string; lessons: Lesson[]; stepReach: number[]; outcomes: Outcomes; abilities: { key: string; label: string; avg: number }[]; stats: Record<string, number | null> };
@@ -61,6 +62,8 @@ export default function TeachingRecord() {
           <b style={{ fontSize: 15 }}>教学设计 · 44 课时 22 次课（理论 28 + 上机 16）贯穿一件智能体作品的生命线</b>
           <button style={exportBtn} onClick={() => downloadCsv("22次课教学设计", [["次", "课型", "生命线阶段", "课题", "教学方法", "课前", "本次目标", "课后", "课程思政", "核心观点", "留下的学习数据", "完成人数"],
             ...SESSIONS.map((x) => { const ct = contentOf(x.no), ex = extraOf(x.no); return [x.no, x.type === "lab" ? "上机" : "理论", stageOf(x.stage)?.label, x.title + (x.open ? "（公开课）" : ""), x.type === "lab" ? "PDCA 闯关" : "BOPPPS", ex?.pre, ct?.goals.join("；"), ex?.post, ex?.values, ct?.core, x.outputs, d?.outcomes.participation.perSession.find((p) => p.no === x.no)?.done ?? ""]; })])}>导出 CSV</button>
+          <button style={{ ...exportBtn, marginLeft: 0 }} onClick={() => downloadCsv("课程思政融入图谱（演知思政格式）", [["课程思政目标", IDEOLOGY_GOAL], [], ["编号", "课次", "知识点（专业知识关联）", "思政元素", "关联 FDE 项目", "案例 / 决策情境", "融入方式", "检测题 / 思考题", "来源"],
+            ...IDEOLOGY.map((r) => [`K${String(r.no).padStart(2, "0")}`, `第 ${r.no} 次 · ${SESSIONS.find((x) => x.no === r.no)?.title || ""}`, r.knowledge, r.element, r.project, r.scene, r.method, r.question, r.source])])}>导出课程思政融入图谱</button>
           <button style={{ ...exportBtn, marginLeft: 0 }} onClick={() => downloadCsv("AI应用标注表（教案课件用）", [["次", "课题", "环节", "AI 工具", "对应情境", "设计目的", "操作流程", "预期效果"],
             ...SESSIONS.flatMap((x) => (extraOf(x.no)?.ai || []).map((u) => [x.no, x.title, u.phase, u.tool, u.scene, u.purpose, u.steps, u.expect]))])}>导出 AI 应用标注表</button>
         </div>

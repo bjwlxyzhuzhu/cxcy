@@ -278,7 +278,7 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     /** 切换场景：白天全景 / 推近某栋楼 / 荣誉馆 / 夜空星环 / 指挥中心；镜头平滑飞过去 */
     const apply = (sc: WorldScene, sel: string | null, m: ParkMode, inter: boolean) => {
 
-      const night = m === "night" || sc.kind === "night" || sc.kind === "command";
+      const night = m === "night"; // 只有学生在园区页主动选“夜间”才变暗；教师与后台场景一律白天（背景不用深色）
       renderer.setClearColor(night ? "#0B1220" : "#8EDB6A");
       hemi.intensity = night ? 0.35 : 1.8; sun.intensity = night ? 0.25 : 1.6;
       for (const g of glow) g.emissiveIntensity = night ? 1.1 : 0;
@@ -384,17 +384,18 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
 
   return (
     <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, isolation: "isolate" }}>
-      <style>{`
-        .pk-tag{position:relative;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.88);border-left:4px solid var(--c);color:#F8FAFC;padding:6px 12px;border-radius:3px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+      <style dangerouslySetInnerHTML={{ __html: `
+        .pk-tag{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.96);border:1px solid #CBD5E1;border-left:4px solid var(--c);color:#0F172A;padding:6px 12px;border-radius:3px;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(15,23,42,.18)}
         .pk-tag::after{content:"";position:absolute;left:-4px;top:100%;width:2px;height:40px;background:var(--c);opacity:.85}
-        .pk-tag i{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:13px;color:var(--c)}
+        .pk-tag i{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--c) 65%,#000)}
         .pk-tag b{font-size:15px;font-weight:700}
-        .pk-tag em{font-style:normal;color:#4ADE80;font-weight:900}
+        html.big .pk-tag b{font-size:32px} html.big .pk-tag i{font-size:32px} html.big .pk-me{font-size:32px}
+        .pk-tag em{font-style:normal;color:#15803D;font-weight:900}
         .pk-tag.cur{box-shadow:0 0 0 2px #FACC15,0 0 18px rgba(250,204,21,.7);animation:pkp 1.6s ease-in-out infinite}
         .pk-off .pk-tag{pointer-events:none!important;cursor:default}
         .pk-me{background:#EA580C;color:#fff;font-weight:800;font-size:12px;padding:1px 8px;border-radius:999px}
         @keyframes pkp{0%,100%{box-shadow:0 0 0 2px #FACC15,0 0 10px rgba(250,204,21,.4)}50%{box-shadow:0 0 0 2px #FACC15,0 0 24px rgba(250,204,21,.9)}}
-      `}</style>
+      ` }} />
     </div>
   );
 }
