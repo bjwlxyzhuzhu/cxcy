@@ -99,7 +99,7 @@ export default function RingPage() {
 
   return (
     <AppShell title="星环开场" subtitle={cr ? `第 ${cr.no} 次 · ${cr.title}${cr.open ? " · 公开课" : ""}` : "本班作品与智能体、师生协同全景"} actions={actions}>
-    <div ref={stage} style={{ position: "relative", height: "max(600px, calc(100vh - 290px))", background: "#fff", border: "1px solid #CBD5E1", borderRadius: 8, overflow: "hidden", color: "#0F172A" }}>
+    <div ref={stage} style={{ position: "relative", height: "max(600px, calc(100vh - 290px))", background: "#02040B", border: "1px solid #1E293B", borderRadius: 8, overflow: "hidden", color: "#0F172A" }}>
       <StarRing clusters={clusters} core={{ label: `本班 OPC 作品 · ${d?.teams.length ?? 0} 个`, n: d?.teams.length || 0 }} bars={bars} arcColors={STAGES.map((s) => s.color)} selected={sel} onPick={(k) => { setSel(k); setTour(false); }} />
       {/* 实时统计（教室工作台的数据条，浮在舞台左下角） */}
       <div style={{ position: "absolute", left: 12, bottom: 12, zIndex: 5, display: "flex", gap: 8, flexWrap: "wrap", maxWidth: "calc(100% - 24px)" }}>

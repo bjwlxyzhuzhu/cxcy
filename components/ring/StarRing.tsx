@@ -1,6 +1,6 @@
 "use client";
 // 星环（Canvas 2D）——表现形式参考作者本人的“商业银行 · AI 星环”课件：
-//   浅色背景；每个角色用人物形象（圆形头像）表示；外圈是“频谱”白色刻度条 + 彩色弧段；中心是一团白色光（本班 OPC 作品）；
+//   深色夜空 + 叠加发光（原始课件动效；页面其余部分保持浅色）；每个角色用人物形象（圆形头像）表示；外圈是“频谱”白色刻度条 + 彩色弧段；中心是一团白色光（本班 OPC 作品）；
 //   周围一团团彩色光是智能体群体与人，光丝把它们连到中心；点一团光：镜头推近、圈出该群体，由页面弹出信息卡。
 // 数据约定（不演示假数据）：
 //   · 外圈每根刻度条 = 一个席位，长度 = 该席位今天的学习证据 + AI 使用次数；
@@ -47,6 +47,8 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
     const imgs = new Map<string, HTMLImageElement>();
     for (const c of clusters) if (c.avatar) { const im = new Image(); im.src = c.avatar; imgs.set(c.key, im); }
     // 背景散点
+    // 满屏星空（屏幕坐标，闪烁 + 缓慢漂移）
+    const stars = Array.from({ length: 420 }, () => ({ x: rnd(), y: rnd(), s: rnd() < 0.1 ? 2 : rnd() * 1.2 + 0.4, ph: rnd() * 6.28, v: 0.004 + rnd() * 0.012 }));
     const dust = Array.from({ length: 260 }, () => ({ r: Math.sqrt(rnd()) * 0.8, a: rnd() * 6.28, s: rnd() * 1.2 + 0.3, ph: rnd() * 6.28 }));
 
     const view = { s: 1, x: 0, y: 0 }, goal = { s: 1, x: 0, y: 0 };
@@ -87,24 +89,25 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
       g.clearRect(0, 0, W, H);
       // 半透明夜空：底下共享 3D 世界的夜景园区隐约可见（同一个世界）
       const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.75);
-      bg.addColorStop(0, "rgba(255,255,255,.92)"); bg.addColorStop(1, "rgba(226,234,246,.94)"); // 浅色背景（评委看得清）
+      bg.addColorStop(0, "#0B1730"); bg.addColorStop(0.55, "#060D1F"); bg.addColorStop(1, "#02040B"); // 深色夜空（原始课件动效）
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      for (const st of stars) { const x = ((st.x + t * st.v * 0.2) % 1) * W; g.fillStyle = `rgba(226,232,240,${0.25 + 0.5 * Math.abs(Math.sin(t * 0.8 + st.ph))})`; g.fillRect(x, st.y * H, st.s, st.s); }
       g.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * (cx + view.x - cx * view.s), dpr * (cy + view.y - cy * view.s));
 
       // 背景散点
-      for (const d of dust) { g.fillStyle = `rgba(100,116,139,${0.18 + 0.12 * Math.sin(t + d.ph)})`; g.fillRect(cx + Math.cos(d.a) * d.r * R, cy + Math.sin(d.a) * d.r * R, d.s, d.s); }
+      for (const d of dust) { g.fillStyle = `rgba(148,163,184,${0.14 + 0.12 * Math.sin(t + d.ph)})`; g.fillRect(cx + Math.cos(d.a) * d.r * R, cy + Math.sin(d.a) * d.r * R, d.s, d.s); }
       // 内圈虚线（反向慢转）与细圈
       g.save(); g.translate(cx, cy); g.rotate(-t * 0.03);
-      g.setLineDash([10, 14]); g.strokeStyle = "rgba(14,116,144,.45)"; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+      g.setLineDash([10, 14]); g.strokeStyle = "rgba(56,189,248,.4)"; g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, R * 0.8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
       g.restore();
-      g.strokeStyle = "rgba(51,65,85,.3)"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * 0.85, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = "rgba(148,163,184,.28)"; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, R * 0.85, 0, Math.PI * 2); g.stroke();
       // 频谱刻度条：每根 = 一个席位
       const n = Math.max(1, bars.length), maxB = Math.max(1, ...bars);
       g.save(); g.translate(cx, cy); g.rotate(t * 0.02);
       g.lineCap = "butt"; g.lineWidth = Math.max(2, Math.min(5, (Math.PI * 2 * R * 0.9) / n * 0.3));
       for (let i = 0; i < bars.length; i++) {
         const a = (i / n) * Math.PI * 2, len = R * 0.06 + (bars[i] / maxB) * R * 0.13 * (0.9 + 0.1 * Math.sin(t * 2 + i));
-        g.strokeStyle = bars[i] ? "rgba(30,41,59,.88)" : "rgba(30,41,59,.25)";
+        g.strokeStyle = bars[i] ? "rgba(241,245,249,.92)" : "rgba(241,245,249,.28)";
         g.beginPath(); g.moveTo(Math.cos(a) * R * 0.88, Math.sin(a) * R * 0.88); g.lineTo(Math.cos(a) * (R * 0.88 + len), Math.sin(a) * (R * 0.88 + len)); g.stroke();
       }
       g.restore();
@@ -122,22 +125,22 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
         c.fil.forEach((f, j) => {
           const toOut = j >= 3;
           const ex = toOut ? cx + Math.cos(c.a + (j - 3.5) * 0.35) * R * 0.84 : cx, ey = toOut ? cy + Math.sin(c.a + (j - 3.5) * 0.35) * R * 0.84 : cy;
-          g.strokeStyle = c.color + (c.active ? (selRef.current === c.key ? "88" : "40") : "14");
+          g.strokeStyle = c.color + (c.active ? (selRef.current === c.key ? "CC" : "70") : "30");
           g.beginPath(); g.moveTo(p.x, p.y);
           f.forEach(([dx, dy], q) => { const u = (q + 1) / (f.length + 1); g.lineTo(p.x + (ex - p.x) * u + dx * Math.sin(u * Math.PI), p.y + (ey - p.y) * u + dy * Math.sin(u * Math.PI)); });
           g.lineTo(ex, ey); g.stroke();
         });
       }
       // 粒子（叠加发光）
-      g.globalCompositeOperation = "source-over"; // 浅色背景上不用叠加发光，改为正常绘制
+      g.globalCompositeOperation = "lighter"; // 叠加发光
       const drawCloud = (pts: Pt[], x: number, y: number, rgb: string, base: number) => {
         const glow = g.createRadialGradient(x, y, 0, x, y, 46);
         glow.addColorStop(0, `rgba(${rgb},${base * 0.55})`); glow.addColorStop(1, `rgba(${rgb},0)`);
         g.fillStyle = glow; g.beginPath(); g.arc(x, y, 46, 0, Math.PI * 2); g.fill();
         for (const p of pts) { g.fillStyle = `rgba(${rgb},${base * (0.45 + 0.55 * Math.abs(Math.sin(t * p.sp + p.ph)))})`; g.fillRect(x + p.x, y + p.y, p.s, p.s); }
       };
-      const hex = (h: string) => { const v = parseInt(h.slice(1), 16); return `${(v >> 16) & 255},${(v >> 8) & 255},${v & 255}`; };
-      drawCloud(coreCloud, cx, cy, "30,58,138", 0.9);
+      const hex = (h: string) => { const v = parseInt(h.slice(1), 16); const m = (c: number) => Math.round(c + (255 - c) * 0.35); return `${m((v >> 16) & 255)},${m((v >> 8) & 255)},${m(v & 255)}`; }; // 夜空上提亮一些
+      drawCloud(coreCloud, cx, cy, "241,245,249", 0.95);
       for (const c of cl) { const p = posOf(c.a); drawCloud(c.pts, p.x, p.y, hex(c.color), c.active ? 0.95 : 0.3); }
       g.globalCompositeOperation = "source-over";
       // 选中圈
@@ -153,7 +156,7 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
           g.drawImage(im, (w - sw) / 2, h * 0.03, sw, sw, p.x - AR, p.y - AR, AR * 2, AR * 2);
           g.restore();
         } else { g.fillStyle = c.color; g.beginPath(); g.arc(p.x, p.y, AR, 0, Math.PI * 2); g.fill(); }
-        g.strokeStyle = c.color; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, AR + 2, 0, Math.PI * 2); g.stroke();
+        g.shadowColor = `rgb(${hex(c.color)})`; g.shadowBlur = c.active ? 24 : 10; g.strokeStyle = `rgb(${hex(c.color)})`; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, AR + 2, 0, Math.PI * 2); g.stroke(); g.shadowBlur = 0;
         // 在线小绿点（本节 / 今天有真实记录）
         if (c.active) { g.fillStyle = "#16A34A"; g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(p.x + AR * 0.72, p.y - AR * 0.72, AR * 0.2, 0, Math.PI * 2); g.fill(); g.stroke(); }
         g.restore();
@@ -165,15 +168,15 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
         g.font = `700 ${(big ? 14 : 12) * k}px ui-monospace,Menlo,Consolas,monospace`; const w1 = g.measureText(code).width;
         g.font = `700 ${(big ? 17 : 14) * k}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; const w2 = g.measureText(name).width;
         const w = w1 + w2 + 22 * k, h = (big ? 30 : 24) * k, x = center ? x0 - w / 2 : alignRight ? x0 - w : x0;
-        g.fillStyle = "rgba(255,255,255,.95)"; g.fillRect(x, y - h / 2, w, h); g.strokeStyle = "rgba(148,163,184,.7)"; g.lineWidth = 1; g.strokeRect(x, y - h / 2, w, h);
+        g.fillStyle = "rgba(2,6,23,.82)"; g.fillRect(x, y - h / 2, w, h); g.strokeStyle = "rgba(148,163,184,.45)"; g.lineWidth = 1; g.strokeRect(x, y - h / 2, w, h);
         g.fillStyle = color; g.fillRect(x, y - h / 2, 3, h);
         g.globalAlpha = dim ? 0.55 : 1;
-        g.font = `700 ${(big ? 14 : 12) * k}px ui-monospace,Menlo,Consolas,monospace`; g.fillStyle = color; g.fillText(code, x + 9 * k, y + 4 * k);
-        g.font = `700 ${(big ? 17 : 14) * k}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; g.fillStyle = "#0F172A"; g.fillText(name, x + 15 * k + w1, y + 5 * k);
+        g.font = `700 ${(big ? 14 : 12) * k}px ui-monospace,Menlo,Consolas,monospace`; g.fillStyle = `rgb(${hex(color)})`; g.fillText(code, x + 9 * k, y + 4 * k);
+        g.font = `700 ${(big ? 17 : 14) * k}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; g.fillStyle = "#F8FAFC"; g.fillText(name, x + 15 * k + w1, y + 5 * k);
         g.globalAlpha = 1;
       };
       for (const c of cl) { const p = posOf(c.a); const right = Math.cos(c.a) > -0.2; tag(right ? p.x + AR + 12 : p.x - AR - 12, p.y, c.code, c.name, c.color, !c.active, false, !right); }
-      tag(cx, cy + R * 0.1, "CORE", core.label, "#1E3A8A", false, true, false, true); // 压在核心光团上，避免与外圈智能体标签重叠
+      tag(cx, cy + R * 0.1, "CORE", core.label, "#F8FAFC", false, true, false, true); // 压在核心光团上，避免与外圈智能体标签重叠
     };
     draw();
     return () => { stopped = true; cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener("click", onClick); cv.removeEventListener("mousemove", onMove); };
