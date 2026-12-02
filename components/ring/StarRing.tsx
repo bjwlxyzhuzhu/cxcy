@@ -1,6 +1,6 @@
 "use client";
 // 星环（Canvas 2D）——表现形式参考作者本人的“商业银行 · AI 星环”课件：
-//   深色夜空；外圈是“频谱”白色刻度条 + 彩色弧段；中心是一团白色光（本班 OPC 作品）；
+//   浅色背景；每个角色用人物形象（圆形头像）表示；外圈是“频谱”白色刻度条 + 彩色弧段；中心是一团白色光（本班 OPC 作品）；
 //   周围一团团彩色光是智能体群体与人，光丝把它们连到中心；点一团光：镜头推近、圈出该群体，由页面弹出信息卡。
 // 数据约定（不演示假数据）：
 //   · 外圈每根刻度条 = 一个席位，长度 = 该席位今天的学习证据 + AI 使用次数；
@@ -8,7 +8,7 @@
 //   · 彩色弧段 = 生命线 9 个阶段的颜色，只作装饰分区。
 import { useEffect, useRef } from "react";
 
-export type RingCluster = { key: string; code: string; name: string; color: string; n: number };
+export type RingCluster = { key: string; code: string; name: string; color: string; n: number; avatar?: string };
 
 type Pt = { x: number; y: number; s: number; ph: number; sp: number };
 
@@ -43,12 +43,15 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
         // 光丝：中心 → 群体 3 条折线 + 群体向外 2 条
         fil: Array.from({ length: 5 }, (_, k) => Array.from({ length: 7 }, () => [gauss() * (k < 3 ? 26 : 34), gauss() * (k < 3 ? 26 : 34)] as [number, number])) };
     });
+    // 角色人物形象（public/avatars 等）：预加载，画成圆形头像放在每团光的中心
+    const imgs = new Map<string, HTMLImageElement>();
+    for (const c of clusters) if (c.avatar) { const im = new Image(); im.src = c.avatar; imgs.set(c.key, im); }
     // 背景散点
     const dust = Array.from({ length: 260 }, () => ({ r: Math.sqrt(rnd()) * 0.8, a: rnd() * 6.28, s: rnd() * 1.2 + 0.3, ph: rnd() * 6.28 }));
 
     const view = { s: 1, x: 0, y: 0 }, goal = { s: 1, x: 0, y: 0 };
     const geom = () => { const R = Math.min(W, H) * 0.44; return { cx: W / 2, cy: H / 2 + 8, R }; };
-    const posOf = (a: number) => { const { cx, cy, R } = geom(); return { x: cx + Math.cos(a) * R * 0.56, y: cy + Math.sin(a) * R * 0.56 }; };
+    const posOf = (a: number) => { const { cx, cy, R } = geom(); return { x: cx + Math.cos(a) * Math.max(R * 0.6, Math.min(W * 0.3, R * 1.05)), y: cy + Math.sin(a) * R * 0.66 }; }; // 横向椭圆：宽屏下角色头像与标签不挤
     const toScreen = (x: number, y: number) => { const { cx, cy } = geom(); return { x: (x - cx) * view.s + cx + view.x, y: (y - cy) * view.s + cy + view.y }; };
 
     const onClick = (ev: MouseEvent) => {
@@ -75,8 +78,8 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
       const { cx, cy, R } = geom();
       // 镜头：选中某团光时推近，并把它移到画面中上
       const selC = cl.find((c) => c.key === selRef.current);
-      if (selC) { const p = posOf(selC.a); goal.s = 1.45; goal.x = -(p.x - cx) * 1.45 * 0.75; goal.y = -(p.y - cy) * 1.45 * 0.75 - H * 0.12; }
-      else if (selRef.current === "core") { goal.s = 1.35; goal.x = 0; goal.y = -H * 0.1; }
+      if (selC) { const p = posOf(selC.a); goal.s = 1.35; goal.x = -(p.x - cx) * 1.35 - W * 0.24; goal.y = -(p.y - cy) * 1.35; } // 选中的角色移到左半边，右半边留给信息卡
+      else if (selRef.current === "core") { goal.s = 1.25; goal.x = -W * 0.24; goal.y = 0; }
       else { goal.s = 1; goal.x = 0; goal.y = 0; }
       view.s += (goal.s - view.s) * 0.06; view.x += (goal.x - view.x) * 0.06; view.y += (goal.y - view.y) * 0.06;
 
@@ -138,7 +141,24 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
       for (const c of cl) { const p = posOf(c.a); drawCloud(c.pts, p.x, p.y, hex(c.color), c.active ? 0.95 : 0.3); }
       g.globalCompositeOperation = "source-over";
       // 选中圈
-      if (selC) { const p = posOf(selC.a); g.strokeStyle = selC.color; g.lineWidth = 2.5; g.beginPath(); g.arc(p.x, p.y, 52 + Math.sin(t * 3) * 3, 0, Math.PI * 2); g.stroke(); }
+      const bigUI = document.documentElement.classList.contains("big");
+      const AR = Math.max(26, Math.min(bigUI ? 58 : 42, R * 0.13)); // 头像半径：随星环大小缩放
+      for (const c of cl) {
+        const p = posOf(c.a), im = imgs.get(c.key);
+        g.save(); g.globalAlpha = c.active ? 1 : 0.62;
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(p.x, p.y, AR + 4, 0, Math.PI * 2); g.fill();
+        if (im && im.complete && im.naturalWidth) {
+          g.save(); g.beginPath(); g.arc(p.x, p.y, AR, 0, Math.PI * 2); g.clip();
+          const w = im.naturalWidth, h = im.naturalHeight, sw = Math.min(w, h) * 0.78; // 取人像上半身中部
+          g.drawImage(im, (w - sw) / 2, h * 0.03, sw, sw, p.x - AR, p.y - AR, AR * 2, AR * 2);
+          g.restore();
+        } else { g.fillStyle = c.color; g.beginPath(); g.arc(p.x, p.y, AR, 0, Math.PI * 2); g.fill(); }
+        g.strokeStyle = c.color; g.lineWidth = 4; g.beginPath(); g.arc(p.x, p.y, AR + 2, 0, Math.PI * 2); g.stroke();
+        // 在线小绿点（本节 / 今天有真实记录）
+        if (c.active) { g.fillStyle = "#16A34A"; g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(p.x + AR * 0.72, p.y - AR * 0.72, AR * 0.2, 0, Math.PI * 2); g.fill(); g.stroke(); }
+        g.restore();
+      }
+      if (selC) { const p = posOf(selC.a); g.strokeStyle = selC.color; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, AR + 12 + Math.sin(t * 3) * 3, 0, Math.PI * 2); g.stroke(); }
       // 标签：深色底 + 彩色竖条 + 英文代号（等宽）+ 中文名
       const tag = (x0: number, y: number, code: string, name: string, color: string, dim: boolean, big = false, alignRight = false, center = false) => {
         const k = document.documentElement.classList.contains("big") ? 2.3 : 1; // 评审大字：标签不小于 32px
@@ -152,7 +172,7 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
         g.font = `700 ${(big ? 17 : 14) * k}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; g.fillStyle = "#0F172A"; g.fillText(name, x + 15 * k + w1, y + 5 * k);
         g.globalAlpha = 1;
       };
-      for (const c of cl) { const p = posOf(c.a); const right = Math.cos(c.a) > -0.2; tag(right ? p.x + 24 : p.x - 24, p.y, c.code, c.name, c.color, !c.active, false, !right); }
+      for (const c of cl) { const p = posOf(c.a); const right = Math.cos(c.a) > -0.2; tag(right ? p.x + AR + 12 : p.x - AR - 12, p.y, c.code, c.name, c.color, !c.active, false, !right); }
       tag(cx, cy + R * 0.1, "CORE", core.label, "#1E3A8A", false, true, false, true); // 压在核心光团上，避免与外圈智能体标签重叠
     };
     draw();
