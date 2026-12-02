@@ -9,9 +9,14 @@ export const C = {
   chart: ["#6366F1", "#EC4899", "#06B6D4", "#F59E0B", "#10B981", "#8B5CF6"],
 };
 
+/** 把强调色在 HUD 深色主题下提亮（浅色主题不变），保证深底上的文字对比度 */
+export const lift = (c: string) => `color-mix(in srgb, ${c}, #fff var(--lift, 0%))`;
+/** 半透明底色：兼容十六进制与 CSS 变量 */
+export const tint = (c: string, pct: number) => `color-mix(in srgb, ${c} ${pct}%, transparent)`;
+
 export function Section({ title, extra, children, style }: { title?: ReactNode; extra?: ReactNode; children: ReactNode; style?: CSSProperties }) {
   return (
-    <section style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", padding: 20, ...style }}>
+    <section style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", padding: 20, ...style }}>
       {(title || extra) && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
           {title && <h2 style={{ fontSize: 18, fontWeight: 700, color: "var(--ink)", margin: 0, lineHeight: 1.4 }}>{title}</h2>}
@@ -26,10 +31,10 @@ export function Section({ title, extra, children, style }: { title?: ReactNode; 
 /** 大数字卡：标签在上、数字大号、可带一行说明或变化量 */
 export function Stat({ label, value, unit, note, color = C.primary, href }: { label: string; value: ReactNode; unit?: string; note?: ReactNode; color?: string; href?: string }) {
   const body = (
-    <div style={{ background: "#fff", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", padding: "16px 18px", height: "100%" }}>
+    <div style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, boxShadow: "var(--shadow)", padding: "16px 18px", height: "100%" }}>
       <div style={{ fontSize: 14, color: "var(--mut)" }}>{label}</div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginTop: 4 }}>
-        <span style={{ fontSize: 34, fontWeight: 800, color, lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{value}</span>
+        <span style={{ fontSize: 34, fontWeight: 800, color: lift(color), lineHeight: 1.15, fontVariantNumeric: "tabular-nums" }}>{value}</span>
         {unit && <span style={{ fontSize: 15, color: "var(--mut)" }}>{unit}</span>}
       </div>
       {note && <div style={{ fontSize: 13.5, color: "var(--mut)", marginTop: 4 }}>{note}</div>}
@@ -44,7 +49,7 @@ export function StatRow({ children }: { children: ReactNode }) {
 
 /** 一图一结论：图表上方一句话写清“看出了什么” */
 export function Insight({ children, color = C.primary }: { children: ReactNode; color?: string }) {
-  return <div style={{ fontSize: 15.5, fontWeight: 600, color, background: `${color}0D`, borderLeft: `4px solid ${color}`, padding: "8px 12px", margin: "0 0 12px", borderRadius: 0 }}>{children}</div>;
+  return <div style={{ fontSize: 15.5, fontWeight: 600, color: lift(color), background: tint(color, 10), borderLeft: `4px solid ${color}`, padding: "8px 12px", margin: "0 0 12px", borderRadius: 0 }}>{children}</div>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
@@ -56,7 +61,7 @@ export function Bars({ data, height = 180, unit = "", color = C.chart[0] }: { da
   const max = Math.max(1, ...data.map((d) => d.value));
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height, borderBottom: "1px solid #CBD5E1", padding: "0 4px" }}>
+      <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height, borderBottom: "1px solid var(--line-strong)", padding: "0 4px" }}>
         {data.map((d) => (
           <div key={d.label} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%", minWidth: 0 }}>
             <span style={{ fontSize: 14, fontWeight: 700, color: "var(--ink)", marginBottom: 4 }}>{d.value}{unit}</span>
@@ -88,7 +93,7 @@ export function Lines({ labels, series, height = 200, unit = "" }: { labels: str
             </linearGradient>
           ))}
         </defs>
-        {[0, 0.5, 1].map((g) => <g key={g}><line x1={P.l} x2={W - P.r} y1={y(max * g)} y2={y(max * g)} stroke="#E2E8F0" /><text x={P.l - 6} y={y(max * g) + 4} fontSize="12" textAnchor="end" fill="#64748B">{Math.round(max * g)}{unit}</text></g>)}
+        {[0, 0.5, 1].map((g) => <g key={g}><line x1={P.l} x2={W - P.r} y1={y(max * g)} y2={y(max * g)} stroke="var(--line)" /><text x={P.l - 6} y={y(max * g) + 4} fontSize="12" textAnchor="end" style={{ fill: "var(--mut)" }}>{Math.round(max * g)}{unit}</text></g>)}
         {series.map((s, k) => {
           const pts = s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ");
           const col = s.color || C.chart[k];
@@ -100,7 +105,7 @@ export function Lines({ labels, series, height = 200, unit = "" }: { labels: str
             </g>
           );
         })}
-        {labels.map((l, i) => (i % step === 0 || i === labels.length - 1) && <text key={i} x={x(i)} y={H - 6} fontSize="12" textAnchor="middle" fill="#64748B">{l}</text>)}
+        {labels.map((l, i) => (i % step === 0 || i === labels.length - 1) && <text key={i} x={x(i)} y={H - 6} fontSize="12" textAnchor="middle" style={{ fill: "var(--mut)" }}>{l}</text>)}
       </svg>
       {series.length > 1 && (
         <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 14, color: "var(--mut)", marginTop: 4 }}>
@@ -117,9 +122,9 @@ export function Ring({ value, max = 100, label, color = C.accent, size = 132 }: 
   return (
     <div style={{ width: size, textAlign: "center" }}>
       <svg viewBox="0 0 132 132" style={{ width: size, height: size }} role="img" aria-label={`${label || ""} ${Math.round(p * 100)}%`}>
-        <circle cx="66" cy="66" r={r} fill="none" stroke="#E2E8F0" strokeWidth="12" />
+        <circle cx="66" cy="66" r={r} fill="none" stroke="var(--line)" strokeWidth="12" />
         <circle cx="66" cy="66" r={r} fill="none" stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${len * p} ${len}`} transform="rotate(-90 66 66)" />
-        <text x="66" y="72" textAnchor="middle" fontSize="26" fontWeight="800" fill="#1F2937">{Math.round(p * 100)}%</text>
+        <text x="66" y="72" textAnchor="middle" fontSize="26" fontWeight="800" style={{ fill: "var(--ink)" }}>{Math.round(p * 100)}%</text>
       </svg>
       {label && <div style={{ fontSize: 14, color: "var(--mut)", marginTop: 2 }}>{label}</div>}
     </div>
@@ -137,10 +142,10 @@ export function Steps({ items, onPick, active }: { items: { label: string; statu
           <div key={i} style={{ display: "flex", alignItems: "flex-start", flex: 1, minWidth: 96 }}>
             <button onClick={() => onPick?.(i)} style={{ background: "none", border: "none", cursor: onPick ? "pointer" : "default", fontFamily: "inherit", padding: 0, textAlign: "center", width: 96 }}>
               <div style={{ width: 38, height: 38, borderRadius: 19, margin: "0 auto", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 16,
-                background: done ? C.ok : doing ? C.primary : "#fff", color: done || doing ? "#fff" : "#64748B", border: `2px solid ${col}`, boxShadow: on ? `0 0 0 4px ${col}33` : "none" }}>{done ? "✓" : i + 1}</div>
+                background: done ? C.ok : doing ? C.primary : "var(--card)", color: done || doing ? "#fff" : "var(--mut)", border: `2px solid ${col}`, boxShadow: on ? `0 0 0 4px ${col}33` : "none" }}>{done ? "✓" : i + 1}</div>
               <div style={{ fontSize: 14, marginTop: 6, color: on ? "var(--ink)" : "var(--mut)", fontWeight: on ? 700 : 500, lineHeight: 1.35 }}>{it.label}</div>
             </button>
-            {i < items.length - 1 && <div style={{ flex: 1, height: 3, marginTop: 18, minWidth: 12, background: done ? C.ok : "#E2E8F0", borderRadius: 2 }} />}
+            {i < items.length - 1 && <div style={{ flex: 1, height: 3, marginTop: 18, minWidth: 12, background: done ? C.ok : "var(--line)", borderRadius: 2 }} />}
           </div>
         );
       })}
@@ -150,5 +155,5 @@ export function Steps({ items, onPick, active }: { items: { label: string; statu
 
 export const btn = (kind: "primary" | "ghost" | "orange" = "primary"): CSSProperties => ({
   display: "inline-flex", alignItems: "center", gap: 6, padding: "10px 18px", borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", textDecoration: "none",
-  border: kind === "ghost" ? "1px solid #CBD5E1" : "none", background: kind === "primary" ? C.primary : kind === "orange" ? C.orange : "#fff", color: kind === "ghost" ? "var(--ink)" : "#fff",
+  border: kind === "ghost" ? "1px solid var(--line-strong)" : "none", background: kind === "primary" ? C.primary : kind === "orange" ? C.orange : "var(--card)", color: kind === "ghost" ? "var(--ink)" : "#fff",
 });

@@ -5,6 +5,7 @@ import { isTeacherSync, parseJson } from "@/lib/ontology/engine";
 import { computeProgress } from "@/lib/ontology/progress";
 import { computeAbilities } from "@/lib/ontology/abilities";
 import { classScope } from "@/lib/classes";
+import { computeOutcomes } from "@/lib/outcomes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,6 +73,7 @@ export async function GET() {
       roundFirst: first ? Number(first.r) : null, roundLast: last ? Number(last.r) : null,
     },
     stepReach,
+    outcomes: computeOutcomes(c, ids, pids),
     abilities: Object.entries(abil).map(([key, v]) => ({ key, label: v.label, avg: pids.length ? Math.round((v.total / pids.length) * 10) / 10 : 0 })),
     lessons,
     at: new Date().toISOString(),

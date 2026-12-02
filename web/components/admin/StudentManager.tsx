@@ -53,20 +53,20 @@ export default function StudentManager({ meId }: { meId: string }) {
   }
 
   const th: React.CSSProperties = { textAlign: "left", padding: "9px 10px", fontSize: 13.5, color: "var(--mut)", fontWeight: 600, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
-  const td: React.CSSProperties = { padding: "9px 10px", fontSize: 14.5, borderBottom: "1px solid #F1F5F9", whiteSpace: "nowrap" };
-  const btn: React.CSSProperties = { padding: "4px 10px", borderRadius: 8, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" };
+  const td: React.CSSProperties = { padding: "9px 10px", fontSize: 14.5, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
+  const btn: React.CSSProperties = { padding: "4px 10px", borderRadius: 8, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 13.5, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <div>
       <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 搜学号 / 姓名 / 班级"
-          style={{ width: "min(320px,100%)", padding: "9px 13px", borderRadius: 10, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 15, outline: "none" }} />
+          style={{ width: "min(320px,100%)", padding: "9px 13px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 15, outline: "none" }} />
         <span style={{ fontSize: 14, color: "var(--mut)" }}>{filtered.length} / {list.length} 人</span>
         <button onClick={load} style={btn}>↻ 刷新</button>
-        {msg && <span style={{ fontSize: 14, color: msg.startsWith("✓") ? "var(--cyan)" : "#B91C1C" }}>{msg}</span>}
+        {msg && <span style={{ fontSize: 14, color: msg.startsWith("✓") ? "var(--cyan)" : `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }}>{msg}</span>}
       </div>
 
-      <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 6, overflowX: "auto" }}>
+      <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 6, overflowX: "auto" }}>
         {loading ? <div style={{ padding: 30, textAlign: "center", color: "var(--mut)" }}>加载中…</div> : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead><tr><th style={th}>学号</th><th style={th}>姓名</th><th style={th}>班级</th><th style={th}>角色</th><th style={th}>积分</th><th style={th}>操作</th></tr></thead>
@@ -79,9 +79,9 @@ export default function StudentManager({ meId }: { meId: string }) {
                   <td style={td}>
                     <select value={p.role} disabled={p.id === meId} onChange={(e) => setRole(p, e.target.value)}
                       style={{ ...btn, padding: "4px 6px", opacity: p.id === meId ? 0.6 : 1 }}>
-                      <option value="student" style={{ background: "#fff" }}>学生</option>
-                      <option value="teacher" style={{ background: "#fff" }}>教师</option>
-                      <option value="admin" style={{ background: "#fff" }}>管理员</option>
+                      <option value="student" style={{ background: "var(--card)" }}>学生</option>
+                      <option value="teacher" style={{ background: "var(--card)" }}>教师</option>
+                      <option value="admin" style={{ background: "var(--card)" }}>管理员</option>
                     </select>
                   </td>
                   <td style={td}><button onClick={() => setCredits(p)} style={{ ...btn, fontWeight: 700, color: "var(--cyan)" }}>{p.credits} ✎</button></td>

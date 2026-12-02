@@ -6,31 +6,38 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AccountButton from "./AccountButton";
 import ProjectBar from "./ProjectBar";
+import { isHudRoute } from "@/lib/worldStore";
 
 type Role = "student" | "teacher" | "admin" | "guest";
 type Item = { href: string; label: string; icon: keyof typeof ICONS; hard?: boolean };
 
+// 导航做减法（2026-11-28 重构）：学生 4 项、教师 6 项、管理员 7 项。
+// 理论 / 政策 / 案例 / 模板、创业星舰、本体实验室等不再单独占导航，从各次课页面的“本次用到”进入。
 const NAV: Record<Role, { title: string; items: Item[] }[]> = {
   student: [
     { title: "学习主线", items: [
+      { href: "/park", label: "创业OPC园区", icon: "home" },
       { href: "/course", label: "我的课程", icon: "book" },
-      { href: "/studio", label: "项目工作台", icon: "layers" },
-      { href: "/me/growth", label: "我的成长", icon: "chart" },
-    ] },
-    { title: "学习资源", items: [
-      { href: "/learn", label: "知识星球", icon: "planet" },
-      { href: "/apply/cockpit", label: "创业星舰", icon: "rocket" },
+      { href: "/me/archive", label: "我的成长档案", icon: "award" },
+      { href: "/studio", label: "我的团队", icon: "layers" },
+      { href: "/works", label: "作品广场", icon: "award" },
+      { href: "/guide", label: "操作指南", icon: "book" },
     ] },
   ],
   teacher: [
-    { title: "教学", items: [
+    { title: "上课", items: [
+      { href: "/teacher/ring", label: "星环开场", icon: "planet" },
+      { href: "/teacher/live", label: "课堂大屏", icon: "screen" },
+      { href: "/teacher/showcase", label: "作品展台", icon: "award" },
+      { href: "/works", label: "作品广场", icon: "layers" },
       { href: "/teacher", label: "班级总览", icon: "home" },
-      { href: "/teacher/live", label: "授课工作台", icon: "screen" },
-      { href: "/admin?tab=growth", label: "学生成长报告", icon: "chart", hard: true },
-      { href: "/teacher/ontology-game", label: "课堂游戏", icon: "puzzle" },
     ] },
-    { title: "资源与管理", items: [
-      { href: "/learn", label: "知识星球", icon: "planet" },
+    { title: "评价", items: [
+      { href: "/admin?tab=growth", label: "学生成长报告", icon: "chart", hard: true },
+      { href: "/admin?tab=review", label: "作品与获奖审核", icon: "award", hard: true },
+      { href: "/admin?tab=record", label: "教学记录与成果", icon: "book", hard: true },
+    ] },
+    { title: "管理", items: [
       { href: "/admin?tab=terms", label: "学期与名单", icon: "users", hard: true },
     ] },
   ],
@@ -39,19 +46,19 @@ const NAV: Record<Role, { title: string; items: Item[] }[]> = {
       { href: "/admin?tab=terms", label: "学期与课程", icon: "calendar", hard: true },
       { href: "/admin?tab=roster", label: "名单导入", icon: "users", hard: true },
       { href: "/admin?tab=growth", label: "学生成长报告", icon: "chart", hard: true },
-      { href: "/admin?tab=record", label: "课程教学记录", icon: "book", hard: true },
+      { href: "/admin?tab=review", label: "作品与获奖审核", icon: "award", hard: true },
+      { href: "/admin?tab=record", label: "教学记录与成果", icon: "book", hard: true },
+      { href: "/admin?tab=llm", label: "模型配置", icon: "users", hard: true },
     ] },
-    { title: "教学", items: [
+    { title: "上课", items: [
+      { href: "/teacher/live", label: "课堂大屏", icon: "screen" },
       { href: "/teacher", label: "班级总览", icon: "home" },
-      { href: "/teacher/live", label: "授课工作台", icon: "screen" },
-      { href: "/learn", label: "知识星球", icon: "planet" },
     ] },
   ],
   guest: [
     { title: "开始", items: [
       { href: "/", label: "登录", icon: "home" },
       { href: "/course", label: "课程主线", icon: "book" },
-      { href: "/learn", label: "知识星球", icon: "planet" },
     ] },
   ],
 };
@@ -61,6 +68,7 @@ const ICONS = {
   book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7",
   layers: "M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17.5l10 5 10-5",
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  award: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 22l5-3 5 3-1.5-8",
   planet: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM3 15c-1 2 0 3 3 2.5 3-.4 8-2.8 12-6 3-2.4 4-4.5 2.5-5",
   rocket: "M5 15c-1.5 1.5-2 4-2 6 2 0 4.5-.5 6-2M9 13l-2-2c1-4 5-8 13-8 0 8-4 12-8 13l-2-2M14 9a1 1 0 1 0 2 0 1 1 0 0 0-2 0",
   screen: "M3 4h18v12H3zM8 20h8M12 16v4",
@@ -88,6 +96,7 @@ export default function AppShell({ title, subtitle, children, actions }: { title
     }).catch(() => setRole("guest"));
   }, [path]);
 
+  const hud = isHudRoute(path); // 带共享 3D 世界背景的页面：深色玻璃 HUD 外壳
   const groups = NAV[role || "guest"];
   // 当前高亮：路径完全相同或为其子路径，取最长匹配；带 ?tab= 的链接还要求参数一致
   const matches = (href: string) => {
@@ -100,7 +109,7 @@ export default function AppShell({ title, subtitle, children, actions }: { title
   const roleLabel = role === "admin" ? "管理员" : role === "teacher" ? "教师" : role === "student" ? "学生" : "";
 
   return (
-    <div className="app-shell">
+    <div className={"app-shell" + (hud ? " hud theme-hud" : "")}>
       <aside className="app-side">
         <Link href="/" className="app-brand">
           <span className="app-logo">创</span>
@@ -121,7 +130,7 @@ export default function AppShell({ title, subtitle, children, actions }: { title
             </div>
           ))}
         </div>
-        <Link href="/galaxy" className="app-galaxy">星系展示模式 →</Link>
+        {(role === "teacher" || role === "admin") && <Link href="/galaxy" className="app-galaxy">星系展示模式 →</Link>}
       </aside>
 
       <div className="app-main">
@@ -136,9 +145,9 @@ export default function AppShell({ title, subtitle, children, actions }: { title
           </div>
         </div>
         <div className="app-content">
-          {role === "student" && <div style={{ marginBottom: 14 }}><ProjectBar dark={false} /></div>}
+          {role === "student" && <div style={{ marginBottom: 14 }}><ProjectBar dark={hud} /></div>}
           {children}
-          <div className="app-foot">AI 生成内容仅供参考，最终判断由师生作出 · 数据最小化采集 · <Link href="/compliance">合规与隐私说明</Link></div>
+          <div className="app-foot">AI 生成内容仅供参考，最终判断由师生作出 · 数据最小化采集 · <Link href="/guide">学生操作指南</Link> · <Link href="/agents">智能体与数据治理说明</Link> · <Link href="/compliance">合规与隐私说明</Link></div>
         </div>
       </div>
 
@@ -162,6 +171,21 @@ export default function AppShell({ title, subtitle, children, actions }: { title
         .app-sub{font-size:15px;color:var(--mut);margin-top:2px}
         .app-content{padding:22px 28px 40px;max-width:1440px;width:100%}
         .app-foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+        .app-shell.hud{background:transparent}
+        .hud .app-main{background:linear-gradient(90deg,rgba(2,6,23,.55),rgba(2,6,23,.25))} /* 压暗背景世界，保证面板文字清晰 */
+        .hud .app-side{background:rgba(2,6,23,.84);backdrop-filter:blur(10px);border-right:1px solid rgba(74,222,128,.25)}
+        .hud .app-logo{background:#4ADE80;color:#052E16}
+        .hud .app-brand small{color:#94A3B8}
+        .hud .app-role{background:rgba(74,222,128,.15);color:#4ADE80}
+        .hud .app-group-title{color:#94A3B8;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+        .hud .app-link{color:#E2E8F0;border-radius:4px}
+        .hud .app-link:hover{background:rgba(74,222,128,.14)}
+        .hud .app-link.on{background:#4ADE80;color:#052E16}
+        .hud .app-galaxy{border-top-color:rgba(148,163,184,.25)}
+        .hud .app-top{background:rgba(2,6,23,.74);backdrop-filter:blur(10px);border-bottom:1px solid rgba(74,222,128,.25)}
+        .hud .app-title{color:#fff}
+        .hud .app-title::before{content:"AI PARK · ";font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:2px;color:#4ADE80;vertical-align:middle}
+        .hud .app-foot{color:#CBD5E1;text-shadow:0 1px 2px #000}
         @media (max-width:900px){
           .app-shell{flex-direction:column}
           .app-side{width:auto;height:auto;position:static;padding:10px 12px}

@@ -7,6 +7,8 @@ import { computeAbilities } from "@/lib/ontology/abilities";
 import { cnDayStartIso } from "@/lib/ontology/actions/draft";
 import { classScope, scopeClassOptions } from "@/lib/classes";
 import { LESSON_MARKS } from "@/lib/course";
+import { SESSIONS } from "@/lib/curriculum";
+import { contentOf } from "@/lib/session-content";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,10 +68,16 @@ export async function GET(req: Request) {
   const projectIds = [...new Set(Object.values(projOf))];
   // 园区视图：每个项目团队一块平台（只给项目名与席位号，不给学生姓名）
   const pname = (id: string) => (c.prepare("select name from projects where id = ?").get(id) as { name: string } | undefined)?.name || "未命名项目";
+  // 本节课（22 次课之一）：各队 PDCA 走到哪一步
+  const lessonOpen = c.prepare("select unit_no from lesson_sessions where teacher_id = ? and ended_at is null order by started_at desc limit 1").get(user.id) as { unit_no: number } | undefined;
+  const sessNo = Math.min(22, Math.max(1, Math.round(Number(url.searchParams.get("session")) || lessonOpen?.unit_no || 1)));
+  const pdcaOf = (pid: string) => (c.prepare("select phase, round_no from pdca_rounds where project_id = ? and session_no = ? order by round_no desc limit 1").get(pid, sessNo) as { phase: string; round_no: number } | undefined) || null;
   const teams = projectIds.map((pid) => {
     const mem = seats.filter((s, i) => projOf[students[i].id] === pid);
     const p = prog(pid);
+    const pd = pdcaOf(pid);
     return {
+      pdca: pd ? { phase: pd.phase, round: pd.round_no } : null,
       id: pid, name: pname(pid), seats: mem.map((m) => m.seat), avatars: mem.map((m) => m.avatar),
       done: p.done, current: p.current, steps: p.steps, blockers: p.blockers,
       active: mem.some((m) => m.evidenceToday > 0 || m.aiToday > 0 || m.inArena), online: mem.filter((m) => m.online).length,
@@ -91,7 +99,27 @@ export async function GET(req: Request) {
     verifying: Number((c.prepare("select count(*) n from hypotheses where match_id = ? and status = 'verifying'").get(match.id) as { n: number }).n),
   } : null;
 
+  // 本节课的课堂数据：导入选择分布、前后测均分、反思、同伴提问、评委团质询（只统计，不出现姓名）
+  const ct = contentOf(sessNo);
+  const sess = SESSIONS.find((x) => x.no === sessNo)!;
+  const ansIn = (keys: string[]) => ids.length ? c.prepare(`select item_key, answer, score from session_answers where session_no = ? and user_id in (${inList}) and item_key in (${keys.map(() => "?").join(",")})`).all(sessNo, ...ids, ...keys) as { item_key: string; answer: string; score: number | null }[] : [];
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
+  const preKey = sess.test === "pre" ? "pre_test" : "quiz_pre", postKey = sess.test === "post" ? "post_test" : "quiz_post";
+  const tests = ansIn([preKey, postKey]);
+  const preS = tests.filter((t) => t.item_key === preKey).map((t) => Number(t.score)), postS = tests.filter((t) => t.item_key === postKey).map((t) => Number(t.score));
+  const hooks = ansIn(["hook"]).map((h) => { try { return Number(JSON.parse(h.answer).pick); } catch { return -1; } });
+  const likeCount = (pat: string) => ids.length ? Number((c.prepare(`select count(*) n from session_answers where session_no = ? and user_id in (${inList}) and item_key like ?`).get(sessNo, ...ids, pat) as { n: number }).n) : 0;
+  const phaseDist = { p: 0, d: 0, c: 0, a: 0, done: 0, none: 0 } as Record<string, number>;
+  for (const t of teams) phaseDist[t.pdca ? t.pdca.phase : "none"]++;
+  const classroom = {
+    no: sessNo, title: sess.title, type: sess.type, stage: sess.stage, open: !!sess.open, core: ct?.core || "", goals: ct?.goals || [],
+    hook: ct ? { q: ct.hook.q, options: ct.hook.options, counts: ct.hook.options.map((_, k) => hooks.filter((h) => h === k).length) } : null,
+    pre: { n: preS.length, avg: avg(preS) }, post: { n: postS.length, avg: avg(postS) },
+    reflect: likeCount("reflect"), peer: likeCount("peer:%"), judge: likeCount("judge:%"), pdca: ct?.pdca ? phaseDist : null,
+  };
+
   return NextResponse.json({
+    classroom,
     classes: options, pick, seats, teams, loners, lesson, arena, stepDist, abilities,
     summary: {
       size: seats.length, online: seats.filter((s) => s.online).length, withProject: seats.filter((s) => s.hasProject).length,
@@ -116,7 +144,7 @@ export async function POST(req: Request) {
     const scope = classScope(c, user.id);
     const klass = String(b.class || "").slice(0, 60);
     if (klass && !scope.all && !scope.classes.includes(klass)) return NextResponse.json({ error: "这不是你的班级" }, { status: 403 });
-    const unit = Math.min(8, Math.max(1, Math.round(Number(b.unit_no) || 1)));
+    const unit = Math.min(22, Math.max(1, Math.round(Number(b.unit_no) || 1))); // 22 次课
     c.prepare("update lesson_sessions set ended_at = ? where teacher_id = ? and ended_at is null").run(new Date().toISOString(), user.id);
     const first: Mark[] = [{ key: "intro", label: "课程导入", at: new Date().toISOString() }];
     const r = c.prepare("insert into lesson_sessions (teacher_id, class, unit_no, marks) values (?, ?, ?, ?) returning id").get(user.id, klass, unit, JSON.stringify(first)) as { id: string };

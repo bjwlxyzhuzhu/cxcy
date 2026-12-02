@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import DailyBonus from "@/components/DailyBonus";
+import WorldLayer from "@/components/world/WorldLayer";
 
 export const metadata: Metadata = {
   title: "双创AI星际 · 创赛智能搭子",
@@ -13,7 +14,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}<DailyBonus /></body>
+      <body suppressHydrationWarning><WorldLayer /><div style={{ position: "relative", zIndex: 1 }}>{children}</div><DailyBonus /></body>
     </html>
   );
 }

@@ -123,7 +123,7 @@ export default function TeacherPage() {
           </div>
 
           <div id="panel">
-          <Section title="各项目进度与卡点" extra={<>{(["done", "doing", "todo"] as StepStatus[]).map((k) => <span key={k} style={{ fontSize: 14.5, color: "var(--mut)", display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: COLOR[k], border: "1px solid #CBD5E1" }} />{STEP_STATUS_LABEL[k]}</span>)}</>}>
+          <Section title="各项目进度与卡点" extra={<>{(["done", "doing", "todo"] as StepStatus[]).map((k) => <span key={k} style={{ fontSize: 14.5, color: "var(--mut)", display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: COLOR[k], border: "1px solid var(--line)" }} />{STEP_STATUS_LABEL[k]}</span>)}</>}>
             {items === null && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>加载中…</div>}
             {items?.length === 0 && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>还没有学生项目。学生在“项目工作台”新建项目后会出现在这里。</div>}
             <div style={{ display: "grid", gap: 10 }}>
@@ -134,27 +134,27 @@ export default function TeacherPage() {
                     <span style={{ display: "flex", gap: 3 }} title={`当前第 ${it.current} 步`}>
                       {it.steps.map((st, i) => (
                         <span key={i} title={`${STEP_GUIDE[i].label}：${STEP_STATUS_LABEL[st]}`}
-                          style={{ width: 22, height: 16, borderRadius: 4, background: COLOR[st], border: i + 1 === it.current ? `2px solid ${C.orange}` : "1px solid #CBD5E1" }} />
+                          style={{ width: 22, height: 16, borderRadius: 4, background: COLOR[st], border: i + 1 === it.current ? `2px solid ${C.orange}` : "1px solid var(--line)" }} />
                       ))}
                     </span>
                     <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }} title="五力：统计的是已认证的记录条数">
                       {it.abilities.map((a) => (
-                        <span key={a.key} style={{ fontSize: 14.5, color: "var(--mut)" }}>{a.label.slice(0, 2)}<b style={{ color: a.count ? "#0369A1" : "var(--mut)", marginLeft: 2 }}>{a.count}</b></span>
+                        <span key={a.key} style={{ fontSize: 14.5, color: "var(--mut)" }}>{a.label.slice(0, 2)}<b style={{ color: a.count ? `color-mix(in srgb, #0369A1, #fff var(--lift, 0%))` : "var(--mut)", marginLeft: 2 }}>{a.count}</b></span>
                       ))}
                     </span>
-                    <span style={{ color: it.blockers.length ? "#B45309" : "var(--mut)", fontSize: 14 }}>
+                    <span style={{ color: it.blockers.length ? `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` : "var(--mut)", fontSize: 14 }}>
                       {it.blockers.length ? it.blockers.map((b) => `${b.n} ${b.text}`).join("；") : it.done === 8 ? "已完成 8 步" : "暂无卡点"}
                       {" "}<Link href={`/apply/ontology?project=${it.id}`} style={{ color: "var(--cyan)" }}>看本体</Link>
                       {it.drafts.length > 0 && <>{" · "}<button onClick={() => { setCardFor(cardFor === it.id ? "" : it.id); setCard(it.drafts[0]); }}
-                        style={{ background: "none", border: "none", color: "#6D28D9", cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>起草干预卡</button></>}
+                        style={{ background: "none", border: "none", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>起草干预卡</button></>}
                     </span>
                   </div>
                   {cardFor === it.id && card && (
-                    <div style={{ marginTop: 8, padding: 12, borderRadius: 12, background: "#F5F3FF", display: "grid", gap: 8 }}>
+                    <div style={{ marginTop: 8, padding: 12, borderRadius: 12, background: "var(--card2)", display: "grid", gap: 8 }}>
                       {it.drafts.length > 1 && (
                         <div><span style={lab}>按哪个卡点起草</span>
                           <select onChange={(e) => setCard(it.drafts[Number(e.target.value)])} style={field}>
-                            {it.drafts.map((d, i) => <option key={d.rule} value={i} style={{ background: "#fff" }}>{d.sharp}</option>)}
+                            {it.drafts.map((d, i) => <option key={d.rule} value={i} style={{ background: "var(--card)" }}>{d.sharp}</option>)}
                           </select>
                         </div>
                       )}

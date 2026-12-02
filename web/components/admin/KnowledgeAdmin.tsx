@@ -58,16 +58,16 @@ export default function KnowledgeAdmin() {
     if (!res.ok) setMsg("✗ " + (data.error || res.status)); else { setTpls((l) => [...l, data.template as TplRow]); setNt({ name: "", category: "计划书", ext: "docx", file: "" }); setMsg("✓ 已新增模板"); loadStats(); }
   }
 
-  const card: React.CSSProperties = { flex: 1, minWidth: 140, border: "1px solid var(--line)", borderRadius: 14, background: "#F1F5F9", padding: "14px 16px" };
-  const box: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 16, marginTop: 16 };
-  const del: React.CSSProperties = { padding: "3px 9px", borderRadius: 8, border: "1px solid rgba(225,29,72,.4)", background: "transparent", color: "#B91C1C", fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" };
-  const inp: React.CSSProperties = { padding: "7px 10px", borderRadius: 9, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit" };
+  const card: React.CSSProperties = { flex: 1, minWidth: 140, border: "1px solid var(--line)", borderRadius: 14, background: "var(--card)", padding: "14px 16px" };
+  const box: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 16, marginTop: 16 };
+  const del: React.CSSProperties = { padding: "3px 9px", borderRadius: 8, border: "1px solid rgba(225,29,72,.4)", background: "transparent", color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))`, fontSize: 14.5, cursor: "pointer", fontFamily: "inherit" };
+  const inp: React.CSSProperties = { padding: "7px 10px", borderRadius: 9, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit" };
 
   if (loading) return <div style={{ padding: 30, textAlign: "center", color: "var(--mut)" }}>加载中…</div>;
 
   return (
     <div>
-      {msg && <div style={{ fontSize: 14, marginBottom: 12, color: msg.startsWith("✓") ? "var(--cyan)" : "#B91C1C" }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 14, marginBottom: 12, color: msg.startsWith("✓") ? "var(--cyan)" : `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }}>{msg}</div>}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
         <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>知识块（向量）</div><div style={{ fontSize: 26, fontWeight: 800, color: "var(--cyan)" }}>{stats?.knowledge ?? "—"}</div></div>
         <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>案例</div><div style={{ fontSize: 26, fontWeight: 800 }}>{stats?.cases ?? "—"}</div></div>
@@ -78,7 +78,7 @@ export default function KnowledgeAdmin() {
         <div style={{ fontSize: 14, fontWeight: 800, marginBottom: 10 }}>知识库来源（按来源管理）</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
           {(stats?.sources || []).map((s) => (
-            <div key={s.source} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14.5, padding: "5px 0", borderBottom: "1px solid #F1F5F9" }}>
+            <div key={s.source} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14.5, padding: "5px 0", borderBottom: "1px solid var(--line)" }}>
               <span style={{ flex: 1 }}>{s.source}</span>
               <span style={{ color: "var(--mut)", fontSize: 15 }}>{s.n} 块</span>
               <button onClick={() => delSource(s.source, s.n)} style={del}>删除该来源</button>
