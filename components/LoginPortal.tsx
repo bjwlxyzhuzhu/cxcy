@@ -33,7 +33,7 @@ export default function LoginPortal() {
       if (!r.ok) { setErr(j.error || `${role.account}或密码不正确`); setBusy(false); return; }
       const me = await fetch("/api/auth/me", { cache: "no-store" }).then((x) => x.json()).catch(() => ({}));
       const real = me?.profile?.role;
-      window.location.href = real === "admin" ? "/admin?tab=terms" : real === "teacher" ? "/teacher" : "/course";
+      window.location.href = real === "admin" ? "/admin?tab=terms" : real === "teacher" ? "/teacher" : "/park";
     } catch { setErr("网络连接出错，请稍后再试"); setBusy(false); }
   }
 

@@ -12,6 +12,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 export type CampusTeam = {
   id: string; name: string; seats: number[]; avatars: number[]; done: number; current: number;
   steps: string[]; blockers: number; active: boolean; online: number;
+  pdca?: { phase: string; round: number } | null; // 本节上机课的 PDCA 进度
 };
 
 const STAGE = [ // 按当前所在步给平台上色（柔和色），全部完成为绿色
@@ -41,7 +42,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setClearColor("#EEF2F7");
+    renderer.setClearColor("#0F1A2E"); // 夜间监控屏：与共享 3D 世界的夜景一致
     el.appendChild(renderer.domElement);
     const labels = new CSS2DRenderer();
     labels.setSize(W(), H());
@@ -73,7 +74,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     };
 
     // 地面与中央广场（教师讲台）
-    const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#E7ECF3"), false);
+    const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#1B2840"), false);
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; scene.add(ground);
     const plaza = mesh(geo(new THREE.CylinderGeometry(4.2, 4.4, 0.4, 48)), mat("#FFFFFF"));
     plaza.position.y = 0.2; scene.add(plaza);
@@ -86,7 +87,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     const R = n <= 6 ? 12 : n <= 10 ? 15 : 18;
     type Pad = { id: string; group: THREE.Group; top: THREE.Mesh; base: THREE.Color; people: THREE.Group[]; lamps: THREE.Mesh[]; current: number; active: boolean; marker?: THREE.Mesh; pos: THREE.Vector3 };
     const pads: Pad[] = [];
-    const roadMat = mat("#D6DEE9");
+    const roadMat = mat("#334155");
     teams.forEach((t, i) => {
       const a = (i / n) * Math.PI * 2 - Math.PI / 4;
       const pos = new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R);
@@ -142,7 +143,9 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       tag.className = "campus-tag" + (t.blockers ? " warn" : "");
       tag.innerHTML = `<b></b><span></span>${t.blockers ? "<i></i>" : ""}`;
       (tag.querySelector("b") as HTMLElement).textContent = t.name;
-      (tag.querySelector("span") as HTMLElement).textContent = `${t.done >= 8 ? "已完成 8 步" : `第 ${t.current} / 8 步`} · ${t.seats.length} 人`;
+      (tag.querySelector("span") as HTMLElement).textContent = t.pdca
+        ? `第 ${t.pdca.round} 轮 · ${t.pdca.phase === "done" ? "本轮完成" : `${t.pdca.phase.toUpperCase()} ${({ p: "计划", d: "执行", c: "检查", a: "处理" } as Record<string, string>)[t.pdca.phase] || ""}`} · ${t.seats.length} 人`
+        : `${t.done >= 8 ? "已完成 8 步" : `第 ${t.current} / 8 步`} · ${t.seats.length} 人`;
       if (t.blockers) (tag.querySelector("i") as HTMLElement).textContent = `⚠ ${t.blockers} 个卡点`;
       tag.style.pointerEvents = "auto";
       tag.addEventListener("click", (e) => { e.stopPropagation(); pickRef.current(t.id); });
@@ -285,7 +288,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
   useEffect(() => { api.current?.focus(selected); }, [selected]);
 
   return (
-    <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+    <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, isolation: "isolate" }}>
       <style>{`
         .campus-tag{background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:5px 10px;box-shadow:0 4px 12px rgba(15,23,42,.12);text-align:center;cursor:pointer;white-space:nowrap;font-family:inherit}
         .campus-tag b{display:block;font-size:14px;color:#111827;max-width:180px;overflow:hidden;text-overflow:ellipsis}

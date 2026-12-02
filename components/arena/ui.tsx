@@ -13,8 +13,8 @@ export const box: CSSProperties = {
   border: "1px solid var(--line)", borderRadius: 14, background: "var(--card)", boxShadow: "var(--shadow)", padding: 18,
 };
 export const field: CSSProperties = {
-  width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid #CBD5E1",
-  background: "#fff", color: "var(--ink)", fontSize: 15, fontFamily: "inherit", outline: "none",
+  width: "100%", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line-strong)",
+  background: "var(--field)", color: "var(--ink)", fontSize: 15, fontFamily: "inherit", outline: "none",
 };
 export const lab: CSSProperties = { fontSize: 14, color: "var(--mut)", marginBottom: 6, display: "block" };
 
@@ -27,7 +27,7 @@ export function Btn({ children, onClick, color = "#1E3A8A", ghost, disabled, sma
       style={{
         padding: small ? "6px 14px" : "10px 20px", borderRadius: 10, fontSize: small ? 14 : 15, fontWeight: 700,
         cursor: disabled ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: disabled ? 0.5 : 1,
-        border: `1px solid ${c}`, color: ghost ? c : "#fff", background: ghost ? "#fff" : c, whiteSpace: "nowrap",
+        border: `1px solid ${c}`, color: ghost ? `color-mix(in srgb, ${c}, #fff var(--lift, 0%))` : "#fff", background: ghost ? "var(--card)" : c, whiteSpace: "nowrap",
       }}>
       {children}
     </button>
@@ -36,7 +36,7 @@ export function Btn({ children, onClick, color = "#1E3A8A", ghost, disabled, sma
 
 export function Tag({ children, color = "#1E3A8A" }: { children: ReactNode; color?: string }) {
   const c = tone(color);
-  return <span style={{ fontSize: 13, fontWeight: 600, color: c, background: `${c}14`, border: `1px solid ${c}33`, borderRadius: 999, padding: "2px 10px", whiteSpace: "nowrap" }}>{children}</span>;
+  return <span style={{ fontSize: 13, fontWeight: 600, color: `color-mix(in srgb, ${c}, #fff var(--lift, 0%))`, background: `${c}22`, border: `1px solid ${c}33`, borderRadius: 999, padding: "2px 10px", whiteSpace: "nowrap" }}>{children}</span>;
 }
 
 export async function api<T = Record<string, unknown>>(url: string, init?: { method?: string; body?: unknown }): Promise<T> {

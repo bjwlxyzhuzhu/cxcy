@@ -13,5 +13,5 @@ export default async function Page() {
 }
 
 function homeOf(role?: string | null) {
-  return role === "admin" ? "/admin?tab=terms" : role === "teacher" ? "/teacher" : "/course";
+  return role === "admin" ? "/admin?tab=terms" : role === "teacher" ? "/teacher" : "/park";
 }

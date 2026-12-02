@@ -6,8 +6,8 @@ type Term = { id: string; name: string; start_date: string; end_date: string };
 type Course = { id: string; term_id: string; name: string; term: string; classes: string[] };
 type Data = { terms: Term[]; courses: Course[]; classes: { class: string; students: number }[]; canEdit: boolean };
 
-const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 18 };
-const inp: React.CSSProperties = { padding: "8px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 15, outline: "none", fontFamily: "inherit" };
+const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, background: "var(--card)", padding: 18 };
+const inp: React.CSSProperties = { padding: "8px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 15, outline: "none", fontFamily: "inherit" };
 const btn: React.CSSProperties = { padding: "8px 16px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 14.5, color: "#fff", cursor: "pointer", fontFamily: "inherit", background: "linear-gradient(120deg,var(--cyan),var(--violet))" };
 const ghost: React.CSSProperties = { padding: "4px 10px", borderRadius: 8, border: "1px solid var(--line)", background: "none", color: "var(--mut)", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5 };
 
@@ -35,7 +35,7 @@ export default function TermCourse() {
   const edit = d.canEdit;
   return (
     <div style={{ display: "grid", gap: 14 }}>
-      {msg && <div style={{ fontSize: 14.5, color: msg.startsWith("✗") ? "#B91C1C" : "#15803D" }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 14.5, color: msg.startsWith("✗") ? `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` : `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` }}>{msg}</div>}
       {!edit && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>学期与课程由管理员设置，教师可查看。</div>}
 
       <div style={card}>
@@ -46,7 +46,7 @@ export default function TermCourse() {
             <div key={x.id} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15, flexWrap: "wrap" }}>
               <b>{x.name}</b><span style={{ color: "var(--mut)" }}>{x.start_date} — {x.end_date}</span>
               {edit && <><button style={ghost} onClick={() => setT(x)}>修改</button>
-                <button style={{ ...ghost, color: "#B91C1C" }} onClick={() => confirm(`删除学期「${x.name}」？其下课程与教师评语会一并删除`) && post({ action: "term.delete", id: x.id }, "已删除")}>删除</button></>}
+                <button style={{ ...ghost, color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }} onClick={() => confirm(`删除学期「${x.name}」？其下课程与教师评语会一并删除`) && post({ action: "term.delete", id: x.id }, "已删除")}>删除</button></>}
             </div>
           ))}
         </div>
@@ -71,7 +71,7 @@ export default function TermCourse() {
               <b>{x.name}</b><span style={{ color: "var(--mut)" }}>{x.term}</span>
               <span style={{ fontSize: 14 }}>班级：{x.classes.length ? x.classes.join("、") : "未关联"}</span>
               {edit && <><button style={ghost} onClick={() => setCo({ id: x.id, term_id: x.term_id, name: x.name, classes: x.classes })}>修改</button>
-                <button style={{ ...ghost, color: "#B91C1C" }} onClick={() => confirm(`删除课程「${x.name}」？该课程的教师评语会一并删除`) && post({ action: "course.delete", id: x.id }, "已删除")}>删除</button></>}
+                <button style={{ ...ghost, color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }} onClick={() => confirm(`删除课程「${x.name}」？该课程的教师评语会一并删除`) && post({ action: "course.delete", id: x.id }, "已删除")}>删除</button></>}
             </div>
           ))}
         </div>
@@ -80,7 +80,7 @@ export default function TermCourse() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <select value={co.term_id} onChange={(e) => setCo({ ...co, term_id: e.target.value })} style={inp}>
                 {d.terms.length === 0 && <option value="">先新建学期</option>}
-                {d.terms.map((x) => <option key={x.id} value={x.id} style={{ background: "#fff" }}>{x.name}</option>)}
+                {d.terms.map((x) => <option key={x.id} value={x.id} style={{ background: "var(--card)" }}>{x.name}</option>)}
               </select>
               <input placeholder="课程名称" value={co.name} onChange={(e) => setCo({ ...co, name: e.target.value })} style={{ ...inp, minWidth: 200 }} />
               <button style={btn} onClick={async () => { if (await post({ action: "course.save", ...co }, co.id ? "课程已修改" : "课程已新建")) setCo({ id: "", term_id: co.term_id, name: "创新创业基础", classes: [] }); }}>{co.id ? "保存修改" : "新建课程"}</button>

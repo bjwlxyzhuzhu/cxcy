@@ -5,6 +5,7 @@ import Link from "next/link";
 import LearnChrome from "../learn/LearnChrome";
 import { box, field, lab, Btn, Tag, api } from "@/components/arena/ui";
 import RadarChart from "../apply/RadarChart";
+import FdePanel from "@/components/fde/FdePanel";
 import { STEP_GUIDE, STEP_STATUS_LABEL, STEP_GEN, STEP_ARTIFACT, getCurrentProject, setCurrentProject, type StepStatus } from "@/lib/ontology/pipeline";
 
 type ProjectItem = { id: string; name: string; role: string; members: number };
@@ -16,12 +17,12 @@ type Ability = { key: string; label: string; count: number; score: number; basis
 const COLOR: Record<StepStatus, string> = { done: "#15803D", doing: "#6D28D9", todo: "#475569", soon: "#64748b" };
 /** 8 步分成 6 个阶段，每阶段一种颜色，循序渐进 */
 const PHASES = [
-  { name: "发现问题", color: "#0E7490", steps: [1, 2] },
-  { name: "定义方案", color: "#1D4ED8", steps: [3] },
-  { name: "做出 MVP", color: "#6D28D9", steps: [4] },
-  { name: "真实验证", color: "#B45309", steps: [5] },
-  { name: "迭代决策", color: "#C2410C", steps: [6] },
-  { name: "展示沉淀", color: "#BE185D", steps: [7, 8] },
+  { name: "发现问题", color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))`, steps: [1, 2] },
+  { name: "定义方案", color: `color-mix(in srgb, #1D4ED8, #fff var(--lift, 0%))`, steps: [3] },
+  { name: "做出 MVP", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))`, steps: [4] },
+  { name: "真实验证", color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))`, steps: [5] },
+  { name: "迭代决策", color: `color-mix(in srgb, #C2410C, #fff var(--lift, 0%))`, steps: [6] },
+  { name: "展示沉淀", color: `color-mix(in srgb, #BE185D, #fff var(--lift, 0%))`, steps: [7, 8] },
 ];
 const phaseOf = (no: number) => PHASES.find((p) => p.steps.includes(no)) || PHASES[0];
 const ABILITY_COLOR = ["#0E7490", "#BE185D", "#6D28D9", "#B45309", "#15803D"];
@@ -78,6 +79,13 @@ export default function StudioPage() {
     finally { setBusy(false); }
   }
 
+  // 负责人按学号把队友拉进项目（与“项目本体”页的添加成员是同一个动作）
+  const [mate, setMate] = useState("");
+  async function addMate() {
+    setMsg("");
+    try { await api("/api/ontology/action", { body: { action: "project.add_member", project_id: pid, account: mate.trim() } }); setMate(""); setMsg("✓ 已添加队友"); await loadProjects(); }
+    catch (e) { setMsg((e as Error).message); }
+  }
   async function createProject() {
     try {
       const r = await api<{ id: string }>("/api/ontology/action", { body: { action: "project.create", name: newName || "我的项目" } });
@@ -98,21 +106,29 @@ export default function StudioPage() {
             <div style={{ minWidth: 260 }}>
               <span style={lab}>当前项目</span>
               <select value={pid} onChange={(e) => { setPid(e.target.value); setCurrentProject(e.target.value); }} style={field}>
-                {projects.length === 0 && <option value="" style={{ background: "#fff" }}>还没有项目</option>}
-                {projects.map((p) => <option key={p.id} value={p.id} style={{ background: "#fff" }}>{p.name}（{p.role === "owner" ? "负责人" : "成员"} · {p.members} 人）</option>)}
+                {projects.length === 0 && <option value="" style={{ background: "var(--card)" }}>还没有项目</option>}
+                {projects.map((p) => <option key={p.id} value={p.id} style={{ background: "var(--card)" }}>{p.name}（{p.role === "owner" ? "负责人" : "成员"} · {p.members} 人）</option>)}
               </select>
             </div>
             <div style={{ minWidth: 180 }}><span style={lab}>新建项目</span><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="项目名称" style={field} /></div>
             <Btn ghost onClick={createProject}>新建</Btn>
+            {pid && projects.find((p) => p.id === pid)?.role === "owner" && (
+              <>
+                <div style={{ minWidth: 160 }}><span style={lab}>添加队友（填学号）</span><input value={mate} onChange={(e) => setMate(e.target.value)} placeholder="队友学号" style={field} /></div>
+                <Btn ghost disabled={!mate.trim()} onClick={addMate}>添加</Btn>
+              </>
+            )}
             {pr && <span style={{ marginLeft: "auto", fontSize: 14.5, color: "var(--mut)" }}>已完成 {pr.done} / 8 步</span>}
           </div>
-          {msg && <div style={{ fontSize: 14.5, color: "#B91C1C", marginBottom: 10 }}>{msg}</div>}
+          {msg && <div style={{ fontSize: 14.5, color: `color-mix(in srgb, ${msg.startsWith("✓") ? "#15803D" : "#B91C1C"}, #fff var(--lift, 0%))`, marginBottom: 10 }}>{msg}</div>}
 
-          {!pid && <div style={{ ...box, fontSize: 14.5, color: "var(--mut)" }}>先新建一个项目。队友可以在“项目本体”页里由负责人按学号拉进来。</div>}
+          {pid && <FdePanel key={pid} projectId={pid} />}
+          {!pid && <div style={{ ...box, fontSize: 14.5, color: "var(--mut)" }}>先由队长新建一个项目，再在上方“添加队友”里按学号把队友拉进来。</div>}
 
           {pr && (
             <>
-              {/* 阶段流程：6 个阶段 × 8 步，彩色框 + 箭头，一眼看出走到哪 */}
+              {/* 阶段流程：6 个阶段 × 8 步，彩色框 + 箭头，一眼看出走到哪（放进 HUD 面板，深色底上读得清） */}
+              <div style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 14, backdropFilter: "blur(8px)" }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 14, color: "var(--mut)", margin: "4px 0 10px" }}>
                 <b style={{ color: "var(--ink)", fontSize: 14 }}>产品线流程</b>状态由已认证的本体对象自动判定
                 <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>{(["done", "doing", "todo"] as StepStatus[]).map((k) => <Tag key={k} color={COLOR[k]}>{STEP_STATUS_LABEL[k]}</Tag>)}</span>
@@ -121,7 +137,7 @@ export default function StudioPage() {
                 {PHASES.map((ph, pi) => (
                   <div key={ph.name} style={{ display: "flex", alignItems: "center", gap: 6, flex: `${ph.steps.length} 1 ${ph.steps.length * 128 + 24}px` }}>
                     <div style={{ flex: 1, borderRadius: 16, padding: 8, background: `linear-gradient(160deg, ${ph.color}2e, ${ph.color}0d)`, border: `1px solid ${ph.color}55` }}>
-                      <div style={{ fontSize: 15, fontWeight: 800, color: ph.color, margin: "0 2px 6px" }}>{pi + 1} · {ph.name}</div>
+                      <div style={{ fontSize: 15, fontWeight: 800, color: `color-mix(in srgb, ${ph.color}, #fff var(--lift, 0%))`, margin: "0 2px 6px" }}>{pi + 1} · {ph.name}</div>
                       <div style={{ display: "grid", gridTemplateColumns: `repeat(${ph.steps.length},1fr)`, gap: 6 }}>
                         {ph.steps.map((no) => {
                           const step = STEP_GUIDE[no - 1], st = pr.steps[no - 1], on = sel === no, doneSt = st.status === "done", doing = st.status === "doing";
@@ -129,7 +145,7 @@ export default function StudioPage() {
                             <button key={no} onClick={() => setSel(no)} aria-pressed={on} title={step.goal} style={{
                               textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderRadius: 12, padding: "9px 10px", minHeight: 74,
                               color: doneSt ? "#fff" : "var(--ink)",
-                              background: doneSt ? ph.color : doing ? `${ph.color}26` : "#F1F5F9",
+                              background: doneSt ? ph.color : doing ? `${ph.color}40` : "var(--card2)",
                               border: on ? "2px solid #fff" : `1px solid ${doing ? ph.color : ph.color + "44"}`,
                               boxShadow: doing ? `0 0 16px ${ph.color}88` : on ? `0 0 12px ${ph.color}66` : "none",
                               opacity: st.status === "todo" ? 0.72 : 1,
@@ -146,8 +162,9 @@ export default function StudioPage() {
                   </div>
                 ))}
               </div>
-              <div style={{ height: 8, borderRadius: 4, background: "#F1F5F9", overflow: "hidden", margin: "8px 0 14px" }} title={`已完成 ${pr.done} / 8 步`}>
+              <div style={{ height: 8, borderRadius: 4, background: "var(--card2)", overflow: "hidden", margin: "8px 0 14px" }} title={`已完成 ${pr.done} / 8 步`}>
                 <div style={{ width: `${(pr.done / 8) * 100}%`, height: "100%", background: "linear-gradient(90deg,#0E7490,#6D28D9,#BE185D,#15803D)" }} />
+              </div>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: wide ? "minmax(0,2fr) minmax(300px,1fr)" : "minmax(0,1fr)", gap: 12 }}>
@@ -180,9 +197,9 @@ export default function StudioPage() {
                   </div>
                   {STEP_GEN[g.step] && <div style={{ fontSize: 15, color: "var(--mut)", marginTop: 8 }}>AI 只依据本项目已认证的内容和术语口径起草，结果都是草稿；按“文本生成”扣积分，用自己的密钥不扣。</div>}
                   {note && (
-                    <div style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.7, color: note.ok ? "#15803D" : "#B91C1C" }}>
+                    <div style={{ marginTop: 10, fontSize: 14.5, lineHeight: 1.7, color: note.ok ? `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` : `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }}>
                       {note.text}
-                      {note.warnings?.map((w, i) => <div key={i} style={{ color: "#B45309" }}>⚠ {w}</div>)}
+                      {note.warnings?.map((w, i) => <div key={i} style={{ color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` }}>⚠ {w}</div>)}
                       {note.ok && STEP_GEN[g.step] && <div><Link href="/apply/ontology?filter=draft" style={{ color: "var(--cyan)" }}>去项目本体认证 →</Link></div>}
                     </div>
                   )}
@@ -235,7 +252,7 @@ export default function StudioPage() {
                   <div style={{ ...box, borderColor: pr.blockers.length ? "#B4530966" : "var(--line)" }}>
                     <h3 style={{ fontSize: 14, fontWeight: 800, marginBottom: 6 }}>卡点提醒</h3>
                     {pr.blockers.length === 0 ? <div style={{ fontSize: 14, color: "var(--mut)" }}>暂无卡点</div> :
-                      pr.blockers.map((b) => <div key={b.key} style={{ fontSize: 14, color: "#B45309", lineHeight: 1.8 }}>⚠ {b.n} {b.text}</div>)}
+                      pr.blockers.map((b) => <div key={b.key} style={{ fontSize: 14, color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))`, lineHeight: 1.8 }}>⚠ {b.n} {b.text}</div>)}
                     <div style={{ fontSize: 15, color: "var(--mut)", marginTop: 8, lineHeight: 1.7 }}>AI 助手小闯在 <Link href="/" style={{ color: "var(--cyan)" }}>知识星球</Link>、小创在 <Link href="/apply/cockpit" style={{ color: "var(--cyan)" }}>创业星舰</Link>，都会读取本项目已认证的本体并标注出处。</div>
                   </div>
                 </div>

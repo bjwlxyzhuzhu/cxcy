@@ -3,6 +3,7 @@ import type { Sqlite } from "@/lib/db";
 import { computeAbilities } from "@/lib/ontology/abilities";
 import { computeProgress } from "@/lib/ontology/progress";
 import { STEP_GUIDE } from "@/lib/ontology/pipeline";
+import { archiveSummary } from "@/lib/archive";
 
 /**
  * 学生成长报告：三类评价全部由数据库真实记录计算，AI 不打分。
@@ -91,18 +92,29 @@ export function growthReport(c: Sqlite, userId: string, course: Course | null) {
   const verified = one("select count(distinct h.id) n from hypotheses h join arena_members m on m.match_id = h.match_id and m.team_id = h.team_id where m.user_id = ? and h.status = 'verified'", userId);
   const comment = course ? (c.prepare("select comment, updated_at from student_comments where user_id = ? and course_id = ?").get(userId, course.id) as { comment: string; updated_at: string } | undefined) || null : null;
 
+  // 长期档案：生命线 9 阶段、作品、部署、参赛获奖、证据意识前后测（获奖只进档案，不进课程成绩）
+  const arNow = archiveSummary(c, userId, iso(endAt));
+  const arBase = archiveSummary(c, userId, iso(baseline));
+
   return {
     student: { id: userId, account: prof?.account || "", name: prof?.name || "", class: prof?.class || "" },
     course: course ? { id: course.id, name: course.name, term: course.term, start: course.start_date, end: course.end_date } : null,
     window: { start: iso(start), end: iso(endAt), baseline: iso(baseline), finished: end <= now },
     project: pm ? { id: pm.id, name: pm.name, members: Number(pm.members) } : null,
     process: { weeks, activeDays, milestones, totals: weeks.reduce((s, w) => ({ evidence: s.evidence + w.evidence, ai: s.ai + w.ai, certified: s.certified + w.certified, arena: s.arena + w.arena }), { evidence: 0, ai: 0, certified: 0, arena: 0 }) },
-    valueAdded: { stepsBase: doneBy(baseline), stepsNow: doneBy(endAt), abilities, citeFirst, citeLast, rounds: rounds.length },
+    valueAdded: {
+      stepsBase: doneBy(baseline), stepsNow: doneBy(endAt), abilities, citeFirst, citeLast, rounds: rounds.length,
+      stagesBase: arBase.reached, stagesNow: arNow.reached, testPre: arNow.tests.pre?.score ?? null, testPost: arNow.tests.post?.score ?? null,
+      versionsBase: arBase.versions, versionsNow: arNow.versions,
+    },
     summative: {
       stepsDone: prog?.done || 0, steps: prog?.steps.map((s) => ({ step: s.step, label: s.label, status: s.status })) || [],
       verified, pitch: !!stepAt[6], archive: !!stepAt[7], abilities: abNow.map((a) => ({ key: a.key, label: a.label, count: a.count, score: a.score })),
       comment: comment?.comment || "", commentAt: comment?.updated_at || null,
+      lifecycle: arNow.stages.map((x) => ({ key: x.key, label: x.label, status: x.status, at: x.at })),
+      works: arNow.works, deployed: arNow.deployed,
     },
+    longTerm: { entries: arNow.entries, awards: arNow.awards, note: "参赛与获奖只进成长档案，不计入课程成绩" },
   };
 }
 
@@ -115,5 +127,7 @@ export function growthSummary(c: Sqlite, userId: string, course: Course | null) 
     stepsBase: r.valueAdded.stepsBase, stepsNow: r.valueAdded.stepsNow,
     gain: r.valueAdded.abilities.reduce((s, a) => s + a.gain, 0), abilities: r.summative.abilities.reduce((s, a) => s + a.count, 0),
     citeFirst: r.valueAdded.citeFirst, citeLast: r.valueAdded.citeLast, hasComment: !!r.summative.comment,
+    stagesNow: r.valueAdded.stagesNow, testPre: r.valueAdded.testPre, testPost: r.valueAdded.testPost,
+    works: r.summative.works, deployed: r.summative.deployed, awards: r.longTerm.awards,
   };
 }
