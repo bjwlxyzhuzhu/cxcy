@@ -3,14 +3,60 @@
 // 不停把“任务包”送进核心、核心再把“已认证”回传——表现“AI 执行、人判断”的自动工作流。纯 canvas，无外部资源。
 import { useEffect, useRef } from "react";
 
-const AGENTS = [
-  { name: "小创", sub: "课程助手", c: "#8B7BFF" },
-  { name: "数字用户", sub: "模拟访谈", c: "#38D6FF" },
-  { name: "评委团", sub: "质询", c: "#FF8BD1" },
-  { name: "本体引擎", sub: "起草本体", c: "#7EE2A8" },
-  { name: "作品体检", sub: "风险提示", c: "#FFB86B" },
-  { name: "学情分析", sub: "下一步建议", c: "#6FA8FF" },
+// 每个智能体是一颗星球（程序绘制的天体表面），星球正面是对应角色的头像
+type Kind = "gas" | "rock" | "ice" | "lava" | "ring" | "terra";
+const AGENTS: { name: string; sub: string; c: string; img: string; kind: Kind; base: [string, string, string] }[] = [
+  { name: "小创", sub: "课程助手", c: "#8B7BFF", img: "/crew/boss.png", kind: "ring", base: ["#2B1F6B", "#6A57D8", "#B9A8FF"] },
+  { name: "数字用户", sub: "模拟访谈", c: "#38D6FF", img: "/avatars/customer.jpg", kind: "terra", base: ["#0B3B66", "#1E7FB8", "#4FD1A5"] },
+  { name: "评委团", sub: "质询", c: "#FF8BD1", img: "/avatars/judge.jpg", kind: "gas", base: ["#5A1840", "#B2457E", "#F2A5C8"] },
+  { name: "本体引擎", sub: "起草本体", c: "#7EE2A8", img: "/crew/strategy.png", kind: "ice", base: ["#1C4E4A", "#58B8A0", "#D8FFF1"] },
+  { name: "作品体检", sub: "风险提示", c: "#FFB86B", img: "/crew/design.png", kind: "lava", base: ["#3A1408", "#B4471A", "#FFB86B"] },
+  { name: "学情分析", sub: "下一步建议", c: "#6FA8FF", img: "/crew/advisor.png", kind: "rock", base: ["#2A3350", "#5D6B92", "#A8B6DA"] },
 ];
+
+/** 生成一张可横向循环的星球表面纹理（宽 = 2 × 高） */
+function surface(kind: Kind, base: [string, string, string], h: number) {
+  const cv = document.createElement("canvas"); cv.width = h * 2; cv.height = h;
+  const g = cv.getContext("2d")!; const w = cv.width;
+  let seed = kind.length * 977 + h;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  g.fillStyle = base[1]; g.fillRect(0, 0, w, h);
+  if (kind === "gas" || kind === "ring") {
+    // 气态巨行星：横向色带 + 风暴眼
+    for (let y = 0; y < h; y += 2) {
+      const v = Math.sin(y * 0.21) + Math.sin(y * 0.07 + 1.3) * 0.8 + (rnd() - 0.5) * 0.4;
+      g.fillStyle = v > 0.6 ? base[2] : v < -0.5 ? base[0] : base[1];
+      g.globalAlpha = 0.55; g.fillRect(0, y, w, 2);
+    }
+    g.globalAlpha = 0.7; g.fillStyle = base[0];
+    g.beginPath(); g.ellipse(w * 0.3, h * 0.62, h * 0.16, h * 0.08, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(w * 0.3 + w / 2, h * 0.62, h * 0.16, h * 0.08, 0, 0, Math.PI * 2); g.fill();
+  } else if (kind === "rock" || kind === "lava") {
+    // 岩质 / 熔岩：陨石坑或发光裂纹
+    for (let k = 0; k < 26; k++) {
+      const x = rnd() * w / 2, y = rnd() * h, r = rnd() * h * 0.12 + 2;
+      for (const dx of [0, w / 2]) {
+        if (kind === "rock") {
+          g.globalAlpha = 0.5; g.fillStyle = base[0]; g.beginPath(); g.arc(x + dx, y, r, 0, Math.PI * 2); g.fill();
+          g.globalAlpha = 0.35; g.strokeStyle = base[2]; g.lineWidth = 1; g.beginPath(); g.arc(x + dx - 0.6, y - 0.6, r, Math.PI, Math.PI * 1.7); g.stroke();
+        } else {
+          g.globalAlpha = 0.85; g.strokeStyle = base[2]; g.lineWidth = rnd() * 2 + 0.6;
+          g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + (rnd() - 0.5) * h * 0.5, y + (rnd() - 0.5) * h * 0.4); g.stroke();
+        }
+      }
+    }
+  } else {
+    // 冰质 / 类地：大块陆地或冰盖 + 云带
+    for (let k = 0; k < 14; k++) {
+      const x = rnd() * w / 2, y = rnd() * h, rx = rnd() * h * 0.28 + 4, ry = rx * (0.4 + rnd() * 0.5);
+      for (const dx of [0, w / 2]) { g.globalAlpha = 0.7; g.fillStyle = kind === "terra" ? base[2] : base[0]; g.beginPath(); g.ellipse(x + dx, y, rx, ry, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+    }
+    g.globalAlpha = 0.5; g.fillStyle = kind === "ice" ? base[2] : "#ffffff";
+    g.fillRect(0, 0, w, h * 0.1); g.fillRect(0, h * 0.9, w, h * 0.1);
+  }
+  g.globalAlpha = 1;
+  return cv;
+}
 
 type Pulse = { from: number; t: number; speed: number; back: boolean };
 type Star = { x: number; y: number; r: number; tw: number };
@@ -34,6 +80,8 @@ export default function LoginOrbit() {
     };
     resize();
     const ro = new ResizeObserver(resize); ro.observe(cv);
+    const TEX = AGENTS.map((a) => surface(a.kind, a.base, 128));
+    const IMG = AGENTS.map((a) => { const im = new Image(); im.src = a.img; return im; });
 
     const ACT = ["起草访谈提纲", "生成用户画像", "提出 3 个质询", "抽取本体对象", "发现 1 个风险", "推送下一步"];
     let lastSpawn = 0;
@@ -112,16 +160,38 @@ export default function LoginOrbit() {
       const order = pos.map((p, i) => ({ ...p, i })).sort((a, b) => a.depth - b.depth);
       for (const p of order) {
         const ag = AGENTS[p.i], s = 0.78 + (p.depth + 1) * 0.16;
-        const r = 17 * s;
-        const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4); gl.addColorStop(0, ag.c + "aa"); gl.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#0c0f2a"; g.strokeStyle = ag.c; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill(); g.stroke();
-        // 运转指示：小弧线绕节点转
-        g.beginPath(); g.arc(p.x, p.y, r + 5, t * 3 + p.i, t * 3 + p.i + 1.2); g.stroke();
-        g.fillStyle = ag.c; g.font = `700 ${12 * s}px system-ui,"Microsoft YaHei",sans-serif`; g.fillText(ag.name.slice(0, 2), p.x, p.y);
-        g.globalAlpha = 0.55 + (p.depth + 1) * 0.22;
-        g.fillStyle = "#EEF1FF"; g.font = `600 ${13 * s}px system-ui,"Microsoft YaHei",sans-serif`; g.fillText(ag.name, p.x, p.y + r + 14);
-        g.fillStyle = "#B4BADF"; g.font = `${11 * s}px system-ui,"Microsoft YaHei",sans-serif`; g.fillText(ag.sub, p.x, p.y + r + 29);
+        const r = 42 * s;
+        // 大气辉光
+        const gl = g.createRadialGradient(p.x, p.y, r * 0.8, p.x, p.y, r * 1.9); gl.addColorStop(0, ag.c + "88"); gl.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, r * 1.9, 0, Math.PI * 2); g.fill();
+        // 光环（背面一半）
+        const ringBack = ag.kind === "ring";
+        if (ringBack) { g.save(); g.translate(p.x, p.y); g.rotate(-0.4); g.strokeStyle = ag.base[2] + "99"; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(0, 0, r * 1.7, r * 0.45, 0, Math.PI, Math.PI * 2); g.stroke(); g.restore(); }
+        // 星球表面：纹理横向缓慢自转
+        g.save(); g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.clip();
+        const tex = TEX[p.i], tw = r * 4, off = ((t * 6 * (p.i % 2 ? 1 : -1)) % (tw / 2) + tw / 2) % (tw / 2);
+        g.drawImage(tex, p.x - r - off, p.y - r, tw, r * 2);
+        if (ag.kind === "lava") { g.globalAlpha = 0.25 + 0.15 * Math.sin(t * 2 + p.i); g.fillStyle = "#FF7A2A"; g.fillRect(p.x - r, p.y - r, r * 2, r * 2); g.globalAlpha = 1; }
+        // 明暗：左上受光、右下背光
+        const sh = g.createRadialGradient(p.x - r * 0.45, p.y - r * 0.45, r * 0.1, p.x, p.y, r * 1.05);
+        sh.addColorStop(0, "rgba(255,255,255,.28)"); sh.addColorStop(0.55, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,8,.78)");
+        g.fillStyle = sh; g.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+        g.restore();
+        g.strokeStyle = ag.c + "cc"; g.lineWidth = 1.2; g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.stroke();
+        // 角色头像：嵌在星球正面的圆窗里
+        const im = IMG[p.i], ir = r * 0.5;
+        if (im.complete && im.naturalWidth) {
+          g.save(); g.beginPath(); g.arc(p.x, p.y, ir, 0, Math.PI * 2); g.clip();
+          g.drawImage(im, p.x - ir, p.y - ir, ir * 2, ir * 2); g.restore();
+        }
+        g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x, p.y, ir, 0, Math.PI * 2); g.stroke();
+        // 光环（前面一半，压在星球上）
+        if (ringBack) { g.save(); g.translate(p.x, p.y); g.rotate(-0.4); g.strokeStyle = ag.base[2] + "cc"; g.lineWidth = 3 * s; g.beginPath(); g.ellipse(0, 0, r * 1.7, r * 0.45, 0, 0, Math.PI); g.stroke(); g.restore(); }
+        // 运转指示：小弧线绕星球转
+        g.strokeStyle = ag.c; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, r + 6, t * 3 + p.i, t * 3 + p.i + 1.2); g.stroke();
+        g.globalAlpha = 0.6 + (p.depth + 1) * 0.2;
+        g.fillStyle = "#EEF1FF"; g.font = `700 ${13 * s}px system-ui,"Microsoft YaHei",sans-serif`; g.fillText(ag.name, p.x, p.y + r + 16);
+        g.fillStyle = "#B4BADF"; g.font = `${11 * s}px system-ui,"Microsoft YaHei",sans-serif`; g.fillText(ag.sub, p.x, p.y + r + 31);
         g.globalAlpha = 1;
       }
 
