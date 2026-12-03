@@ -69,7 +69,7 @@ export default function CasesPage() {
   const pill = (on: boolean): React.CSSProperties => ({
     padding: "6px 13px", borderRadius: 999, fontSize: 14, cursor: "pointer", whiteSpace: "nowrap",
     border: "1px solid " + (on ? "rgba(34,211,238,.6)" : "var(--line)"),
-    background: on ? "rgba(34,211,238,.14)" : "#F1F5F9", color: on ? "var(--cyan)" : "var(--mut)",
+    background: on ? "rgba(34,211,238,.14)" : "var(--card2)", color: on ? "var(--cyan)" : "var(--mut)",
   });
 
   return (
@@ -79,7 +79,7 @@ export default function CasesPage() {
       ) : (
         <>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 搜案例 / 产业 / 知识点…"
-            style={{ width: "min(360px,100%)", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14, outline: "none", marginBottom: 14 }} />
+            style={{ width: "min(360px,100%)", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14, outline: "none", marginBottom: 14 }} />
 
           {cats.length > 0 && (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18, alignItems: "center" }}>
@@ -91,7 +91,7 @@ export default function CasesPage() {
           {authed === null ? (
             <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>加载中…</div>
           ) : cases.length === 0 ? (
-            <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>暂无案例数据。请先运行入库脚本。</div>
+            <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>案例库还没有导入。可以先用“课程”里每次课的资料和区域产业选题方向。</div>
           ) : !hasFilter ? (
             <div style={{ color: "var(--mut)", padding: "48px 0", textAlign: "center", fontSize: 14 }}>
               👆 选一个产业类目，或在上方搜索，查看对应案例（共 {cases.length} 个）
@@ -107,7 +107,7 @@ export default function CasesPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(248px,1fr))", gap: 14 }}>
                 {filtered.map((c) => (
                   <div key={c.id} onClick={() => setActive(c)}
-                    style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 16, cursor: "pointer", transition: "transform .15s, border-color .2s", display: "flex", flexDirection: "column", gap: 9, minHeight: 132 }}
+                    style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 16, cursor: "pointer", transition: "transform .15s, border-color .2s", display: "flex", flexDirection: "column", gap: 9, minHeight: 132 }}
                     onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.borderColor = "rgba(34,211,238,.5)"; }}
                     onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.borderColor = "var(--line)"; }}>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -136,7 +136,7 @@ function Chip({ children, on }: { children: React.ReactNode; on?: boolean }) {
 
 function Gate() {
   return (
-    <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: "40px 24px", textAlign: "center" }}>
+    <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: "40px 24px", textAlign: "center" }}>
       <div style={{ fontSize: 15, marginBottom: 14 }}>登录后即可浏览案例宝库 🐹</div>
       <Link href="/login" style={{ padding: "10px 20px", borderRadius: 12, fontWeight: 700, color: "#fff", background: "linear-gradient(120deg,var(--cyan),var(--violet))", textDecoration: "none" }}>去登录</Link>
     </div>

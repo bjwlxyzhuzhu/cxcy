@@ -65,7 +65,7 @@ export default function ParkPage() {
       {ar && flat && <Flat stages={stages} onPick={pick} />}
 
       {/* 顶栏 */}
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "linear-gradient(180deg,rgba(255,255,255,.96),rgba(2,6,23,0))", color: "#0F172A", zIndex: 5, flexWrap: "wrap" }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", gap: 12, padding: "10px 14px", background: "linear-gradient(180deg,rgba(255,255,255,.96),rgba(2,6,23,0))", color: "var(--ink)", zIndex: 5, flexWrap: "wrap" }}>
         <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 800, letterSpacing: 2, fontSize: 14 }}>AI PARK</span>
         <b style={{ color: "#15803D", fontSize: 17 }}>创业OPC园区</b>
         {ar?.project && <span style={{ fontSize: 14, color: "#1F2937" }}>我的 OPC：{ar.project.name}</span>}
@@ -84,14 +84,14 @@ export default function ParkPage() {
 
       {/* 信息卡：点楼后出现 */}
       {picked && (
-        <div style={{ position: "absolute", left: "50%", bottom: 96, transform: "translateX(-50%)", width: "min(460px, calc(100vw - 24px))", background: "rgba(255,255,255,.96)", border: "1px solid rgba(74,222,128,.45)", borderRadius: 4, color: "#0F172A", padding: "16px 18px", zIndex: 6, boxShadow: "0 18px 40px rgba(0,0,0,.4)" }}>
+        <div style={{ position: "absolute", left: "50%", bottom: 96, transform: "translateX(-50%)", width: "min(460px, calc(100vw - 24px))", background: "rgba(255,255,255,.96)", border: "1px solid rgba(74,222,128,.45)", borderRadius: 4, color: "var(--ink)", padding: "16px 18px", zIndex: 6, boxShadow: "0 18px 40px rgba(0,0,0,.4)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 900, fontSize: 18, color: ROOF[pIdx] }}>{String(picked.no).padStart(2, "0")}</span>
-            <b style={{ fontSize: 20, color: "#0F172A" }}>{picked.label}</b>
+            <b style={{ fontSize: 20, color: "var(--ink)" }}>{picked.label}</b>
             <span style={{ marginLeft: "auto", fontSize: 13, border: `1px solid ${stState === "done" ? "#4ADE80" : stState === "doing" ? "#FACC15" : "#64748B"}`, color: stState === "done" ? "#15803D" : stState === "doing" ? "#B45309" : "#CBD5E1", padding: "2px 8px", borderRadius: 3 }}>{stState === "done" ? "已完成" : stState === "doing" ? "进行中" : "未开始"}</span>
           </div>
           <div style={{ fontSize: 13.5, color: "#B45309", margin: "6px 0 8px" }}>生命线第 {picked.no} 站 · {stages[pIdx].sessions} · 理论 {pList.filter((s) => s.type === "theory").length} 次 / 上机 {pList.filter((s) => s.type === "lab").length} 次</div>
-          <div style={{ fontSize: 15.5, lineHeight: 1.7, color: "#0F172A" }}>{picked.goal}。完成标志：{picked.doneWhen}。</div>
+          <div style={{ fontSize: 15.5, lineHeight: 1.7, color: "var(--ink)" }}>{picked.goal}。完成标志：{picked.doneWhen}。</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 4, margin: "10px 0 12px" }}>
             {pList.map((s) => (
               <Link key={s.no} href={`/course/${s.no}`} style={{ fontSize: 14.5, color: done.has(s.no) ? "#15803D" : "#1F2937", textDecoration: "none" }}>
@@ -101,19 +101,19 @@ export default function ParkPage() {
           </div>
           <div style={{ display: "flex", gap: 10 }}>
             {nextIn && <Link href={`/course/${nextIn.no}`} style={{ background: "#4ADE80", color: "#052E16", fontWeight: 800, padding: "10px 18px", borderRadius: 3, textDecoration: "none", fontSize: 15.5 }}>进入课件 ▶</Link>}
-            <button onClick={() => { pick(null); if (mode === "tour") setMode("top"); }} style={{ background: "transparent", color: "#0F172A", border: "1px solid #CBD5E1", padding: "10px 18px", borderRadius: 3, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>返回园区</button>
+            <button onClick={() => { pick(null); if (mode === "tour") setMode("top"); }} style={{ background: "transparent", color: "var(--ink)", border: "1px solid #CBD5E1", padding: "10px 18px", borderRadius: 3, fontSize: 15.5, cursor: "pointer", fontFamily: "inherit" }}>返回园区</button>
           </div>
         </div>
       )}
       {sel === "honor" && (
-        <div style={{ position: "absolute", left: "50%", bottom: 96, transform: "translateX(-50%)", width: "min(440px, calc(100vw - 24px))", background: "rgba(255,255,255,.96)", border: "1px solid rgba(250,204,21,.5)", borderRadius: 4, color: "#0F172A", padding: "16px 18px", zIndex: 6 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: "#B45309", fontWeight: 900 }}>★</span><b style={{ fontSize: 20, color: "#0F172A" }}>荣誉馆</b></div>
+        <div style={{ position: "absolute", left: "50%", bottom: 96, transform: "translateX(-50%)", width: "min(440px, calc(100vw - 24px))", background: "rgba(255,255,255,.96)", border: "1px solid rgba(250,204,21,.5)", borderRadius: 4, color: "var(--ink)", padding: "16px 18px", zIndex: 6 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}><span style={{ color: "#B45309", fontWeight: 900 }}>★</span><b style={{ fontSize: 20, color: "var(--ink)" }}>荣誉馆</b></div>
           <div style={{ fontSize: 13.5, color: "#B45309", margin: "6px 0 8px" }}>参赛与获奖经老师审核后入馆 · 只进档案，不计课程成绩</div>
           {!honors.length && <div style={{ fontSize: 15 }}>还没有入馆的荣誉。</div>}
           {honors.map((a) => <div key={a.id} style={{ fontSize: 15, margin: "4px 0" }}><span style={{ color: "#15803D", marginRight: 6 }}>■</span>{a.contest} · {AWARD_LEVEL_LABEL[a.level]} {a.rank}</div>)}
           <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
             <Link href="/me/archive" style={{ background: "#FACC15", color: "#422006", fontWeight: 800, padding: "10px 18px", borderRadius: 3, textDecoration: "none" }}>登记参赛获奖 ▶</Link>
-            <button onClick={() => pick(null)} style={{ background: "transparent", color: "#0F172A", border: "1px solid #CBD5E1", padding: "10px 18px", borderRadius: 3, cursor: "pointer", fontFamily: "inherit" }}>返回园区</button>
+            <button onClick={() => pick(null)} style={{ background: "transparent", color: "var(--ink)", border: "1px solid #CBD5E1", padding: "10px 18px", borderRadius: 3, cursor: "pointer", fontFamily: "inherit" }}>返回园区</button>
           </div>
         </div>
       )}
@@ -123,9 +123,9 @@ export default function ParkPage() {
         {stages.map((s, i) => {
           const on = sel === s.key, cur = i === curIdx;
           return (
-            <button key={s.key} onClick={() => pick(s.key)} style={{ flex: "1 0 96px", cursor: "pointer", fontFamily: "inherit", textAlign: "center", padding: "6px 4px", borderRadius: 3, border: `1px solid ${on ? "#FACC15" : cur ? "#4ADE80" : "rgba(148,163,184,.25)"}`, background: on ? "rgba(250,204,21,.12)" : "#F1F5F9", color: "#0F172A" }}>
+            <button key={s.key} onClick={() => pick(s.key)} style={{ flex: "1 0 96px", cursor: "pointer", fontFamily: "inherit", textAlign: "center", padding: "6px 4px", borderRadius: 3, border: `1px solid ${on ? "#FACC15" : cur ? "#4ADE80" : "rgba(148,163,184,.25)"}`, background: on ? "rgba(250,204,21,.12)" : "var(--card2)", color: "var(--ink)" }}>
               <div style={{ fontSize: 14.5, fontWeight: 700 }}><span style={{ color: ROOF[i], fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{String(s.no).padStart(2, "0")}</span> {s.label}{s.status === "done" ? <span style={{ color: "#15803D" }}> ✓</span> : ""}</div>
-              <div style={{ fontSize: 12, color: "#334155", fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{s.sessions}</div>
+              <div style={{ fontSize: 12, color: "var(--mut)", fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{s.sessions}</div>
             </button>
           );
         })}
@@ -135,16 +135,16 @@ export default function ParkPage() {
       {/* 开场任务简报 */}
       {intro && (
         <div style={{ position: "absolute", inset: 0, zIndex: 10, background: "rgba(255,255,255,.96)", backdropFilter: "blur(6px)", display: "grid", placeItems: "center", padding: 16, overflowY: "auto" }}>
-          <div style={{ textAlign: "center", color: "#0F172A", maxWidth: 1000 }}>
+          <div style={{ textAlign: "center", color: "var(--ink)", maxWidth: 1000 }}>
             <div style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontSize: 13, letterSpacing: 4, color: "#15803D" }}>MISSION BRIEFING · 创业 AI 训练营</div>
             <div style={{ fontSize: "clamp(36px,6vw,58px)", fontWeight: 900, margin: "8px 0 4px", fontFamily: "'Songti SC','STSong','SimSun',serif" }}>与AI共创</div>
-            <div style={{ fontSize: 20, color: "#0F172A" }}>创新创业基础 · 44 课时走完一件智能体作品：从定方向到参赛获奖</div>
+            <div style={{ fontSize: 20, color: "var(--ink)" }}>创新创业基础 · 44 课时走完一件智能体作品：从定方向到参赛获奖</div>
             <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap", margin: "26px 0" }}>
               {CARDS.map((c, i) => (
                 <div key={c.title} style={{ width: 210, borderRadius: 14, background: "#fff", padding: 8, transform: `rotate(${[-6, 3, -2, 6][i]}deg)`, boxShadow: "0 14px 30px rgba(0,0,0,.35)" }}>
                   <div style={{ height: 120, borderRadius: 10, background: c.bg, display: "grid", placeItems: "center", fontSize: 54 }}>{c.icon}</div>
-                  <div style={{ color: "#0F172A", fontWeight: 900, fontSize: 16, marginTop: 6 }}>{c.title}</div>
-                  <div style={{ color: "#334155", fontSize: 12.5 }}>{c.sub}</div>
+                  <div style={{ color: "var(--ink)", fontWeight: 900, fontSize: 16, marginTop: 6 }}>{c.title}</div>
+                  <div style={{ color: "var(--mut)", fontSize: 12.5 }}>{c.sub}</div>
                 </div>
               ))}
             </div>
@@ -157,7 +157,7 @@ export default function ParkPage() {
   );
 }
 
-const dark: React.CSSProperties = { position: "fixed", inset: 0, background: "#F4F6FA", color: "#0F172A", fontSize: 16 };
+const dark: React.CSSProperties = { position: "fixed", inset: 0, background: "#F4F6FA", color: "var(--ink)", fontSize: 16 };
 const topBtn = (on: boolean): React.CSSProperties => ({ fontSize: 14, fontWeight: 700, padding: "6px 12px", borderRadius: 3, cursor: "pointer", fontFamily: "inherit", textDecoration: "none", border: `1px solid ${on ? "#4ADE80" : "rgba(148,163,184,.4)"}`, background: on ? "#4ADE80" : "rgba(255,255,255,.96)", color: on ? "#052E16" : "#0F172A" });
 
 function Flat({ stages, onPick }: { stages: ParkStage[]; onPick: (k: string) => void }) {
@@ -165,9 +165,9 @@ function Flat({ stages, onPick }: { stages: ParkStage[]; onPick: (k: string) => 
     <div style={{ position: "absolute", inset: 0, overflow: "auto", padding: "70px 16px 100px", display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(170px,1fr))", gap: 12, alignContent: "start" }}>
       {stages.map((s, i) => (
         <button key={s.key} onClick={() => onPick(s.key)} style={{ textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderRadius: 8, padding: 14, background: "#fff", borderTop: `10px solid ${ROOF[i]}`, borderLeft: "none", borderRight: "none", borderBottom: "none", boxShadow: "0 6px 16px rgba(0,0,0,.15)" }}>
-          <div style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 900, color: "#334155" }}>{String(s.no).padStart(2, "0")}</div>
+          <div style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 900, color: "var(--mut)" }}>{String(s.no).padStart(2, "0")}</div>
           <b style={{ fontSize: 17 }}>{s.icon} {s.label}</b>
-          <div style={{ fontSize: 14, marginTop: 4, color: "#475569" }}>{s.status === "done" ? "✓ 已完成" : s.status === "doing" ? "▶ 进行中" : "未开始"} · {s.sessions}</div>
+          <div style={{ fontSize: 14, marginTop: 4, color: "var(--mut)" }}>{s.status === "done" ? "✓ 已完成" : s.status === "doing" ? "▶ 进行中" : "未开始"} · {s.sessions}</div>
         </button>
       ))}
       <button onClick={() => onPick("honor")} style={{ textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderRadius: 8, padding: 14, background: "#FFFBEB", border: "2px solid #FACC15" }}>

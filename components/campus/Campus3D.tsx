@@ -8,9 +8,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-
 export type CampusTeam = {
-  id: string; name: string; seats: number[]; avatars: number[]; done: number; current: number;
+  id: string; name: string; group_no?: number | null; seats: number[]; avatars: number[]; done: number; current: number;
   steps: string[]; blockers: number; active: boolean; online: number;
   pdca?: { phase: string; round: number } | null; // 本节上机课的 PDCA 进度
 };
@@ -19,6 +18,7 @@ const STAGE = [ // 按当前所在步给平台上色（柔和色），全部完�
   { top: "#BAE6FD", side: "#7DD3FC" }, { top: "#BAE6FD", side: "#7DD3FC" }, { top: "#C7D2FE", side: "#A5B4FC" }, { top: "#DDD6FE", side: "#C4B5FD" },
   { top: "#FDE68A", side: "#FCD34D" }, { top: "#FED7AA", side: "#FDBA74" }, { top: "#FBCFE8", side: "#F9A8D4" }, { top: "#FBCFE8", side: "#F9A8D4" },
 ];
+
 const DONE = { top: "#BBF7D0", side: "#86EFAC" };
 const SHIRT = ["#6366F1", "#EC4899", "#0EA5E9", "#F59E0B", "#10B981", "#8B5CF6", "#EF4444", "#14B8A6"];
 const SKIN = ["#F2C9A0", "#E8B48A", "#D9A074", "#F5D2B0"];
@@ -29,7 +29,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ focus: (id: string | null) => void } | null>(null);
   const pickRef = useRef(onPick); pickRef.current = onPick;
-
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -48,14 +47,12 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     labels.setSize(W(), H());
     Object.assign(labels.domElement.style, { position: "absolute", inset: "0", pointerEvents: "none" });
     el.appendChild(labels.domElement);
-
     const scene = new THREE.Scene();
     const aspect = W() / H();
     const view = 16;
     const camera = new THREE.OrthographicCamera(-view * aspect, view * aspect, view, -view, 0.1, 400);
     camera.position.set(40, 38, 40);
     camera.lookAt(0, 0, 0);
-
     scene.add(new THREE.HemisphereLight("#ffffff", "#CBD5E1", 1.6));
     const sun = new THREE.DirectionalLight("#ffffff", 1.6);
     sun.position.set(18, 30, 10);
@@ -63,7 +60,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 100 });
     scene.add(sun);
-
     const disposables: { dispose: () => void }[] = [];
     const mat = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => {
       const m = new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.02, ...extra }); disposables.push(m); return m;
@@ -72,7 +68,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     const mesh = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast = true) => {
       const x = new THREE.Mesh(g, m); x.castShadow = cast; x.receiveShadow = true; return x;
     };
-
     // 地面与中央广场（教师讲台）
     const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#E7ECF3"), false);
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.01; scene.add(ground);
@@ -81,7 +76,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     const podium = mesh(geo(new RoundedBoxGeometry(2.4, 1.0, 1.2, 3, 0.12)), mat("#1E3A8A"));
     podium.position.set(0, 0.9, 0); scene.add(podium);
     const teacher = makePerson("#1E3A8A", SKIN[0]); teacher.position.set(0, 0.4, -1.3); scene.add(teacher);
-
     // 平台排布：围绕广场一圈，团队多时外扩
     const n = Math.max(1, teams.length);
     const R = n <= 6 ? 12 : n <= 10 ? 15 : 18;
@@ -96,7 +90,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       const road = mesh(geo(new THREE.BoxGeometry(1.4, 0.06, len)), roadMat, false);
       road.position.set(Math.cos(a) * (4.2 + len / 2), 0.03, Math.sin(a) * (4.2 + len / 2));
       road.rotation.y = -a + Math.PI / 2; scene.add(road);
-
       const g = new THREE.Group(); g.position.copy(pos); g.rotation.y = -a - Math.PI / 2; scene.add(g);
       const col = t.done >= 8 ? DONE : STAGE[Math.max(0, Math.min(7, (t.current || 1) - 1))];
       const W0 = 7, D0 = 5.4;
@@ -105,8 +98,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       const top = mesh(geo(new RoundedBoxGeometry(W0 - 0.3, 0.12, D0 - 0.3, 3, 0.05)), mat(col.top));
       top.position.y = 0.92; g.add(top);
       top.userData.team = t.id; side.userData.team = t.id;
-
-      // 工位：每人一张桌子 + 显示器 + 小人（最多 8 人，按两排摆）
+      // 工位：每人一张桌子 + 显示器 + 小人（最多 8 人，按两排摆；现在每组 6 人）
       const people: THREE.Group[] = [];
       const m = Math.min(8, Math.max(t.seats.length, 1));
       for (let k = 0; k < m; k++) {
@@ -142,7 +134,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       const tag = document.createElement("div");
       tag.className = "campus-tag" + (t.blockers ? " warn" : "");
       tag.innerHTML = `<b></b><span></span>${t.blockers ? "<i></i>" : ""}`;
-      (tag.querySelector("b") as HTMLElement).textContent = t.name;
+      (tag.querySelector("b") as HTMLElement).textContent = (t.group_no ? `第 ${t.group_no} 组 · ` : "") + t.name;
       (tag.querySelector("span") as HTMLElement).textContent = t.pdca
         ? `第 ${t.pdca.round} 轮 · ${t.pdca.phase === "done" ? "本轮完成" : `${t.pdca.phase.toUpperCase()} ${({ p: "计划", d: "执行", c: "检查", a: "处理" } as Record<string, string>)[t.pdca.phase] || ""}`} · ${t.seats.length} 人`
         : `${t.done >= 8 ? "已完成 8 步" : `第 ${t.current} / 8 步`} · ${t.seats.length} 人`;
@@ -150,10 +142,8 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       tag.style.pointerEvents = "auto";
       tag.addEventListener("click", (e) => { e.stopPropagation(); pickRef.current(t.id); });
       const label = new CSS2DObject(tag); label.position.set(0, 3.9, 0); g.add(label);
-
       pads.push({ id: t.id, group: g, top, base: new THREE.Color(col.top), people, lamps, current: t.current, active: t.active, marker, pos });
     });
-
     // 还没加入项目的同学：站在广场边上
     for (let k = 0; k < Math.min(loners, 12); k++) {
       const p = makePerson("#94A3B8", SKIN[k % SKIN.length]);
@@ -165,7 +155,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       tip.textContent = `${loners} 人还没加入项目`;
       const l = new CSS2DObject(tip); l.position.set(0, 3.2, 0); scene.add(l);
     }
-
     function makePerson(shirt: string, skin: string) {
       const p = new THREE.Group();
       const body = mesh(geo(new THREE.CapsuleGeometry(0.28, 0.42, 4, 12)), mat(shirt)); body.position.y = 0.62; p.add(body);
@@ -174,13 +163,11 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       p.userData.body = body; p.userData.head = head;
       return p;
     }
-
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.dampingFactor = 0.08;
     controls.minZoom = 0.6; controls.maxZoom = 3.2;
     controls.minPolarAngle = Math.PI / 6; controls.maxPolarAngle = Math.PI / 2.6;
     controls.screenSpacePanning = true;
-
     // 镜头动画：推近某个团队 / 回到全景
     const goal = { target: new THREE.Vector3(0, 0, 0), zoom: 1 };
     // 按场景实际投影范围算缩放：所有平台（含名牌高度）刚好占满画面约 85%
@@ -205,7 +192,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       },
     };
     controls.addEventListener("start", () => { animating = false; });
-
     // 悬停高亮与点击
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     let hover: Pad | null = null, downAt = 0, downXY = [0, 0];
@@ -234,7 +220,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     renderer.domElement.addEventListener("pointermove", onMove);
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
-
     const ro = new ResizeObserver(() => {
       const a = W() / H();
       Object.assign(camera, { left: -view * a, right: view * a, top: view, bottom: -view });
@@ -242,7 +227,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       if (!pads.some((p) => p.pos.equals(goal.target)) || goal.target.lengthSq() === 0) { const t0 = controls.target.clone(); controls.target.set(0, 0, 0); baseZoom = fitZoom(); controls.target.copy(t0); goal.zoom = baseZoom; animating = true; }
     });
     ro.observe(el);
-
     const clock = new THREE.Clock();
     let raf = 0, stopped = false;
     const loop = () => {
@@ -271,7 +255,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
       labels.render(scene, camera);
     };
     loop();
-
     return () => {
       stopped = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose();
       renderer.domElement.removeEventListener("pointermove", onMove);
@@ -284,9 +267,7 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
     // 数据变化时整个场景重建（每 8 秒刷新一次的数据量很小）
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(teams), loners]);
-
   useEffect(() => { api.current?.focus(selected); }, [selected]);
-
   return (
     <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, isolation: "isolate" }}>
       <style>{`
@@ -296,7 +277,6 @@ export default function Campus3D({ teams, loners, selected, onPick, onFail }: {
         .campus-tag.muted{cursor:default;font-size:13px;color:#475569}
         .campus-tag.warn{border:2px solid #F97316}
         .campus-tag i{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:#C2410C}
-        html.big .campus-tag b,html.big .campus-tag span,html.big .campus-tag i,html.big .campus-tag.muted{font-size:32px}
       `}</style>
     </div>
   );

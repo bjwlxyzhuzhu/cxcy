@@ -70,7 +70,7 @@ export default function GrowthReports() {
         <button disabled={!list.length} onClick={() => downloadCsv(`学生成长报告_${cur?.name || "全部"}${klass ? `_${klass}` : ""}`, [
           ["姓名", "学号", "班级", "项目", "【过程性】活跃天数", "【过程性】学习证据", "【增值性】生命线阶段（现在）", "【增值性】证据意识前测", "【增值性】证据意识后测", "【增值性】8 步（基线）", "【增值性】8 步（现在）", "【增值性】五力增量", "【增值性】证据引用率首轮%", "【增值性】证据引用率末轮%", "【终结性】作品数", "【终结性】已部署", "【长期】获奖（不计成绩）", "教师评语", "教师评定成绩（过程性 50% + 增值性 20% + 终结性 30%，由教师填写）"],
           ...list.map((r) => [r.name, r.account, r.class, r.project, r.activeDays, r.evidence, r.stagesNow, r.testPre, r.testPost, r.stepsBase, r.stepsNow, r.gain, r.citeFirst, r.citeLast, r.works, r.deployed, r.awards, r.hasComment ? "已写" : "", ""]),
-        ])} style={{ fontSize: 14.5, fontWeight: 700, background: "#1E3A8A", color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", cursor: "pointer", fontFamily: "inherit" }}>⬇ 一键导出（CSV）</button>
+        ])} style={{ fontSize: 14.5, fontWeight: 700, background: "#5B4BDB", color: "#fff", border: "none", borderRadius: 10, padding: "8px 14px", cursor: "pointer", fontFamily: "inherit" }}>⬇ 一键导出（CSV）</button>
       </div>
       {err && <div style={{ color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))`, fontSize: 14.5 }}>{err}</div>}
       {courses.length === 0 && <div style={{ fontSize: 14.5, color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` }}>还没有设置学期与课程，报告暂按最近 16 周计算。建议先到“学期与课程”设置。</div>}
@@ -187,7 +187,7 @@ function ReportView({ rep, onBack }: { rep: Report; onBack: () => void }) {
           <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
             <div style={{ fontSize: 14.5, fontWeight: 700 }}>作品生命线（9 阶段）</div>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-              {rep.summative.lifecycle.map((s) => <span key={s.key} title={s.at ? `完成于 ${day(s.at)}` : ""} style={{ flex: "1 0 60px", textAlign: "center", fontSize: 14, padding: "6px 2px", borderRadius: 6, background: s.status === "done" ? "#1E3A8A" : s.status === "doing" ? "#1E3A8A33" : "var(--card2)", color: s.status === "done" ? "#fff" : "var(--ink)" }}>{s.label}</span>)}
+              {rep.summative.lifecycle.map((s) => <span key={s.key} title={s.at ? `完成于 ${day(s.at)}` : ""} style={{ flex: "1 0 60px", textAlign: "center", fontSize: 14, padding: "6px 2px", borderRadius: 6, background: s.status === "done" ? "#5B4BDB" : s.status === "doing" ? "#1E3A8A33" : "var(--card2)", color: s.status === "done" ? "#fff" : "var(--ink)" }}>{s.label}</span>)}
             </div>
             <div style={{ fontSize: 15 }}>智能体作品 <b>{rep.summative.works}</b> 个 · 教师确认已部署 <b>{rep.summative.deployed}</b> 个 · 参赛 {rep.longTerm.entries} 项 · 获奖 <b>{rep.longTerm.awards}</b> 项<span style={{ color: "var(--mut)" }}>（{rep.longTerm.note}）</span></div>
             <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 6 }}>产品线 8 步（自动判定依据）</div>

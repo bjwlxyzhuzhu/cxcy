@@ -18,7 +18,7 @@ const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadiu
 const th: React.CSSProperties = { textAlign: "left", padding: "8px 10px", fontSize: 13.5, color: "var(--mut)", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "8px 10px", borderBottom: "1px solid var(--line)", verticalAlign: "top", lineHeight: 1.6, fontSize: 14 };
 const sub: React.CSSProperties = { fontSize: 13, color: "var(--mut)", marginTop: 3 };
-const exportBtn: React.CSSProperties = { fontSize: 14, fontWeight: 700, background: "var(--card)", border: "1px solid #1E3A8A", color: `color-mix(in srgb, #1E3A8A, #fff var(--lift, 0%))`, borderRadius: 8, padding: "4px 12px", cursor: "pointer", fontFamily: "inherit", marginLeft: "auto" };
+const exportBtn: React.CSSProperties = { fontSize: 14, fontWeight: 700, background: "var(--card)", border: "1px solid #1E3A8A", color: `color-mix(in srgb, #5B4BDB, #fff var(--lift, 0%))`, borderRadius: 8, padding: "4px 12px", cursor: "pointer", fontFamily: "inherit", marginLeft: "auto" };
 const mmss = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 
 export default function TeachingRecord() {
@@ -140,7 +140,7 @@ function OutcomePanel({ o, scope }: { o: Outcomes; scope: string }) {
         {items.map(([k, r, n]) => (
           <div key={k} style={{ borderRadius: 12, padding: 12, border: "1px solid var(--line)", background: "var(--card2)" }}>
             <div style={{ fontSize: 14, color: "var(--mut)" }}>{k}</div>
-            <div style={{ fontSize: 17, fontWeight: 800, color: `color-mix(in srgb, #1E3A8A, #fff var(--lift, 0%))`, margin: "2px 0" }}>{r}</div>
+            <div style={{ fontSize: 17, fontWeight: 800, color: `color-mix(in srgb, #5B4BDB, #fff var(--lift, 0%))`, margin: "2px 0" }}>{r}</div>
             <div style={{ fontSize: 13.5, color: "var(--mut)", lineHeight: 1.6 }}>{n}</div>
           </div>
         ))}
@@ -148,7 +148,7 @@ function OutcomePanel({ o, scope }: { o: Outcomes; scope: string }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,360px),1fr))", gap: 14, marginTop: 14 }}>
         <div>
           <Insight>证据意识：前测 {v(o.test.pre)} → 后测 {v(o.test.post)}（配对 {o.test.paired} 人）</Insight>
-          <Bars data={[{ label: "第 1 次课前测", value: o.test.pre || 0, color: "#94A3B8" }, { label: "第 22 次课后测", value: o.test.post || 0, color: `color-mix(in srgb, #1E3A8A, #fff var(--lift, 0%))` }, { label: "课堂小测·前", value: o.test.quizPre || 0, color: "#A5B4FC" }, { label: "课堂小测·后", value: o.test.quizPost || 0, color: `color-mix(in srgb, #4338CA, #fff var(--lift, 0%))` }]} height={150} />
+          <Bars data={[{ label: "第 1 次课前测", value: o.test.pre || 0, color: "#94A3B8" }, { label: "第 22 次课后测", value: o.test.post || 0, color: `color-mix(in srgb, #5B4BDB, #fff var(--lift, 0%))` }, { label: "课堂小测·前", value: o.test.quizPre || 0, color: "#A5B4FC" }, { label: "课堂小测·后", value: o.test.quizPost || 0, color: `color-mix(in srgb, #4338CA, #fff var(--lift, 0%))` }]} height={150} />
         </div>
         <div>
           <Insight color={C.accent}>生命线：完成 k 个阶段的学生人数</Insight>

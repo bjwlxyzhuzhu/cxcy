@@ -32,8 +32,8 @@ export default function ChaoxingAdmin() {
   }
 
   const T = { ink: "var(--ink)", mut: "var(--mut)", line: "var(--line)" };
-  const box: React.CSSProperties = { border: `1px solid ${T.line}`, borderRadius: 16, background: "#F1F5F9", padding: 18, marginTop: 16 };
-  const inp: React.CSSProperties = { width: "100%", padding: "9px 12px", borderRadius: 10, border: `1px solid ${T.line}`, background: "#F1F5F9", color: T.ink, fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
+  const box: React.CSSProperties = { border: `1px solid ${T.line}`, borderRadius: 16, background: "var(--card2)", padding: 18, marginTop: 16 };
+  const inp: React.CSSProperties = { width: "100%", padding: "9px 12px", borderRadius: 10, border: `1px solid ${T.line}`, background: "var(--card2)", color: T.ink, fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
   const lbl: React.CSSProperties = { fontSize: 15, color: T.mut, margin: "10px 0 5px", display: "block" };
   const Toggle = ({ on, set, text, hint }: { on: boolean; set: (v: boolean) => void; text: string; hint?: string }) => (
     <label style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", cursor: "pointer" }}>

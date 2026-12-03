@@ -108,7 +108,7 @@ export default function AccountPanel({
   const totalCost = usage.reduce((s, u) => s + (u.cost || 0), 0);
   const inputCss: React.CSSProperties = {
     width: "100%", padding: "9px 11px", borderRadius: 10, border: "1px solid var(--line)",
-    background: "#F1F5F9", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit",
+    background: "var(--card2)", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit",
   };
   const btn = (bg: string): React.CSSProperties => ({
     padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 700,
@@ -154,7 +154,7 @@ export default function AccountPanel({
             <button key={k} onClick={() => { setTab(k); setMsg(""); }}
               style={{ padding: "8px 14px", borderRadius: "10px 10px 0 0", border: "none", cursor: "pointer", fontFamily: "inherit",
                 fontWeight: 700, fontSize: 14.5, color: tab === k ? "var(--ink)" : "var(--mut)",
-                background: tab === k ? "#F1F5F9" : "transparent" }}>
+                background: tab === k ? "var(--card2)" : "transparent" }}>
               {label}
             </button>
           ))}
@@ -275,7 +275,7 @@ export default function AccountPanel({
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 1, border: "1px solid var(--line)", borderRadius: 12, overflow: "hidden" }}>
                   {usage.map((u, i) => (
-                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 13px", background: "#F1F5F9", fontSize: 14.5 }}>
+                    <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 13px", background: "var(--card2)", fontSize: 14.5 }}>
                       <span style={{ fontWeight: 600 }}>{ACTION_LABEL[u.action] || u.action}</span>
                       <span style={{ flex: 1, color: "var(--mut)", fontSize: 14.5 }}>
                         {new Date(u.created_at).toLocaleString("zh-CN", { hour12: false })}

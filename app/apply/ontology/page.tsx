@@ -12,19 +12,19 @@ type Obj = Record<string, unknown> & { id: string; status: ObjectStatus; origin:
 type Link = { id: number; link_type: string; src_type: string; src_id: string; dst_type: string; dst_id: string; origin: string };
 type Material = { id: string; name: string; kind: string; ref_note: string; chars: number; created_at: string; text: string; pii_flags: Record<string, number> };
 type ProjectView = { project: { id: string; name: string }; role: string | null; teacher: boolean; members: number; objects: Record<string, Obj[]>; links: Link[]; materials: Material[] };
-type ProjectItem = { id: string; name: string; role: string; members: number };
+type ProjectItem = { id: string; name: string; role: string; members: number; group_no: number | null };
 type Conflict = { meaning: string; where: string; quote: string };
 type ClassTerm = { id: string; term: string; definition: string; formula: string; aliases: string[]; status: string };
 type Audit = { id: number; action: string; actor_kind: string; ok: boolean; error: string | null; created_at: string; target_type: string | null; mine: boolean };
 
-const STATUS_COLOR: Record<ObjectStatus, string> = { draft: "#B45309", certified: "#15803D", confirmed: "#0E7490", rejected: "#475569" };
+const STATUS_COLOR: Record<ObjectStatus, string> = { draft: "#FFB27A", certified: "#7EE2A8", confirmed: "#38D6FF", rejected: "#6B7280" };
 const ORDER = ["track_profile", "hmw", "evidence", "task_brief", "product_version", "test_report", "decision"];
 const kindLabel = (k: string) => SOURCE_KINDS.find((x) => x.value === k)?.label || k;
 const listText = (v: unknown) => (Array.isArray(v) ? v.join("\n") : String(v ?? ""));
 const ACTION_LABEL: Record<string, string> = {
   "material.add": "上传资料", "draft.import": "AI 起草本体", "object.create": "新建", "object.update": "修改", "object.certify": "认证",
   "object.confirm": "教师确认", "object.reject": "驳回", "link.create": "建立关系", "link.remove": "删除关系",
-  "project.create": "新建项目", "project.add_member": "添加成员",
+  "project.create": "新建项目", "project.add_member": "添加成员", "project.update": "修改题目 / 组号", "project.remove_member": "移出成员",
   "draft.glossary_import": "AI 检查口径", "glossary.resolve": "确认口径已对齐",
   "class.term_upsert": "维护课堂口径", "class.term_retire": "停用课堂口径", "class.seed_terms": "导入推荐口径",
 };
@@ -45,8 +45,6 @@ export default function OntologyPage() {
   const [mRef, setMRef] = useState("");
   const [mText, setMText] = useState("");
   const [result, setResult] = useState<{ created: Record<string, number>; warnings: string[]; pii: Record<string, number> } | null>(null);
-  const [newName, setNewName] = useState("");
-  const [account, setAccount] = useState("");
 
   const loadProjects = useCallback(async () => {
     try {
@@ -79,13 +77,6 @@ export default function OntologyPage() {
     try { await api("/api/ontology/action", { body }); if (ok) setMsg("✓ " + ok); await loadView(); return true; }
     catch (e) { setMsg("✗ " + (e as Error).message); return false; }
     finally { setBusy(false); }
-  }
-  async function createProject() {
-    setBusy(true); setMsg("");
-    try {
-      const r = await api<{ id: string }>("/api/ontology/action", { body: { action: "project.create", name: newName || "我的项目" } });
-      setNewName(""); setCurrentProject(r.id); await loadProjects(); setPid(r.id);
-    } catch (e) { setMsg("✗ " + (e as Error).message); } finally { setBusy(false); }
   }
   async function onFile(fl: FileList | null) {
     if (!fl?.length) return;
@@ -138,20 +129,26 @@ export default function OntologyPage() {
         <div style={{ minWidth: 220 }}>
           <span style={lab}>当前项目</span>
           <select value={pid} onChange={(e) => { setPid(e.target.value); setCurrentProject(e.target.value); }} style={field}>
-            {projects.length === 0 && <option value="" style={{ background: "#fff" }}>还没有项目</option>}
-            {projects.map((p) => <option key={p.id} value={p.id} style={{ background: "#fff" }}>{p.name}（{p.role === "owner" ? "负责人" : "成员"} · {p.members} 人）</option>)}
-            {view && !projects.some((p) => p.id === view.project.id) && <option value={view.project.id} style={{ background: "#fff" }}>{view.project.name}（查看中）</option>}
+            {projects.length === 0 && <option value="">还没有项目</option>}
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.group_no ? `第 ${p.group_no} 组 · ` : ""}{p.name}（{p.role === "owner" ? "团队负责人" : "组员"} · {p.members} 人）</option>)}
+            {view && !projects.some((p) => p.id === view.project.id) && <option value={view.project.id}>{view.project.name}（查看中）</option>}
           </select>
         </div>
-        <div style={{ minWidth: 180 }}><span style={lab}>新建项目</span><input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="项目名称" style={field} /></div>
-        <Btn ghost onClick={createProject} disabled={busy}>新建</Btn>
-        {view?.role === "owner" && <>
-          <div style={{ minWidth: 160 }}><span style={lab}>添加队友（填学号）</span><input value={account} onChange={(e) => setAccount(e.target.value)} style={field} /></div>
-          <Btn ghost onClick={async () => { if (await act({ action: "project.add_member", project_id: pid, account }, "已添加队友")) setAccount(""); }} disabled={busy || !account}>添加</Btn>
-        </>}
-        {view && <div style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {(Object.keys(counts) as ObjectStatus[]).map((k) => <Tag key={k} color={STATUS_COLOR[k]}>{STATUS_LABEL[k]} {counts[k]}</Tag>)}
-        </div>}
+        <a href="/studio" style={{ alignSelf: "center", fontSize: 14.5, color: "#7FE3FF", textDecoration: "none" }}>{view?.role === "owner" ? "管理小组 / 加组员 →" : "去“我的项目”建小组 →"}</a>
+        {view && (() => {
+          const ks = Object.keys(counts) as ObjectStatus[];
+          const total = Math.max(1, ks.reduce((x, k) => x + counts[k], 0));
+          return (
+            <div style={{ marginLeft: "auto", minWidth: 260, flex: "0 1 360px" }} aria-label="本体对象状态">
+              <div style={{ display: "flex", height: 12, borderRadius: 999, overflow: "hidden", background: "var(--card2)", border: "1px solid var(--line)" }}>
+                {ks.map((k) => counts[k] > 0 && <span key={k} title={`${STATUS_LABEL[k]} ${counts[k]}`} style={{ width: `${(counts[k] / total) * 100}%`, background: STATUS_COLOR[k] }} />)}
+              </div>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6, fontSize: 13.5, color: "var(--mut)" }}>
+                {ks.map((k) => <span key={k}><i style={{ display: "inline-block", width: 9, height: 9, borderRadius: 3, background: STATUS_COLOR[k], marginRight: 5 }} />{STATUS_LABEL[k]} <b style={{ color: "var(--ink)" }}>{counts[k]}</b></span>)}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {msg && <div style={{ fontSize: 14.5, marginBottom: 12, color: msg.startsWith("✗") ? "#B91C1C" : msg.startsWith("✓") ? "#15803D" : "var(--mut)" }}>{msg}</div>}
@@ -163,7 +160,7 @@ export default function OntologyPage() {
             <div><span style={lab}>资料名称</span><input value={mName} onChange={(e) => setMName(e.target.value)} placeholder="如：材料厂走访记录" style={field} /></div>
             <div><span style={lab}>资料类型（真实来源）</span>
               <select value={mKind} onChange={(e) => setMKind(e.target.value)} style={field}>
-                {SOURCE_KINDS.map((k) => <option key={k.value} value={k.value} style={{ background: "#fff" }}>{k.label}</option>)}
+                {SOURCE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </div>
             <div style={{ gridColumn: "span 2" }}><span style={lab}>出处说明（谁、何时、怎么采集）</span><input value={mRef} onChange={(e) => setMRef(e.target.value)} placeholder="如：2026-11 走访 6 家中小材料加工厂，访谈采购负责人" style={field} /></div>
@@ -382,7 +379,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
               <span style={lab}>{fd.label}{fd.kind === "list" ? "（每行一条）" : ""}</span>
               {fd.kind === "enum" ? (
                 <select value={form[fd.key]} onChange={(e) => setForm({ ...form, [fd.key]: e.target.value })} style={field}>
-                  {fd.options?.map((x) => <option key={x.value} value={x.value} style={{ background: "#fff" }}>{x.label}</option>)}
+                  {fd.options?.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
                 </select>
               ) : fd.kind === "longtext" || fd.kind === "list" ? (
                 <textarea rows={3} value={form[fd.key]} onChange={(e) => setForm({ ...form, [fd.key]: e.target.value })} style={{ ...field, resize: "vertical" }} />
@@ -398,7 +395,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
         <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(52,211,153,.08)", display: "grid", gap: 8 }}>
           <div style={{ fontSize: 14, color: "#15803D" }}>请确认这条证据的真实来源（已按资料预填，可修改）</div>
           <select value={srcKind} onChange={(e) => setSrcKind(e.target.value)} style={field}>
-            {SOURCE_KINDS.map((k) => <option key={k.value} value={k.value} style={{ background: "#fff" }}>{k.label}</option>)}
+            {SOURCE_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
           </select>
           <input value={srcRef} onChange={(e) => setSrcRef(e.target.value)} placeholder="出处：访谈对象类型与日期、问卷名称、记录位置" style={field} />
         </div>
@@ -435,12 +432,12 @@ function NewObject({ busy, onCreate }: { busy: boolean; onCreate: (type: string,
     <div style={{ ...box, marginBottom: 14, display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
       <div><span style={lab}>新建对象</span>
         <select value={type} onChange={(e) => setType(e.target.value)} style={{ ...field, width: 160 }}>
-          {ORDER.map((k) => <option key={k} value={k} style={{ background: "#fff" }}>{TYPE_BY_KEY[k].label}</option>)}
+          {ORDER.map((k) => <option key={k} value={k}>{TYPE_BY_KEY[k].label}</option>)}
         </select>
       </div>
       <div style={{ flex: 1, minWidth: 220 }}><span style={lab}>{first.label}{type === "product_version" ? "（如 V0.1）" : ""}</span>
         {first.kind === "enum"
-          ? <select value={title} onChange={(e) => setTitle(e.target.value)} style={field}>{first.options?.map((x) => <option key={x.value} value={x.value} style={{ background: "#fff" }}>{x.label}</option>)}</select>
+          ? <select value={title} onChange={(e) => setTitle(e.target.value)} style={field}>{first.options?.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input value={title} onChange={(e) => setTitle(e.target.value)} style={field} />}
       </div>
       <Btn ghost disabled={busy || (!title && first.kind !== "enum")} onClick={async () => {
@@ -464,12 +461,12 @@ function LinkForm({ type, id, objects, busy, onDone, act }: {
   return (
     <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(167,139,250,.08)", display: "grid", gap: 8 }}>
       <select value={lk} onChange={(e) => { setLk(e.target.value); setDst(""); }} style={field}>
-        {defs.map((d) => <option key={d.key} value={d.key} style={{ background: "#fff" }}>{d.label}（→ {d.dst.map((x) => TYPE_BY_KEY[x]?.label).join(" / ")}）</option>)}
+        {defs.map((d) => <option key={d.key} value={d.key}>{d.label}（→ {d.dst.map((x) => TYPE_BY_KEY[x]?.label).join(" / ")}）</option>)}
       </select>
       <select value={dst} onChange={(e) => setDst(e.target.value)} style={field}>
-        <option value="" style={{ background: "#fff" }}>{targets.length ? "选择目标对象" : "本项目还没有可连接的对象"}</option>
+        <option value="">{targets.length ? "选择目标对象" : "本项目还没有可连接的对象"}</option>
         {targets.map(({ type: dt, o }) => (
-          <option key={o.id} value={`${dt}|${o.id}`} style={{ background: "#fff" }}>
+          <option key={o.id} value={`${dt}|${o.id}`}>
             {TYPE_BY_KEY[dt].label}：{String(o[TYPE_BY_KEY[dt].titleField] ?? "").slice(0, 30)}（{STATUS_LABEL[o.status]}）
           </option>
         ))}

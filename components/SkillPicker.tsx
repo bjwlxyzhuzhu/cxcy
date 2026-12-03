@@ -47,7 +47,7 @@ export default function SkillPicker({
   const chip = (on: boolean): React.CSSProperties => ({
     display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 10px", borderRadius: 999, cursor: "pointer",
     fontSize: 15, fontFamily: "inherit", border: `1px solid ${on ? accent : "rgba(120,200,255,.25)"}`,
-    background: on ? accent : "#F1F5F9", color: on ? "#fff" : "#dce6ff", fontWeight: on ? 700 : 400,
+    background: on ? accent : "var(--card2)", color: on ? "#fff" : "#dce6ff", fontWeight: on ? 700 : 400,
   });
 
   const skillGroup = (label: string, list: Skill[]) => list.length ? (
@@ -70,7 +70,7 @@ export default function SkillPicker({
     <div ref={wrapRef} style={{ display: "inline-flex" }}>
       <button ref={btnRef} type="button" onClick={toggle}
         style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontSize: 14,
-          border: `1px solid ${open || nActive ? accent : "var(--line)"}`, background: nActive ? "rgba(122,168,255,.14)" : "#F1F5F9", color: "var(--ink)" }}>
+          border: `1px solid ${open || nActive ? accent : "var(--line)"}`, background: nActive ? "rgba(122,168,255,.14)" : "var(--card2)", color: "var(--ink)" }}>
         🧩 技能{nActive ? <span style={{ minWidth: 16, height: 16, padding: "0 4px", borderRadius: 999, background: accent, color: "#fff", fontSize: 14.5, fontWeight: 800, display: "grid", placeItems: "center" }}>{nActive}</span> : null}
       </button>
 

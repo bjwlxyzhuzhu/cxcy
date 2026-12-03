@@ -114,7 +114,7 @@ defineAction({
 
 defineAction({
   key: "arena.join", label: "入队选席位", humanOnly: true,
-  parse: (b) => ({ match_id: str(b.match_id, 64), team_id: str(b.team_id, 64), join_code: str(b.join_code, 10).toUpperCase(), seat: Math.min(4, Math.max(0, Number(b.seat) || 0)) }),
+  parse: (b) => ({ match_id: str(b.match_id, 64), team_id: str(b.team_id, 64), join_code: str(b.join_code, 10).toUpperCase(), seat: Math.min(5, Math.max(0, Number(b.seat) || 0)) }),
   run: (ctx, p) => {
     const m = getMatch(ctx.c, p.match_id);
     if (!m || m.status === "ended") throw new ActionError(404, "对局不存在或已结束");

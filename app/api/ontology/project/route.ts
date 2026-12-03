@@ -20,7 +20,7 @@ export async function GET(req: Request) {
 
   if (!id) {
     const rows = c.prepare(
-      `select p.id, p.name, p.updated_at, m.role,
+      `select p.id, p.name, p.group_no, p.updated_at, m.role,
               (select count(*) from project_members x where x.project_id = p.id) members
        from project_members m join projects p on p.id = m.project_id where m.user_id = ? order by p.updated_at desc`
     ).all(user.id);

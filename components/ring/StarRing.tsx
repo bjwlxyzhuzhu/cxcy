@@ -144,8 +144,7 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
       for (const c of cl) { const p = posOf(c.a); drawCloud(c.pts, p.x, p.y, hex(c.color), c.active ? 0.95 : 0.3); }
       g.globalCompositeOperation = "source-over";
       // 选中圈
-      const bigUI = document.documentElement.classList.contains("big");
-      const AR = Math.max(26, Math.min(bigUI ? 58 : 42, R * 0.13)); // 头像半径：随星环大小缩放
+      const AR = Math.max(26, Math.min(42, R * 0.13)); // 头像半径：随星环大小缩放
       for (const c of cl) {
         const p = posOf(c.a), im = imgs.get(c.key);
         g.save(); g.globalAlpha = c.active ? 1 : 0.62;
@@ -164,7 +163,7 @@ export default function StarRing({ clusters, core, bars, arcColors, selected, on
       if (selC) { const p = posOf(selC.a); g.strokeStyle = selC.color; g.lineWidth = 3; g.beginPath(); g.arc(p.x, p.y, AR + 12 + Math.sin(t * 3) * 3, 0, Math.PI * 2); g.stroke(); }
       // 标签：深色底 + 彩色竖条 + 英文代号（等宽）+ 中文名
       const tag = (x0: number, y: number, code: string, name: string, color: string, dim: boolean, big = false, alignRight = false, center = false) => {
-        const k = document.documentElement.classList.contains("big") ? 2.3 : 1; // 评审大字：标签不小于 32px
+        const k = 1;
         g.font = `700 ${(big ? 14 : 12) * k}px ui-monospace,Menlo,Consolas,monospace`; const w1 = g.measureText(code).width;
         g.font = `700 ${(big ? 17 : 14) * k}px system-ui,"PingFang SC","Microsoft YaHei",sans-serif`; const w2 = g.measureText(name).width;
         const w = w1 + w2 + 22 * k, h = (big ? 30 : 24) * k, x = center ? x0 - w / 2 : alignRight ? x0 - w : x0;

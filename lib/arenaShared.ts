@@ -88,8 +88,8 @@ export const CONSENT_ITEMS = [
 /** 角色头像（public/avatars，AI 生成的虚拟形象，只代表角色原型） */
 export const avatarOf = (roleType: string): string => `/avatars/${TYPE_BY_KEY[roleType] ? roleType : "customer"}.jpg`;
 
-/** 学生战队的五个席位：入队时选择，大屏只显示席位与头像，不显示姓名 */
-export const SEATS = ["队长", "调研", "产品", "财务", "路演"];
+/** 学生战队的六个席位（每组 6 人，2026-12-03）：入队时选择，大屏只显示席位与头像，不显示姓名 */
+export const SEATS = ["队长", "调研", "产品", "技术", "财务", "路演"];
 export const seatAvatar = (seat: number): string => `/avatars/s${(((seat % 5) + 5) % 5) + 1}.jpg`;
 
 /** 对战条：假设护盾（说法拿不出证据就下降）与质疑值（拿出证据就下降） */

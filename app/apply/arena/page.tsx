@@ -211,7 +211,7 @@ export default function ArenaPage() {
     return (
       <button key={p.id} onClick={() => setCur(p.id)} style={{
         display: "flex", gap: 10, alignItems: "center", textAlign: "left", padding: "6px 10px", borderRadius: 10, cursor: "pointer", minHeight: 48,
-        fontFamily: "inherit", color: "var(--ink)", border: on ? `2px solid ${col}` : "1px solid var(--line)", background: on ? "#F1F5F9" : "transparent",
+        fontFamily: "inherit", color: "var(--ink)", border: on ? `2px solid ${col}` : "1px solid var(--line)", background: on ? "var(--card2)" : "transparent",
       }}>
         <Avatar src={avatarOf(p.role_type)} size={36} />
         <span style={{ fontSize: 14, lineHeight: 1.3 }}>{p.label}
@@ -352,7 +352,7 @@ export default function ArenaPage() {
           <div style={{ maxHeight: 560, overflowY: "auto", marginTop: 8 }}>
             {hyps.length === 0 && <div style={{ fontSize: 14, color: "var(--mut)", marginTop: 8 }}>对战中暴露出的关键假设会出现在这里。</div>}
             {hyps.map((h) => (
-              <div key={h.id} style={{ border: `1px solid ${h.status === "pending" ? "var(--line)" : HYP_COLOR[h.status] + "88"}`, padding: "8px 10px", marginTop: 8, background: "#F1F5F9", borderRadius: 10 }}>
+              <div key={h.id} style={{ border: `1px solid ${h.status === "pending" ? "var(--line)" : HYP_COLOR[h.status] + "88"}`, padding: "8px 10px", marginTop: 8, background: "var(--card2)", borderRadius: 10 }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}><Tag color={HYP_COLOR[h.status]}>{HYP_LABEL[h.status]}</Tag><span style={{ fontSize: 14.5, color: "var(--mut)" }}>第{h.round_no}轮</span></div>
                 <div style={{ fontSize: 15, marginTop: 4, lineHeight: 1.6, textDecoration: h.status === "falsified" ? "line-through" : undefined, color: h.status === "falsified" ? "var(--mut)" : undefined }}>{h.text}</div>
                 {h.status === "falsified" && <div style={{ fontSize: 14.5, marginTop: 4, lineHeight: 1.6 }}><span style={{ color: "var(--mut)" }}>理由：{h.reason}</span><br />修正：{h.revision}</div>}

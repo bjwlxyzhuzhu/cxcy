@@ -18,7 +18,7 @@ export const field: CSSProperties = {
 };
 export const lab: CSSProperties = { fontSize: 14, color: "var(--mut)", marginBottom: 6, display: "block" };
 
-export function Btn({ children, onClick, color = "#1E3A8A", ghost, disabled, small, title }: {
+export function Btn({ children, onClick, color = "#5B4BDB", ghost, disabled, small, title }: {
   children: ReactNode; onClick?: () => void; color?: string; ghost?: boolean; disabled?: boolean; small?: boolean; title?: string;
 }) {
   const c = tone(color);
@@ -34,7 +34,7 @@ export function Btn({ children, onClick, color = "#1E3A8A", ghost, disabled, sma
   );
 }
 
-export function Tag({ children, color = "#1E3A8A" }: { children: ReactNode; color?: string }) {
+export function Tag({ children, color = "#5B4BDB" }: { children: ReactNode; color?: string }) {
   const c = tone(color);
   return <span style={{ fontSize: 13, fontWeight: 600, color: `color-mix(in srgb, ${c}, #fff var(--lift, 0%))`, background: `${c}22`, border: `1px solid ${c}33`, borderRadius: 999, padding: "2px 10px", whiteSpace: "nowrap" }}>{children}</span>;
 }

@@ -67,7 +67,8 @@ export async function GET(req: Request) {
 
   const projectIds = [...new Set(Object.values(projOf))];
   // 园区视图：每个项目团队一块平台（只给项目名与席位号，不给学生姓名）
-  const pname = (id: string) => (c.prepare("select name from projects where id = ?").get(id) as { name: string } | undefined)?.name || "未命名项目";
+  const prow = (id: string) => (c.prepare("select name, group_no from projects where id = ?").get(id) as { name: string; group_no: number | null } | undefined);
+  const pname = (id: string) => prow(id)?.name || "未命名项目";
   // 本节课（22 次课之一）：各队 PDCA 走到哪一步
   const lessonOpen = c.prepare("select unit_no from lesson_sessions where teacher_id = ? and ended_at is null order by started_at desc limit 1").get(user.id) as { unit_no: number } | undefined;
   const sessNo = Math.min(22, Math.max(1, Math.round(Number(url.searchParams.get("session")) || lessonOpen?.unit_no || 1)));
@@ -78,11 +79,11 @@ export async function GET(req: Request) {
     const pd = pdcaOf(pid);
     return {
       pdca: pd ? { phase: pd.phase, round: pd.round_no } : null,
-      id: pid, name: pname(pid), seats: mem.map((m) => m.seat), avatars: mem.map((m) => m.avatar),
+      id: pid, name: pname(pid), group_no: prow(pid)?.group_no ?? null, seats: mem.map((m) => m.seat), avatars: mem.map((m) => m.avatar),
       done: p.done, current: p.current, steps: p.steps, blockers: p.blockers,
       active: mem.some((m) => m.evidenceToday > 0 || m.aiToday > 0 || m.inArena), online: mem.filter((m) => m.online).length,
     };
-  });
+  }).sort((a, b) => (a.group_no ?? 99) - (b.group_no ?? 99)); // 按第几组排，大屏从第 1 组读到第 8 组
   const loners = seats.filter((s) => !s.hasProject).map((s) => s.seat);
   const stepDist = Array.from({ length: 9 }, (_, k) => projectIds.filter((pid) => prog(pid).done === k).length);
   const abilitySum: Record<string, { label: string; total: number }> = {};

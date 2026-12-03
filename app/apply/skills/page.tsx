@@ -54,11 +54,11 @@ export default function SkillsPage() {
   );
   const installBtn = (s: Skill) => {
     const on = isOn(s.id);
-    return <button onClick={() => toggle(s.id)} disabled={busy === s.id} style={{ padding: "7px 14px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 14, color: on ? T.ink : "#04030f", background: on ? "#F1F5F9" : "linear-gradient(120deg,#1D4ED8,#b388ff)" }}>{busy === s.id ? "…" : on ? "✓ 已安装（点击卸载）" : "+ 安装"}</button>;
+    return <button onClick={() => toggle(s.id)} disabled={busy === s.id} style={{ padding: "7px 14px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 14, color: on ? T.ink : "#04030f", background: on ? "var(--card2)" : "linear-gradient(120deg,#1D4ED8,#b388ff)" }}>{busy === s.id ? "…" : on ? "✓ 已安装（点击卸载）" : "+ 安装"}</button>;
   };
 
   const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: 12, marginTop: 14 };
-  const inp: React.CSSProperties = { width: "100%", padding: "9px 11px", borderRadius: 10, border: `1px solid ${T.line}`, background: "#F1F5F9", color: T.ink, fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
+  const inp: React.CSSProperties = { width: "100%", padding: "9px 11px", borderRadius: 10, border: `1px solid ${T.line}`, background: "var(--card2)", color: T.ink, fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
 
   return (
     <div style={{ position: "relative", minHeight: "100vh", background: "#04030f", color: T.ink }}>
@@ -119,7 +119,7 @@ export default function SkillsPage() {
                   <div key={p.id} style={{ border: `1px solid ${on ? "rgba(52,211,153,.5)" : T.line}`, borderRadius: 14, padding: 14, background: T.panel, display: "flex", flexDirection: "column", gap: 7 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 9 }}><span style={{ fontSize: 22 }}>{p.icon}</span><b style={{ fontSize: 14.5 }}>{p.name}</b><span style={{ marginLeft: "auto", fontSize: 10, color: "#15803D", padding: "2px 7px", borderRadius: 999, border: "1px solid rgba(52,211,153,.35)" }}>真实</span></div>
                     <div style={{ fontSize: 14, color: T.mut, minHeight: 20 }}>{p.desc}</div>
-                    <button onClick={() => toggle(id)} disabled={busy === id} style={{ padding: "7px 14px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 14, color: on ? T.ink : "#04030f", background: on ? "#F1F5F9" : "linear-gradient(120deg,#1D4ED8,#b388ff)" }}>{busy === id ? "…" : on ? "✓ 已启用（点击停用）" : "+ 启用"}</button>
+                    <button onClick={() => toggle(id)} disabled={busy === id} style={{ padding: "7px 14px", borderRadius: 9, border: "none", cursor: "pointer", fontFamily: "inherit", fontWeight: 700, fontSize: 14, color: on ? T.ink : "#04030f", background: on ? "var(--card2)" : "linear-gradient(120deg,#1D4ED8,#b388ff)" }}>{busy === id ? "…" : on ? "✓ 已启用（点击停用）" : "+ 启用"}</button>
                   </div>
                 );
               })}

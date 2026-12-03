@@ -47,7 +47,7 @@ export default function AccountButton({ accent = "#0E7490" }: { accent?: string 
   return (
     <>
       <button onClick={() => setOpen(true)} title="账户中心"
-        style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px 4px 5px", borderRadius: 999, border: "1px solid var(--line)", background: "#F1F5F9", backdropFilter: "blur(12px)", cursor: "pointer", fontFamily: "inherit", color: "var(--ink)" }}>
+        style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 12px 4px 5px", borderRadius: 999, border: "1px solid var(--line)", background: "var(--glass2)", backdropFilter: "blur(12px)", cursor: "pointer", fontFamily: "inherit", color: "var(--ink)" }}>
         <span style={{ width: 30, height: 30, borderRadius: "50%", overflow: "hidden", display: "grid", placeItems: "center", fontSize: 17, background: `${accent}22`, border: `1px solid ${accent}55` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {isImg ? <img src={av} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : avatar}

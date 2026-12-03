@@ -27,9 +27,9 @@ export default function FdePanel({ projectId }: { projectId: string }) {
   const member = d.role === "member";
   const st = d.brief ? BRIEF_STATUS[d.brief.status] : null;
   return (
-    <div style={{ background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: 14, marginBottom: 14, backdropFilter: "blur(8px)" }}>
+    <div className="glass" style={{ borderRadius: 24, padding: "22px 26px", marginBottom: 14 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
-        <b style={{ fontSize: 16 }}>FDE 真实项目</b>
+        <b style={{ fontSize: 17 }}>任务书与交付</b>
         {st && <span style={{ fontSize: 13.5, fontWeight: 700, color: st.color }}>【{st.label}】</span>}
         <span style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>{T("brief", "项目任务书")}{T("graph", "项目本体图")}{T("verify", "本体验证")}{T("check", "作品体检")}{T("eval", "多元评价")}</span>
       </div>

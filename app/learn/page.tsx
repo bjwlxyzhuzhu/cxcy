@@ -6,7 +6,7 @@ import DigitalHuman from "@/components/DigitalHuman";
 import { Section } from "@/components/ui/kit";
 
 const GROUPS = [
-  { title: "学：读懂创新创业", color: "#1E3A8A", items: [
+  { title: "学：读懂创新创业", color: "#5B4BDB", items: [
     { href: "/learn/theory", name: "理论知识", d: "《创新创业基础》五个模块，AI 老师逐章讲解" },
     { href: "/learn/policy", name: "政策解读", d: "双创与赛事政策，自动划重点" },
     { href: "/learn/cases", name: "案例宝库", d: "区域产业案例与往届项目，拆解成可借鉴的思路" },
@@ -43,7 +43,7 @@ export default function LearnHub() {
           </Section>
         ))}
       </div>
-      <DigitalHuman name="小闯" img="/human-water.jpg" color="#1E3A8A" hint="知识星球向导 · 小闯"
+      <DigitalHuman name="小闯" img="/human-water.jpg" color="#5B4BDB" hint="知识星球向导 · 小闯"
         greet="我是小闯，知识星球的向导。课程、政策、选题、比赛流程都可以问我；写商业计划书请到创业星舰找小创。"
         system="你叫“小闯”，是“双创AI星际·知识星球”的向导。语气冷静、条理清晰、简洁。回答大学生创新创业课程与竞赛相关问题；涉及本项目事实时只用项目本体里已认证的内容并标出处，没有的就直说。" />
     </AppShell>

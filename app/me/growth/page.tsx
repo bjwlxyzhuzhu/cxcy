@@ -76,7 +76,7 @@ function OwlCards({ cards, readOnly, onRespond }: {
               {noteFor === c.id && (
                 <span style={{ display: "flex", gap: 6, flex: 1, minWidth: 240 }}>
                   <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="说说你的理由，会提交给老师裁决…"
-                    style={{ flex: 1, padding: "7px 12px", borderRadius: 999, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14, outline: "none" }} />
+                    style={{ flex: 1, padding: "7px 12px", borderRadius: 999, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14, outline: "none" }} />
                   <button style={btn("#B91C1C")} disabled={busy || !note.trim()} onClick={() => act(c.id, "disputed", note.trim())}>提交申诉</button>
                 </span>
               )}
@@ -253,7 +253,7 @@ export default function GrowthPage() {
           </p>
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
             {[["🧭 先去选题匹配", "/apply/topic"], ["🎤 来一场模拟答辩", "/apply/defense"], ["🐼 驾驶舱协同成稿", "/apply/cockpit"]].map(([t, href]) => (
-              <Link key={href} href={href} style={{ fontSize: 14.5, fontWeight: 700, color: "var(--cyan)", border: "1px solid var(--line)", borderRadius: 999, padding: "9px 16px", textDecoration: "none", background: "#F1F5F9" }}>{t}</Link>
+              <Link key={href} href={href} style={{ fontSize: 14.5, fontWeight: 700, color: "var(--cyan)", border: "1px solid var(--line)", borderRadius: 999, padding: "9px 16px", textDecoration: "none", background: "var(--card2)" }}>{t}</Link>
             ))}
           </div>
         </div>

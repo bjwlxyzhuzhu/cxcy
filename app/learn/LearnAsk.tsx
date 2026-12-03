@@ -37,7 +37,7 @@ export default function LearnAsk({ items, askLabel, system }: { items: AskItem[]
       {items.map((it, i) => {
         const a = ai[i];
         return (
-          <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", backdropFilter: "blur(12px)", padding: 18, display: "flex", flexDirection: "column" }}>
+          <div key={i} style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", backdropFilter: "blur(12px)", padding: 18, display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <span style={{ fontSize: 24 }}>{it.icon}</span>
               <h3 style={{ fontSize: 15.5, fontWeight: 800 }}>{it.title}</h3>

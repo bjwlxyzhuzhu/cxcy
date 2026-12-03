@@ -270,7 +270,7 @@ export default function TwinPage() {
           {TWIN_TYPES.map((t) => (
             <button key={t.key} onClick={() => setRt(t.key)} style={{
               padding: "8px 12px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-              border: `1px solid ${rt === t.key ? "#0E7490" : "var(--line)"}`, background: rt === t.key ? "rgba(34,211,238,.12)" : "#F1F5F9", color: "var(--ink)",
+              border: `1px solid ${rt === t.key ? "#0E7490" : "var(--line)"}`, background: rt === t.key ? "rgba(34,211,238,.12)" : "var(--card2)", color: "var(--ink)",
             }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 15 }}><Avatar src={avatarOf(t.key)} size={40} />{t.label}</div>
               <div style={{ fontSize: 14.5, color: "var(--mut)" }}>{t.hint}</div>

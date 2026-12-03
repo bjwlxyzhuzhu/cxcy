@@ -43,7 +43,7 @@ export default function ModelSelect({
       <button ref={btnRef} type="button" onClick={toggle}
         style={{
           width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", borderRadius: 10,
-          border: `1px solid ${open ? accent : "var(--line)"}`, background: "#F1F5F9",
+          border: `1px solid ${open ? accent : "var(--line)"}`, background: "var(--card2)",
           color: selected ? "var(--ink)" : "var(--mut)", fontSize: 14.5, fontFamily: "inherit", cursor: "pointer",
           textAlign: "left", outline: "none", boxShadow: open ? "0 0 0 3px rgba(34,211,238,.16)" : "none", transition: "border-color .15s",
         }}>

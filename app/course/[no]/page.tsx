@@ -16,14 +16,11 @@ import { extraOf, PROFILE_ITEMS, type AiUse } from "@/lib/session-extra";
 import { resourcesOf, SMARTEDU_URL } from "@/lib/resources";
 import { ideologyOf } from "@/lib/ideology";
 import { FDE_PROJECTS } from "@/lib/fde-projects";
-
 type Answer = { session_no: number; item_key: string; answer: Record<string, unknown>; score: number | null };
 type Round = { id: string; round_no: number; phase: string; plan: string; do_note: string; check_result: string | null; check_basis: string; act_note: string };
 type Judge = { round: string; items: { role: string; label: string; icon: string; q: string }[]; source: string; note?: string };
 type Peer = { projects: { id: string; name: string; work: { id: string; title: string; version: string; url: string } | null }[]; mine: { project_id: string; question: string; basis: string }[]; toUs: { question: string; basis: string; tried?: boolean; highlight?: string }[] };
 type Pdca = { project: { id: string; name: string } | null; rounds: Round[]; max: number; judges: Judge[]; peer: Peer | null };
-
-const BOP = ["B 导入", "O 目标", "P 前测", "P 参与", "P 后测", "S 总结"];
 const RESULT: Record<string, { label: string; color: string }> = { achieved: { label: "达成 / 证实", color: lift("#15803D") }, not_achieved: { label: "未达成 / 证伪", color: lift("#B91C1C") }, insufficient: { label: "证据不足", color: lift("#B45309") } };
 
 export default function SessionPage() {
@@ -33,112 +30,156 @@ export default function SessionPage() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [tests, setTests] = useState<{ pre: { score: number } | null; post: { score: number } | null }>({ pre: null, post: null });
   const [err, setErr] = useState("");
-
+  const [loaded, setLoaded] = useState(false);
+  const [phase, setPhase] = useState<"pre" | "in" | "post">("in");
+  const [step, setStep] = useState<string | null>(null);
+  // 从“今天”页的“今天的思考”跳过来：直接打开“总结”这一段并滚到思考卡
+  useEffect(() => { if (window.location.hash === "#ideology") { setPhase("in"); setStep("s"); setTimeout(() => document.getElementById("ideology")?.scrollIntoView({ behavior: "smooth" }), 400); } }, []);
   const load = useCallback(async () => {
     try {
       const [a, ar] = await Promise.all([api<{ items: Answer[] }>(`/api/me/answer?session=${no}`), api<{ tests: typeof tests }>("/api/me/archive")]);
       setAnswers(a.items); setTests(ar.tests); setErr("");
     } catch (e) { setErr((e as Error).message); }
+    finally { setLoaded(true); }
   }, [no]);
   useEffect(() => { load(); }, [load]);
-
-  if (!s || !ct) return <LearnChrome title="课次不存在"><Section><Link href="/course">回到我的课程 →</Link></Section></LearnChrome>;
+  if (!s || !ct) return <LearnChrome title="课次不存在"><Section><Link href="/course">回到课程 →</Link></Section></LearnChrome>;
   const st = stageOf(s.stage)!;
   const ex = extraOf(no);
   const res = resourcesOf(no);
   const got = (k: string) => answers.find((a) => a.item_key === k);
-  const done = [!!got("hook"), true, s.test === "pre" ? !!tests.pre : !!got("quiz_pre") || !quizOf(no).length, ct.tasks.every((t) => got(`task:${t.key}`)) , !!got("quiz_post") || !quizOf(no).length, !!got("reflect")];
-
-  return (
-    <LearnChrome title={`第 ${no} 次课 · ${s.title}`} subtitle={`${st.icon} 生命线第 ${st.no} 阶段「${st.label}」 · ${s.type === "lab" ? "上机 · PDCA 闯关" : "理论 · BOPPPS"}${s.open ? " · ★ 公开课" : ""}`}>
-      {err && <Section>{/未登录/.test(err) ? "请先登录。" : err}</Section>}
-      <div style={{ display: "grid", gap: 14, maxWidth: 1080 }}>
-        <Nav no={no} />
-        {s.type === "theory" && (
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {BOP.map((b, i) => <span key={b} style={{ flex: "1 0 110px", textAlign: "center", padding: "8px 4px", borderRadius: 10, fontSize: 15, fontWeight: 700, background: done[i] ? st.color : "var(--card2)", color: done[i] ? "#fff" : "var(--ink)", border: `1.5px solid ${st.color}55` }}>{done[i] ? "✓ " : ""}{b}</span>)}
+  // 课中：按 BOPPPS 拆成几步，一次只显示一步；已完成的打勾
+  const parts: { k: string; label: string; done: boolean; node: React.ReactNode }[] = [
+    { k: "b", label: "导入", done: !!got("hook"), node: (
+      <Block n="B" title="导入" color={st.color}>
+        <div style={{ fontSize: 16, lineHeight: 1.7, padding: "12px 16px", borderRadius: 12, background: "var(--card2)", marginBottom: 12 }}>{ct.hook.scene}</div>
+        <Choice no={no} ct={ct} picked={got("hook")?.answer.pick as number | undefined} onSaved={load} />
+      </Block>) },
+  ];
+  if (s.test === "pre") parts.push({ k: "pre", label: "前测", done: !!tests.pre, node: <Block n="P" title="前测 · 证据意识（记下你的起点）" color={st.color}><EvidenceTest sessionNo={no} kind="pre" done={tests.pre} onDone={load} /></Block> });
+  if (quizOf(no).length > 0) parts.push({ k: "qpre", label: "前测", done: !!got("quiz_pre"), node: <Block n="P" title="前测" color={st.color}><Quiz no={no} kind="pre" done={got("quiz_pre")} onSaved={load} /></Block> });
+  parts.push({ k: "p", label: s.type === "lab" ? "PDCA 闯关" : "课堂任务", done: ct.tasks.length > 0 && ct.tasks.every((t) => got(`task:${t.key}`)), node: (
+    <>
+      <Block n="P" title={s.type === "lab" ? "参与 · PDCA 闯关" : "参与 · 课堂任务"} color={st.color}>
+        {no === 5 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>本学期 8 个 FDE 真实项目需求单（8 个小组各领一个；队长到“我的项目”领取）</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 8 }}>
+              {FDE_PROJECTS.map((p) => <div key={p.key} style={{ padding: 10, borderRadius: 12, background: "var(--card2)", border: "1px solid var(--line)", fontSize: 14.5, lineHeight: 1.65 }}><b style={{ fontSize: 15.5 }}>{p.name}</b><div>需求方：{p.client}</div><div>场景：{p.scene}</div><div style={{ color: "var(--mut)" }}>思政：{p.ideology}</div></div>)}
+            </div>
+            <Link href="/studio" style={{ display: "inline-block", marginTop: 8, fontWeight: 700, color: "var(--cyan)" }}>去“我的项目”领取 →</Link>
           </div>
         )}
-        {ct.timeline && <Timeline ct={ct} />}
-
-        {ex && (
+        {no === 2 && <div style={{ marginBottom: 12 }}><DirectionPick key={JSON.stringify(got("direction")?.answer || {})} saved={got("direction")?.answer as never} onSaved={load} /></div>}
+        {ct.tasks.map((t) => <TaskBox key={t.key} no={no} t={t} saved={got(`task:${t.key}`)?.answer.text as string | undefined} onSaved={load} />)}
+        {ct.pdca && <PdcaBoard no={no} ct={ct} color={st.color} />}
+        {!ct.tasks.length && !ct.pdca && <div style={{ fontSize: 15, color: "var(--mut)" }}>本次以讲授与讨论为主。</div>}
+        {s.link && <div style={{ marginTop: 12 }}><Link href={s.link.href} style={{ fontSize: 15, fontWeight: 700, color: "var(--cyan)" }}>本次用到：{s.link.label} →</Link></div>}
+      </Block>
+      <AssistPanel no={no} />
+    </>) });
+  if (quizOf(no).length > 0) parts.push({ k: "qpost", label: "后测", done: !!got("quiz_post"), node: <Block n="P" title="后测（同样的题，看看变化）" color={st.color}>{got("quiz_pre") ? <Quiz no={no} kind="post" done={got("quiz_post")} pre={got("quiz_pre")} onSaved={load} /> : <div style={{ fontSize: 15, color: "var(--mut)" }}>先完成前测。</div>}</Block> });
+  if (s.test === "post") parts.push({ k: "post", label: "后测", done: !!tests.post, node: <Block n="P" title="后测 · 证据意识（和第 1 次课对比）" color={st.color}><EvidenceTest sessionNo={no} kind="post" done={tests.post} onDone={load} />{tests.pre && tests.post && <div style={{ marginTop: 8, fontSize: 16, fontWeight: 700, color: "var(--cyan)" }}>第 1 次课 {tests.pre.score} 分 → 今天 {tests.post.score} 分</div>}</Block> });
+  parts.push({ k: "s", label: "总结", done: !!got("reflect"), node: (
+    <Block n="S" title="总结" color={st.color}>
+      <IdeologyCard no={no} saved={got("ideology")?.answer.text as string | undefined} onSaved={load} />
+      <Reflect no={no} saved={got("reflect")?.answer.text as string | undefined} onSaved={load} />
+      <AiDeclare no={no} saved={got("ai_declare")?.answer as { uses: string[]; judged: string } | undefined} onSaved={load} />
+    </Block>) });
+  const firstTodo = parts.find((p) => !p.done)?.k || parts[0].k;
+  const curK = step && parts.some((p) => p.k === step) ? step : loaded ? firstTodo : parts[0].k;
+  const curI = parts.findIndex((p) => p.k === curK);
+  const prev = SESSIONS.find((x) => x.no === no - 1), next = SESSIONS.find((x) => x.no === no + 1);
+  return (
+    <LearnChrome title={`第 ${no} 次课`} subtitle={`生命线第 ${st.no} 阶段「${st.label}」 · ${s.type === "lab" ? "上机 · PDCA 闯关" : "理论 · BOPPPS"}${s.open ? " · 公开课" : ""}`}>
+      {err && <Section>{/未登录/.test(err) ? "请先登录。" : err}</Section>}
+      <div style={{ display: "grid", gap: 18, maxWidth: 1080 }}>
+        {/* 课头：标题、核心观点、本次目标；三个阶段切换 */}
+        <section className="glass cs-hero">
+          <div className="cs-k">{s.open ? "公开课 · " : ""}第 {no} / 22 次</div>
+          <h2 className="cs-h">{s.title}</h2>
+          <div className="cs-core">{ct.core}</div>
+          <ol className="cs-goals">{ct.goals.map((g) => <li key={g}>{g}</li>)}</ol>
+          <div className="cs-row">
+            <div className="cs-seg" role="tablist">
+              {([["pre", "课前"], ["in", "课中"], ["post", "课后"]] as const).filter(([k]) => k === "in" || ex).map(([k, l]) => (
+                <button key={k} role="tab" aria-selected={phase === k} className={phase === k ? "on" : ""} onClick={() => setPhase(k)}>{l}</button>
+              ))}
+            </div>
+            <span style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {prev && <Link className="cs-link" href={`/course/${prev.no}`}>← 第 {prev.no} 次</Link>}
+              <Link className="cs-link" href="/course">课程总览</Link>
+              {next && <Link className="cs-link" href={`/course/${next.no}`}>第 {next.no} 次 →</Link>}
+            </span>
+          </div>
+        </section>
+        {ct.timeline && (
+          <details className="glass cs-fold"><summary>公开课 {ct.timeline[ct.timeline.length - 1].at.split("–")[1]?.replace("′", "")} 分钟流程 · 师生机三元协同</summary><Timeline ct={ct} /></details>
+        )}
+        {phase === "pre" && ex && (
           <Block n="前" title="课前" color={st.color}>
-            <div style={{ fontSize: 16, lineHeight: 1.7, marginBottom: 10 }}>📌 {ex.pre}</div>
+            <div style={{ fontSize: 16, lineHeight: 1.7, marginBottom: 10 }}>{ex.pre}</div>
             {(res.length > 0 || SMARTEDU_URL) && (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                {res.map((r) => <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14.5, color: "#22D3EE", border: "1px solid var(--line)", borderRadius: 999, padding: "4px 12px", textDecoration: "none" }}>📚 {r.title} ↗</a>)}
-                {!res.length && SMARTEDU_URL && <a href={SMARTEDU_URL} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14.5, color: "#22D3EE" }}>📚 国家高等教育智慧教育平台 · 课程资源 ↗</a>}
+                {res.map((r) => <a key={r.url} href={r.url} target="_blank" rel="noopener noreferrer" className="cs-link">{r.title} ↗</a>)}
+                {!res.length && SMARTEDU_URL && <a href={SMARTEDU_URL} target="_blank" rel="noopener noreferrer" className="cs-link">国家高等教育智慧教育平台 · 课程资源 ↗</a>}
               </div>
             )}
             {no === 1 && <Profile saved={got("profile")?.answer as Record<string, number> | undefined} onSaved={load} />}
             <TaskBox no={no} t={{ key: "", prompt: "我的课前完成情况（做了什么、遇到什么问题）", placeholder: "如：已完成 2 次访谈；不确定怎样追问才不诱导" }} itemKey="pre_task" saved={got("pre_task")?.answer.text as string | undefined} onSaved={load} />
           </Block>
         )}
-
-        <Block n="B" title="导入" color={st.color}>
-          <div style={{ fontSize: 16, lineHeight: 1.7, padding: "10px 14px", borderRadius: 10, background: `${st.color}0D`, marginBottom: 10 }}>🎬 {ct.hook.scene}</div>
-          <Choice no={no} ct={ct} picked={got("hook")?.answer.pick as number | undefined} onSaved={load} />
-        </Block>
-
-        <Block n="O" title="本次目标" color={st.color}>
-          <ol style={{ margin: 0, paddingLeft: 22, fontSize: 16, lineHeight: 1.9 }}>{ct.goals.map((g) => <li key={g}>{g}</li>)}</ol>
-        </Block>
-
-        {s.test === "pre" && <Block n="P" title="前测 · 证据意识（记下你的起点）" color={st.color}><EvidenceTest sessionNo={no} kind="pre" done={tests.pre} onDone={load} /></Block>}
-        {quizOf(no).length > 0 && <Block n="P" title="前测" color={st.color}><Quiz no={no} kind="pre" done={got("quiz_pre")} onSaved={load} /></Block>}
-
-        <Block n="P" title={s.type === "lab" ? "参与 · PDCA 闯关" : "参与 · 课堂任务"} color={st.color}>
-          {no === 5 && (
-            <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>📋 本学期 5 个 FDE 真实项目需求单（队长到“我的团队”领取）</div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 8 }}>
-                {FDE_PROJECTS.map((p) => <div key={p.key} style={{ padding: 10, borderRadius: 8, background: "var(--card2)", border: "1px solid var(--line)", fontSize: 14.5, lineHeight: 1.65 }}><b style={{ fontSize: 15.5 }}>{p.icon} {p.name}</b><div>需求方：{p.client}</div><div>场景：{p.scene}</div><div style={{ color: "var(--mut)" }}>思政：{p.ideology}</div></div>)}
-              </div>
-              <Link href="/studio" style={{ display: "inline-block", marginTop: 8, fontWeight: 700, color: lift(C.primary) }}>去我的团队领取 →</Link>
+        {phase === "in" && (
+          <>
+            <div className="cs-steps">
+              {parts.map((p, i) => (
+                <button key={p.k} type="button" onClick={() => setStep(p.k)} className={(p.k === curK ? "on " : "") + (p.done ? "ok" : "")}>
+                  <b>{p.done ? "✓" : i + 1}</b>{p.label}
+                </button>
+              ))}
             </div>
-          )}
-          {no === 2 && <div style={{ marginBottom: 12 }}><DirectionPick key={JSON.stringify(got("direction")?.answer || {})} saved={got("direction")?.answer as never} onSaved={load} /></div>}
-          {ct.tasks.map((t) => <TaskBox key={t.key} no={no} t={t} saved={got(`task:${t.key}`)?.answer.text as string | undefined} onSaved={load} />)}
-          {ct.pdca && <PdcaBoard no={no} ct={ct} color={st.color} />}
-          {!ct.tasks.length && !ct.pdca && <div style={{ fontSize: 15, color: "var(--mut)" }}>本次以讲授与讨论为主。</div>}
-          {s.link && <div style={{ marginTop: 12 }}><Link href={s.link.href} style={{ fontSize: 15, fontWeight: 700, color: lift(st.color) }}>本次用到：{s.link.label} →</Link></div>}
-        </Block>
-
-        <AssistPanel no={no} />
-
-        {quizOf(no).length > 0 && <Block n="P" title="后测（同样的题，看看变化）" color={st.color}>{got("quiz_pre") ? <Quiz no={no} kind="post" done={got("quiz_post")} pre={got("quiz_pre")} onSaved={load} /> : <div style={{ fontSize: 15, color: "var(--mut)" }}>先完成前测。</div>}</Block>}
-        {s.test === "post" && <Block n="P" title="后测 · 证据意识（和第 1 次课对比）" color={st.color}><EvidenceTest sessionNo={no} kind="post" done={tests.post} onDone={load} />{tests.pre && tests.post && <div style={{ marginTop: 8, fontSize: 16, fontWeight: 700, color: lift(C.primary) }}>第 1 次课 {tests.pre.score} 分 → 今天 {tests.post.score} 分</div>}</Block>}
-
-        <Block n="S" title="总结" color={st.color}>
-          <div style={{ fontSize: 18, fontWeight: 800, color: lift(st.color), padding: "12px 16px", borderRadius: 12, background: `${st.color}10`, borderLeft: `5px solid ${st.color}`, marginBottom: 12 }}>💡 今天的核心观点：{ct.core}</div>
-          <IdeologyCard no={no} saved={got("ideology")?.answer.text as string | undefined} onSaved={load} />
-          <Reflect no={no} saved={got("reflect")?.answer.text as string | undefined} onSaved={load} />
-          <AiDeclare no={no} saved={got("ai_declare")?.answer as { uses: string[]; judged: string } | undefined} onSaved={load} />
-        </Block>
-        {ex && (
-          <Block n="后" title="课后" color={st.color}>
-            <div style={{ fontSize: 16, lineHeight: 1.7, marginBottom: 10 }}>📌 {ex.post}</div>
-            <TaskBox no={no} t={{ key: "", prompt: "我的课后完成情况", placeholder: "写清做了什么、结果如何；需要提交作品的到成长档案提交" }} itemKey="post_task" saved={got("post_task")?.answer.text as string | undefined} onSaved={load} />
-            <Feedback stamp={answers.length} />
-          </Block>
+            {parts[curI]?.node}
+            <div style={{ display: "flex", gap: 10 }}>
+              {curI > 0 && <button type="button" className="cs-link" onClick={() => setStep(parts[curI - 1].k)}>← {parts[curI - 1].label}</button>}
+              {curI < parts.length - 1 && <button type="button" className="cs-next" onClick={() => setStep(parts[curI + 1].k)}>下一步：{parts[curI + 1].label} →</button>}
+            </div>
+          </>
         )}
-        {ex && <AiNotes uses={ex.ai} />}
-        <Nav no={no} />
+        {phase === "post" && ex && (
+          <>
+            <Block n="后" title="课后" color={st.color}>
+              <div style={{ fontSize: 16, lineHeight: 1.7, marginBottom: 10 }}>{ex.post}</div>
+              <TaskBox no={no} t={{ key: "", prompt: "我的课后完成情况", placeholder: "写清做了什么、结果如何；需要提交作品的到成长档案提交" }} itemKey="post_task" saved={got("post_task")?.answer.text as string | undefined} onSaved={load} />
+              <Feedback stamp={answers.length} />
+            </Block>
+            <AiNotes uses={ex.ai} />
+          </>
+        )}
       </div>
+      <style dangerouslySetInnerHTML={{ __html: `
+        .cs-hero{border-radius:24px;padding:30px 36px}
+        .cs-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
+        .cs-h{font-size:32px;margin:8px 0 10px;line-height:1.3;color:var(--ink)}
+        .cs-core{font-size:17px;font-weight:700;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(139,123,255,.22),rgba(56,214,255,.08));border-left:4px solid #38D6FF}
+        .cs-goals{margin:14px 0 0;padding-left:22px;color:var(--mut);font-size:15.5px;line-height:1.8}
+        .cs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+        .cs-seg{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+        .cs-seg button{height:42px;padding:0 22px;border-radius:12px;border:0;background:none;color:var(--mut);font:inherit;font-size:15.5px;font-weight:700;cursor:pointer}
+        .cs-seg button.on{background:var(--pill);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+        .cs-link{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;cursor:pointer}
+        .cs-link:hover{border-color:var(--cyan)}
+        .cs-next{display:inline-flex;align-items:center;height:48px;padding:0 22px;border-radius:14px;border:0;background:var(--pill);color:#fff;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;margin-left:auto;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+        .cs-fold{border-radius:20px;padding:16px 22px}
+        .cs-fold summary{cursor:pointer;font-weight:700;font-size:15.5px}
+        .cs-fold section{background:none!important;border:0!important;box-shadow:none!important;padding:12px 0 0!important}
+        .cs-steps{display:flex;gap:8px;flex-wrap:wrap}
+        .cs-steps button{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+        .cs-steps button b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0c0f2a;border:2px solid var(--line);font-family:Consolas,monospace;font-size:14px}
+        .cs-steps button.ok{color:var(--ink)}.cs-steps button.ok b{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
+        .cs-steps button.on{color:#fff;background:var(--pill);border-color:transparent}
+        .cs-steps button.on b{border-color:#38D6FF}
+      ` }} />
     </LearnChrome>
-  );
-}
-
-function Nav({ no }: { no: number }) {
-  const prev = SESSIONS.find((x) => x.no === no - 1), next = SESSIONS.find((x) => x.no === no + 1);
-  const a: React.CSSProperties = { fontSize: 15, fontWeight: 700, textDecoration: "none", color: lift(C.primary), padding: "8px 14px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card)" };
-  return (
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-      {prev ? <Link href={`/course/${prev.no}`} style={a}>← 上一次课</Link> : <span />}
-      <Link href="/park" style={a}>🏙 回到创业OPC园区</Link>
-      <Link href="/course" style={a}>📘 课程总览</Link>
-      {next && <Link href={`/course/${next.no}`} style={{ ...a, marginLeft: "auto" }}>下一次课 →</Link>}
-    </div>
   );
 }
 
@@ -237,7 +278,6 @@ function Reflect({ no, saved, onSaved }: { no: number; saved?: string; onSaved: 
     </div>
   );
 }
-
 // ───────────── 上机课：PDCA 闯关 ─────────────
 const PH = ["p", "d", "c", "a"] as const;
 const PH_COLOR = { p: "#1D4ED8", d: "#6D28D9", c: "#B45309", a: "#15803D" };
@@ -267,12 +307,9 @@ function PdcaBoard({ no, ct, color }: { no: number; ct: SessionContent; color: s
           return <div key={p} style={{ textAlign: "center", padding: "10px 4px", borderRadius: 10, fontWeight: 800, fontSize: 15, color: on || passed ? "#fff" : lift(PH_COLOR[p]), background: passed ? PH_COLOR[p] : on ? PH_COLOR[p] : "var(--card2)", border: `2px solid ${PH_COLOR[p]}`, boxShadow: on ? `0 0 0 4px ${PH_COLOR[p]}33` : "none" }}>{passed ? "✓ " : ""}{p.toUpperCase()} · {spec[p].title.split(/[：·]/)[0].trim()}</div>;
         })}
       </div>
-
       {spec.peer && d.peer && <PeerBox no={no} peer={d.peer} chips={spec.p.chips} onSaved={load} />}
-
       {/* 已完成的轮次（版本链） */}
       {d.rounds.filter((r) => r.phase === "done").map((r) => <RoundCard key={r.id} r={r} spec={spec} judge={d.judges.find((j) => j.round === r.id)} />)}
-
       {/* 当前轮 */}
       {!open && d.rounds.length < spec.rounds && (
         <StepInput key={`p${d.rounds.length}`} title={`第 ${d.rounds.length + 1} 轮 · P ${spec.p.title}`} prompt={spec.p.prompt} chips={spec.p.chips} color={PH_COLOR.p} busy={busy} onSubmit={(text) => post({ action: "plan", text })} />
@@ -436,7 +473,6 @@ function PeerBox({ no, peer, chips, onSaved }: { no: number; peer: Peer; chips: 
   );
 }
 
-
 /** 第 1 次课学情问卷（李克特 5 级）：用于基于数据的学情分析，不计分 */
 function Profile({ saved, onSaved }: { saved?: Record<string, number>; onSaved: () => void }) {
   const [v, setV] = useState<(number | null)[]>(PROFILE_ITEMS.map((it) => (saved ? saved[it.key] ?? null : null)));
@@ -464,6 +500,7 @@ function Profile({ saved, onSaved }: { saved?: Record<string, number>; onSaved: 
 }
 
 const AI_USES = ["查资料 / 讲解概念", "起草文字", "整理访谈或数据", "生成数字用户 / 质询", "写代码 / 搭智能体", "做图或做页面", "没有使用 AI"];
+
 /** AI 使用申报（学术诚信）：本次课用 AI 做了什么、哪些判断是自己做的 */
 function AiDeclare({ no, saved, onSaved }: { no: number; saved?: { uses: string[]; judged: string }; onSaved: () => void }) {
   const [uses, setUses] = useState<string[]>(saved?.uses || []);
@@ -524,6 +561,7 @@ function AiNotes({ uses }: { uses: AiUse[] }) {
 }
 
 type AssistItem = { id: number; title: string; created_at: string; task: string; q: string; a: string; status: string; note?: string };
+
 /** 小创 · 本课助手：辅助生成本课所需材料；每份草稿都要学生标记“核对后采用 / 不采用”，这条判断就是学习证据 */
 function AssistPanel({ no }: { no: number }) {
   const [items, setItems] = useState<AssistItem[]>([]);
@@ -604,7 +642,7 @@ function IdeologyCard({ no, saved, onSaved }: { no: number; saved?: string; onSa
   if (!r) return null;
   const save = async () => { setMsg(""); try { await api("/api/me/answer", { body: { session_no: no, item_key: "ideology", answer: { text: v } } }); setMsg("已保存"); onSaved(); } catch (e) { setMsg((e as Error).message); } };
   return (
-    <div style={{ margin: "0 0 12px", padding: 12, borderRadius: 10, background: "var(--card2)", borderLeft: "4px solid #DC2626" }}>
+    <div id="ideology" style={{ margin: "0 0 12px", padding: 14, borderRadius: 14, background: "rgba(255,184,107,.08)", border: "1px solid rgba(255,184,107,.35)", scrollMarginTop: 90 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
         <b style={{ fontSize: 15.5 }}>💭 今天的思考</b><Tag color="#DC2626">{r.element}</Tag><span style={{ fontSize: 14, color: "var(--mut)" }}>{r.short}</span>
       </div>
