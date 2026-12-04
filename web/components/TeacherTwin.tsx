@@ -9,6 +9,8 @@ const QUICK = ["怎么找到一个真实的用户问题？", "什么是本体？
 
 export default function TeacherTwin() {
   const [on, setOn] = useState(false);
+  const [av, setAv] = useState("/api/digital-human/avatar");
+  const [avOk, setAvOk] = useState(true);
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: GREET }]);
   const [input, setInput] = useState("");
@@ -17,7 +19,7 @@ export default function TeacherTwin() {
   const [talking, setTalking] = useState(false);
   const list = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { fetch("/api/digital-human").then((r) => r.json()).then((j) => setOn(!!j.enabled)).catch(() => setOn(false)); }, []);
+  useEffect(() => { fetch("/api/digital-human").then((r) => r.json()).then((j) => { setOn(!!j.enabled); const n = Number(j.avatars) || 1; setAv(`/api/digital-human/avatar?i=${Math.floor(Math.random() * n)}`); }).catch(() => setOn(false)); }, []);
   useEffect(() => { list.current?.scrollTo({ top: 1e9 }); }, [msgs, open]);
   useEffect(() => { if (!open) try { window.speechSynthesis?.cancel(); } catch { /* 忽略 */ } }, [open]);
   useEffect(() => {
@@ -73,7 +75,7 @@ export default function TeacherTwin() {
     <div className={"tt" + (open ? " open" : "") + (talking ? " talking" : "")}>
       <button type="button" className="tt-av" onClick={() => setOpen(!open)} aria-label={open ? "收起老师的数字分身" : "和老师的数字分身对话"} title="老师的数字分身">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/api/digital-human/avatar" alt="" />
+        {avOk ? <img src={av} alt="" onError={() => setAvOk(false)} /> : <span className="tt-fb">师</span>}
         <i className="tt-dot" />
         <span className="tt-tag">数字分身</span>
       </button>
@@ -81,7 +83,7 @@ export default function TeacherTwin() {
         <section className="tt-panel" aria-label="老师的数字分身">
           <header className="tt-head">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/api/digital-human/avatar" alt="" />
+            {avOk ? <img src={av} alt="" /> : <span className="tt-fb sm">师</span>}
             <div><b>老师的数字分身</b><small>基于任课老师的课堂与讲座实录 · AI 生成，仅供参考</small></div>
             <button type="button" onClick={() => { setVoice(!voice); if (voice) window.speechSynthesis?.cancel(); }} aria-pressed={voice} title="语音朗读">{voice ? "🔊" : "🔈"}</button>
             <button type="button" onClick={() => setOpen(false)} aria-label="关闭">×</button>
@@ -103,9 +105,10 @@ export default function TeacherTwin() {
       )}
       <style dangerouslySetInnerHTML={{ __html: `
         .tt{position:fixed;right:18px;bottom:108px;z-index:70;display:flex;flex-direction:column;align-items:flex-end}
-        .tt-av{position:relative;width:76px;height:76px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.85);background:#1a1640;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(139,123,255,.18);transition:transform .2s}
+        .tt-av{position:relative;width:76px;height:76px;border-radius:50%;padding:0;border:3px solid #fff;background:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(139,123,255,.18);transition:transform .2s}
         .tt-av:hover{transform:scale(1.06)}
         .tt-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block}
+        .tt-fb{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#8B7BFF,#38D6FF);color:#fff;font-size:28px;font-weight:900}.tt-fb.sm{width:44px;height:44px;flex:none;font-size:18px}
         .tt-dot{position:absolute;right:2px;bottom:6px;width:15px;height:15px;border-radius:50%;background:#3ad07a;border:3px solid #fff}
         .tt-tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill,linear-gradient(90deg,#8B7BFF,#38D6FF));color:#fff}
         .tt.talking .tt-av{animation:ttPulse 1.2s ease-in-out infinite}
@@ -113,8 +116,8 @@ export default function TeacherTwin() {
         .tt.open .tt-av{display:none}
         .tt-panel{position:fixed;right:18px;bottom:18px;width:min(400px,calc(100vw - 36px));height:min(580px,calc(100vh - 60px));display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:rgba(18,16,48,.94);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.55);color:#EEF1FF}
         .tt-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
-        .tt-head img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 18%}
-        .tt-head div{flex:1;display:grid}.tt-head b{font-size:15.5px}.tt-head small{font-size:12px;color:#B4BADF}
+        .tt-head img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 18%;background:#fff}
+        .tt-head div{flex:1;display:grid;text-align:left}.tt-head b{font-size:15.5px}.tt-head small{font-size:12px;color:#B4BADF}
         .tt-head button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#EEF1FF;cursor:pointer;font-size:16px}
         .tt-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
         .tt-msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
