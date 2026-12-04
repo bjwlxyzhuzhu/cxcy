@@ -25,7 +25,7 @@ export default function LoginModal({ open, onClose, onSuccess, accent = "#0E7490
     } catch { setErr("网络错误，请检查与平台服务器的连接"); setLoading(false); }
   }
 
-  const input: React.CSSProperties = { width: "100%", padding: "11px 13px", borderRadius: 11, border: "1px solid rgba(120,200,255,.25)", background: "#F1F5F9", color: "var(--ink)", fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
+  const input: React.CSSProperties = { width: "100%", padding: "11px 13px", borderRadius: 11, border: "1px solid rgba(120,200,255,.25)", background: "var(--card2)", color: "var(--ink)", fontSize: 15, outline: "none", fontFamily: "inherit", boxSizing: "border-box" };
 
   return (
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 2000, display: "grid", placeItems: "center", background: "rgba(4,3,15,.66)", backdropFilter: "blur(5px)" }}>

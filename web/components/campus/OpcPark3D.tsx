@@ -11,10 +11,9 @@ import { CSS2DRenderer, CSS2DObject } from "three/examples/jsm/renderers/CSS2DRe
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ROOF } from "@/lib/curriculum";
 import type { WorldScene } from "@/lib/worldStore";
-
 export type ParkStage = { key: string; no: number; label: string; icon: string; color: string; status: "done" | "doing" | "todo"; sessions: string };
-export type ParkMode = "top" | "tour" | "night";
 
+export type ParkMode = "top" | "tour" | "night";
 // 4 列 × 3 行街区；中间两块合并为中央广场（荣誉馆穹顶）
 const COLS = [-24, -8, 8, 24], ROWS = [-14, 0, 14];
 const SPOT: [number, number][] = [[-24, -14], [-8, -14], [8, -14], [24, -14], [24, 0], [24, 14], [8, 14], [-8, 14], [-24, 14]];
@@ -30,7 +29,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
   const live = useRef({ sceneSpec, selected, mode, interactive }); live.current = { sceneSpec, selected, mode, interactive };
   const pickRef = useRef(onPick); pickRef.current = onPick;
   const modeRef = useRef(mode); modeRef.current = mode;
-
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -45,7 +43,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     labels.setSize(W(), H());
     Object.assign(labels.domElement.style, { position: "absolute", inset: "0", pointerEvents: "none" });
     el.appendChild(labels.domElement);
-
     const scene = new THREE.Scene();
     const view = 20;
     const camera = new THREE.OrthographicCamera(-view * (W() / H()), view * (W() / H()), view, -view, 0.1, 500);
@@ -56,13 +53,11 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     sun.position.set(26, 40, 14); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 150 });
     scene.add(sun);
-
     const disposables: { dispose: () => void }[] = [];
     const mat = (color: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.02, flatShading: true, ...extra }); disposables.push(m); return m; };
     const geo = <T extends THREE.BufferGeometry>(g: T) => { disposables.push(g); return g; };
     const mesh = (g: THREE.BufferGeometry, m: THREE.Material | THREE.Material[], cast = true) => { const x = new THREE.Mesh(g, m); x.castShadow = cast; x.receiveShadow = true; return x; };
     const glow: THREE.MeshStandardMaterial[] = []; // 夜间发光的材质（窗户、路灯）
-
     // ── 地面：外围草地、街区草坪、路网 ──
     const ground = mesh(geo(new THREE.PlaneGeometry(400, 400)), mat("#7ED957"), false);
     ground.rotation.x = -Math.PI / 2; scene.add(ground);
@@ -84,7 +79,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     for (const x of [-32, -16, 16, 32]) road(x, 0, 45, false);
     road(0, -14, 11, false); road(0, 14, 11, false);
     for (const z of [-21, 21]) { const c = mesh(geo(new THREE.BoxGeometry(67, 0.2, 0.3)), curbM, false); c.position.set(0, 0.1, z + (z > 0 ? 1.6 : -1.6)); scene.add(c); }
-
     // 树
     const rnd = (k: number) => { const x = Math.sin(k * 99.13) * 43758.5453; return x - Math.floor(x); };
     const tree = (x: number, z: number, s = 1, k = 0) => {
@@ -103,7 +97,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       const lm = mat("#FEF9C3", { emissive: "#FDE68A", emissiveIntensity: 0 }); glow.push(lm);
       const bulb = mesh(geo(new THREE.SphereGeometry(0.22, 10, 8)), lm); bulb.position.set(x, 2.45, z + 1.9); scene.add(bulb);
     }
-
     // ── 喷泉花园（西侧） ──
     {
       const [gx, gz] = GARDEN;
@@ -117,7 +110,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const p = mesh(geo(new THREE.CylinderGeometry(0.07, 0.07, 1.8, 6)), mat("#FFFFFF")); p.position.set(gx + 4 + dx, 1.2, gz - 3.4 + dz); scene.add(p); }
       for (let k = 0; k < 6; k++) tree(gx - 5.5 + (k % 3) * 5.5, gz + (k < 3 ? -4.6 : 4.6), 0.7, k);
     }
-
     let domeMat: THREE.MeshStandardMaterial | null = null;
     // ── 9 栋车间 ──
     type B = { key: string; group: THREE.Group; pos: THREE.Vector3; roof: THREE.Group; roofY: number; lift: number; interior: THREE.Group };
@@ -186,7 +178,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       const l = new CSS2DObject(tag); l.position.set(-w / 2 + 1, h + 4.6, 0); g.add(l);
       bs.push({ key: s.key, group: g, pos: new THREE.Vector3(x, 0, z), roof, roofY: h + 0.2, lift: 0, interior });
     });
-
     // ── 中央荣誉馆：玻璃穹顶 + 黄色环带 ──
     {
       const g = new THREE.Group(); g.position.set(HALL[0], 0.3, HALL[1]); scene.add(g);
@@ -209,7 +200,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       const l = new CSS2DObject(tag); l.position.set(0, 8.5, 0); g.add(l);
       bs.push({ key: "honor", group: g, pos: new THREE.Vector3(HALL[0], 0, HALL[1]), roof: new THREE.Group(), roofY: 0, lift: 0, interior: new THREE.Group() });
     }
-
     // ── 夜空星环（教师上课 / 指挥中心场景）：悬浮在穹顶上空的刻度环 + 9 段阶段色弧 + 光团粒子；只作氛围，不表示数据 ──
     const ringG = new THREE.Group(); ringG.position.set(HALL[0], 15, HALL[1]); ringG.visible = false; scene.add(ringG);
     {
@@ -233,7 +223,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       addCloud(cloudPts(500, 2.6, 0, 0), "#F8FAFC", 0.16);
       ["#22D3EE", "#818CF8", "#FBBF24", "#F472B6", "#FB923C", "#4ADE80", "#F87171", "#A3E635", "#60A5FA"].forEach((c, k) => { const a = (k / 9) * Math.PI * 2; addCloud(cloudPts(140, 1.3, Math.cos(a) * 7.5, Math.sin(a) * 7.5), c, 0.14); });
     }
-
     // ── 小车：沿外环路行驶 ──
     const cars: { g: THREE.Group; t: number; speed: number }[] = [];
     const loop = new THREE.CurvePath<THREE.Vector3>();
@@ -246,7 +235,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       const top = mesh(geo(new RoundedBoxGeometry(1, 0.45, 0.9, 2, 0.12)), mat("#E0F2FE")); top.position.set(-0.1, 0.45, 0); c.add(top);
       scene.add(c); cars.push({ g: c, t: k, speed: 0.02 + k * 0.006 });
     }
-
     // ── 学生小人：站在当前阶段门口；完成的阶段越多，身边的智能体伙伴越多（只是画面反馈，不计分） ──
     const me = person("#EA580C", null, 1.2);
     const at = SPOT[curIdx === -1 ? 8 : curIdx];
@@ -259,7 +247,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       const b = mesh(geo(new THREE.IcosahedronGeometry(0.24, 0)), mat(["#0891B2", "#6366F1", "#10B981", "#F59E0B", "#EC4899"][k], { emissive: "#ffffff", emissiveIntensity: 0.15 }));
       b.visible = showMe; scene.add(b); buddies.push(b);
     }
-
     // ── 镜头 ──
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enableRotate = false;
@@ -277,7 +264,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     const base = new THREE.Vector3();
     /** 切换场景：白天全景 / 推近某栋楼 / 荣誉馆 / 夜空星环 / 指挥中心；镜头平滑飞过去 */
     const apply = (sc: WorldScene, sel: string | null, m: ParkMode, inter: boolean) => {
-
       const night = m === "night"; // 只有学生在园区页主动选“夜间”才变暗；教师与后台场景一律白天（背景不用深色）
       renderer.setClearColor(night ? "#0B1220" : "#8EDB6A");
       hemi.intensity = night ? 0.35 : 1.8; sun.intensity = night ? 0.25 : 1.6;
@@ -303,7 +289,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     apply(live.current.sceneSpec, live.current.selected, live.current.mode, live.current.interactive);
     api.current = { apply };
     controls.addEventListener("start", () => { animating = false; });
-
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
     let hover: B | null = null, downAt = 0, downXY = [0, 0];
     const hit = (ev: PointerEvent) => {
@@ -322,7 +307,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     renderer.domElement.addEventListener("pointermove", onMove);
     renderer.domElement.addEventListener("pointerdown", onDown);
     renderer.domElement.addEventListener("pointerup", onUp);
-
     const ro = new ResizeObserver(() => {
       const a = W() / H();
       Object.assign(camera, { left: -view * a, right: view * a, top: view, bottom: -view });
@@ -331,7 +315,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
       api.current?.apply(live.current.sceneSpec, live.current.selected, live.current.mode, live.current.interactive);
     });
     ro.observe(el);
-
     const clock = new THREE.Clock();
     let raf = 0, stopped = false, tourAt = -10, tourIdx = -1, last = 0;
     const tick = () => {
@@ -379,9 +362,7 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(stages), honors]);
-
   useEffect(() => { api.current?.apply(sceneSpec, selected, mode, interactive); }, [JSON.stringify(sceneSpec), selected, mode, interactive]); // eslint-disable-line react-hooks/exhaustive-deps
-
   return (
     <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden", zIndex: 0, isolation: "isolate" }}>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -389,7 +370,6 @@ export default function OpcPark3D({ stages, honors, selected, mode, onPick, onFa
         .pk-tag::after{content:"";position:absolute;left:-4px;top:100%;width:2px;height:40px;background:var(--c);opacity:.85}
         .pk-tag i{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:13px;color:color-mix(in srgb,var(--c) 65%,#000)}
         .pk-tag b{font-size:15px;font-weight:700}
-        html.big .pk-tag b{font-size:32px} html.big .pk-tag i{font-size:32px} html.big .pk-me{font-size:32px}
         .pk-tag em{font-style:normal;color:#15803D;font-weight:900}
         .pk-tag.cur{box-shadow:0 0 0 2px #FACC15,0 0 18px rgba(250,204,21,.7);animation:pkp 1.6s ease-in-out infinite}
         .pk-off .pk-tag{pointer-events:none!important;cursor:default}

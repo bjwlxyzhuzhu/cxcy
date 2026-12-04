@@ -18,7 +18,7 @@ export default function LinksPage() {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
         {LINKS.map((l) => (
-          <div key={l.title} style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", backdropFilter: "blur(12px)", padding: 18, display: "flex", flexDirection: "column" }}>
+          <div key={l.title} style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", backdropFilter: "blur(12px)", padding: 18, display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
               <span style={{ fontSize: 24 }}>{l.icon}</span>
               <h3 style={{ fontSize: 15.5, fontWeight: 800 }}>{l.title}</h3>
@@ -31,7 +31,7 @@ export default function LinksPage() {
                 前往 →
               </a>
             ) : (
-              <span style={{ alignSelf: "flex-start", padding: "9px 18px", borderRadius: 11, fontWeight: 700, fontSize: 14.5, color: "var(--mut)", background: "#F1F5F9", border: "1px solid var(--line)" }}>
+              <span style={{ alignSelf: "flex-start", padding: "9px 18px", borderRadius: 11, fontWeight: 700, fontSize: 14.5, color: "var(--mut)", background: "var(--card2)", border: "1px solid var(--line)" }}>
                 即将开放
               </span>
             )}

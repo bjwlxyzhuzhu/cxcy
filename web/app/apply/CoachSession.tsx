@@ -161,11 +161,11 @@ export default function CoachSession({
           <textarea value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             placeholder={placeholder} rows={2}
-            style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14, outline: "none", resize: "vertical", minHeight: 46, fontFamily: "inherit", lineHeight: 1.6 }} />
+            style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14, outline: "none", resize: "vertical", minHeight: 46, fontFamily: "inherit", lineHeight: 1.6 }} />
         ) : (
           <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
             placeholder={placeholder}
-            style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14, outline: "none" }} />
+            style={{ flex: 1, padding: "11px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14, outline: "none" }} />
         )}
         <button onClick={polish} disabled={polishing || sending || !input.trim()} title="一键润色：把你的提问改得更清晰、具体"
           style={{ padding: "0 13px", height: 44, borderRadius: 12, border: `1px solid ${accent}66`, background: "transparent", color: accent, cursor: (polishing || sending || !input.trim()) ? "default" : "pointer", fontWeight: 700, fontSize: 14, whiteSpace: "nowrap", fontFamily: "inherit", opacity: !input.trim() ? 0.45 : 1 }}>

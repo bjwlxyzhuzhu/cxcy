@@ -181,8 +181,8 @@ export default function ScreenPage() {
                   {r.members.length === 0 && <span style={{ fontSize: 13, color: "var(--mut)" }}>等待队员入队</span>}
                   {r.members.map((mb, j) => (
                     <div key={j} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, width: 62 }}>
-                      <Avatar src={seatAvatar(mb.seat)} size={46} alt={SEATS[mb.seat % 5]} ring={mb.active ? C.amber : undefined} />
-                      <span style={{ fontSize: 12.5 }}>{SEATS[mb.seat % 5]}</span>
+                      <Avatar src={seatAvatar(mb.seat)} size={46} alt={SEATS[mb.seat % SEATS.length]} ring={mb.active ? C.amber : undefined} />
+                      <span style={{ fontSize: 12.5 }}>{SEATS[mb.seat % SEATS.length]}</span>
                       <span style={{ ...MONO, fontSize: 13, color: mb.active ? C.amber : "var(--mut)" }}>+{mb.points}</span>
                     </div>
                   ))}
@@ -300,8 +300,8 @@ export default function ScreenPage() {
             </div>
             <div style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginTop: 8, minHeight: 600 }}>
               <Fighter src={seatAvatar(F.seat)} size={300} color={C.cyan} side="l" talking={stuTalking} lunge={stuTalking}
-                title={`${F.team.name} · ${SEATS[F.seat % 5]}`} sub="学生战队" colW={620} topH={230}
-                top={lastStu ? <Speech key={lastStu.id} color={C.cyan} name={`${SEATS[F.seat % 5]}${lastStu.cites ? " · 带证据" : ""}`} fs={26}>{clip(lastStu.content)}</Speech> : null} />
+                title={`${F.team.name} · ${SEATS[F.seat % SEATS.length]}`} sub="学生战队" colW={620} topH={230}
+                top={lastStu ? <Speech key={lastStu.id} color={C.cyan} name={`${SEATS[F.seat % SEATS.length]}${lastStu.cites ? " · 带证据" : ""}`} fs={26}>{clip(lastStu.content)}</Speech> : null} />
               <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", zIndex: 2, pointerEvents: "none" }}>
                 <Banner text={lastStu?.cites && stuTalking ? "证据命中" : lastAgt?.demands && !stuTalking ? "拿出证据" : `ROUND ${F.round || 1}`} color={lastStu?.cites && stuTalking ? C.green : "#ffffff"} stroke={lastStu?.cites && stuTalking ? "#06241A" : fCol} size={84} />
               </div>

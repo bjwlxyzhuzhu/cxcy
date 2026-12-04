@@ -5,8 +5,8 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 
 export const C = {
-  primary: "#1E3A8A", accent: "#0891B2", orange: "#EA580C", ok: "#15803D", warn: "#B45309", danger: "#B91C1C", mut: "#5B6577",
-  chart: ["#6366F1", "#EC4899", "#06B6D4", "#F59E0B", "#10B981", "#8B5CF6"],
+  primary: "#5B4BDB", accent: "#0891B2", orange: "#EA580C", ok: "#15803D", warn: "#B45309", danger: "#B91C1C", mut: "#5B6577",
+  chart: ["#8B7BFF", "#FF6FD8", "#38D6FF", "#FBBF24", "#4ADE80", "#C084FC"],
 };
 
 /** 把强调色在 HUD 深色主题下提亮（浅色主题不变），保证深底上的文字对比度 */

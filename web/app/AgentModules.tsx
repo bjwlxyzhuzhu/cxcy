@@ -18,7 +18,7 @@ export default function AgentModules({ modules, accent = "#0E7490", askLabel = "
       <div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
           <button onClick={() => setSel(null)}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14.5, color: "var(--ink)", padding: "7px 13px", borderRadius: 999, border: "1px solid var(--line)", background: "#F1F5F9", cursor: "pointer", fontFamily: "inherit" }}>
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14.5, color: "var(--ink)", padding: "7px 13px", borderRadius: 999, border: "1px solid var(--line)", background: "var(--card2)", cursor: "pointer", fontFamily: "inherit" }}>
             ← 换一个
           </button>
           <span style={{ fontSize: 20 }}>{sel.icon}</span>
@@ -37,7 +37,7 @@ export default function AgentModules({ modules, accent = "#0E7490", askLabel = "
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 14 }}>
         {modules.map((m) => (
           <div key={m.key} onClick={() => setSel(m)}
-            style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", backdropFilter: "blur(12px)", padding: 18, cursor: "pointer", transition: "transform .15s, border-color .2s" }}
+            style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", backdropFilter: "blur(12px)", padding: 18, cursor: "pointer", transition: "transform .15s, border-color .2s" }}
             onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.borderColor = `${accent}88`; }}
             onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.borderColor = "var(--line)"; }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>

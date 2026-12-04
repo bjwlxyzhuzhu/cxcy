@@ -10,7 +10,7 @@ type State =
   | { kind: "none" }
   | { kind: "teacher" }
   | { kind: "noproject" }
-  | { kind: "project"; name: string; done: number; current: number };
+  | { kind: "project"; name: string; done: number; current: number; group: number | null; lead: boolean };
 
 export default function ProjectBar({ dark = true }: { dark?: boolean }) {
   const path = usePathname() || "";
@@ -26,13 +26,13 @@ export default function ProjectBar({ dark = true }: { dark?: boolean }) {
         if (!me?.user) return;
         if (me.profile?.role === "teacher" || me.profile?.role === "admin") { if (alive) setSt({ kind: "teacher" }); return; }
         const list = await fetch("/api/ontology/project", { cache: "no-store" }).then((r) => r.json());
-        const items: { id: string; name: string }[] = list?.items || [];
+        const items: { id: string; name: string; group_no: number | null; role: string }[] = list?.items || [];
         if (!items.length) { if (alive) setSt({ kind: "noproject" }); return; }
         const saved = getCurrentProject();
         const p = items.find((x) => x.id === saved) || items[0];
         if (p.id !== saved) setCurrentProject(p.id);
         const pr = await fetch(`/api/ontology/progress?project_id=${p.id}`, { cache: "no-store" }).then((r) => r.json());
-        if (alive) setSt({ kind: "project", name: p.name, done: Number(pr?.done || 0), current: Number(pr?.current || 1) });
+        if (alive) setSt({ kind: "project", name: p.name, done: Number(pr?.done || 0), current: Number(pr?.current || 1), group: p.group_no, lead: p.role === "owner" });
       } catch { /* 提示条失败不影响页面 */ }
     })();
     return () => { alive = false; };
@@ -45,7 +45,7 @@ export default function ProjectBar({ dark = true }: { dark?: boolean }) {
     display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", fontSize: 15, color: ink,
     padding: "10px 16px", borderRadius: 12, border: dark ? "1px solid rgba(34,211,238,.35)" : "1px solid #BFDBFE", background: dark ? "var(--card, rgba(10,18,36,.86))" : "#EFF6FF",
   };
-  const link: React.CSSProperties = { color: dark ? "#22D3EE" : "#1E3A8A", textDecoration: "none", fontWeight: 700, marginLeft: "auto" };
+  const link: React.CSSProperties = { color: dark ? "#22D3EE" : "#5B4BDB", textDecoration: "none", fontWeight: 700, marginLeft: "auto" };
 
   if (st.kind === "teacher") return (
     <div style={wrap}><span style={{ color: mut }}>教师视角</span><Link href="/teacher" style={link}>教师工作台 →</Link></div>
@@ -55,7 +55,7 @@ export default function ProjectBar({ dark = true }: { dark?: boolean }) {
   );
   return (
     <div style={wrap}>
-      <span>当前项目：<b>{st.name}</b></span>
+      <span>{st.group ? <b style={{ fontFamily: "Consolas,monospace", color: "#7FE3FF", marginRight: 8 }}>第 {st.group} 组</b> : null}<b>{st.name}</b>{st.lead && <span style={{ marginLeft: 8, fontSize: 13, padding: "2px 8px", borderRadius: 999, color: "#FFD18A", border: "1px solid rgba(255,209,138,.5)" }}>团队负责人</span>}</span>
       {step && <span style={{ color: mut }}>本页对应第 {step} 步「{STEP_GUIDE[step - 1].label}」</span>}
       <span style={{ color: mut }}>进度 {st.done}/8 · 当前在第 {st.current} 步</span>
       <Link href="/studio" style={link}>回到工作台 →</Link>

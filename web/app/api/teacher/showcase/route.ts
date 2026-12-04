@@ -29,9 +29,9 @@ export async function GET(req: Request) {
   const no = Math.min(22, Math.max(1, Number(url.searchParams.get("session")) || 20));
 
   const projects = (pick ? c.prepare(
-    `select p.id, p.name, (select count(*) from project_members m where m.project_id = p.id) members from projects p
-     where exists (select 1 from project_members m join profiles pf on pf.id = m.user_id where m.project_id = p.id and pf.class = ?) order by p.created_at`,
-  ).all(pick) : []) as { id: string; name: string; members: number }[];
+    `select p.id, p.name, p.group_no, (select count(*) from project_members m where m.project_id = p.id) members from projects p
+     where exists (select 1 from project_members m join profiles pf on pf.id = m.user_id where m.project_id = p.id and pf.class = ?) order by coalesce(p.group_no, 99), p.created_at`,
+  ).all(pick) : []) as { id: string; name: string; group_no: number | null; members: number }[];
   const workQ = c.prepare("select w.title, w.version, w.url, w.stage, w.status, w.note from agent_works w join project_members m on m.user_id = w.user_id where m.project_id = ? and w.status <> 'rejected' order by w.created_at desc limit 1");
   const versionsQ = c.prepare("select count(*) n from agent_works w join project_members m on m.user_id = w.user_id where m.project_id = ? and w.status <> 'rejected'");
   const peerQ = c.prepare("select answer from session_answers where session_no = ? and item_key = ? order by created_at desc");
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
     for (const x of peers) if (x.basis) basis[x.basis] = (basis[x.basis] || 0) + 1;
     const j = judgeQ.get(user.id, no, `showjudge:${p.id}`) as { answer: string } | undefined;
     return {
-      id: p.id, name: p.name, members: Number(p.members),
+      id: p.id, name: (p.group_no ? `第 ${p.group_no} 组 · ` : "") + p.name, members: Number(p.members),
       work: (workQ.get(p.id) as Record<string, string> | undefined) || null,
       versions: Number((versionsQ.get(p.id) as { n: number }).n),
       peer: { total: peers.length, tried: peers.filter((x) => x.tried).length, basis, highlights: peers.map((x) => x.highlight).filter(Boolean).slice(0, 8), questions: peers.map((x) => ({ q: x.question, basis: x.basis })).slice(0, 12) },

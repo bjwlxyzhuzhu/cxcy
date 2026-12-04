@@ -71,7 +71,7 @@ export default function OntologyGame() {
     <LearnChrome emoji="🧩" title="本体拼图 · 分组对抗" subtitle="35 分钟课堂游戏：用区域产业情景画本体，按证据计分" wide>
       <div style={{ ...box, display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
         <span style={{ fontSize: 14.5 }}>分组数</span>
-        <select value={n} onChange={(e) => setN(Number(e.target.value))} style={{ padding: "6px 10px", borderRadius: 10, background: "#F1F5F9", color: "var(--ink)", border: "1px solid var(--line)", fontFamily: "inherit" }}>
+        <select value={n} onChange={(e) => setN(Number(e.target.value))} style={{ padding: "6px 10px", borderRadius: 10, background: "var(--card2)", color: "var(--ink)", border: "1px solid var(--line)", fontFamily: "inherit" }}>
           {[2, 3, 4, 5, 6, 8].map((x) => <option key={x} value={x} style={{ background: "#fff" }}>{x} 组</option>)}
         </select>
         <button onClick={deal} style={btn("#0E7490")}>🎲 抽情景卡并开局</button>
@@ -148,4 +148,4 @@ export default function OntologyGame() {
 }
 
 const btn = (c: string): React.CSSProperties => ({ padding: "8px 16px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 15, cursor: "pointer", fontFamily: "inherit", background: c, color: "#fff" });
-const mini: React.CSSProperties = { padding: "3px 8px", borderRadius: 8, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", cursor: "pointer", fontFamily: "inherit", fontSize: 15 };
+const mini: React.CSSProperties = { padding: "3px 8px", borderRadius: 8, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", cursor: "pointer", fontFamily: "inherit", fontSize: 15 };

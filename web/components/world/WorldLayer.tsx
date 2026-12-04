@@ -49,7 +49,8 @@ export default function WorldLayer() {
   // 离开园区页时收起选中的楼
   useEffect(() => { if (path !== "/park" && ws.selected) world.set({ selected: null, mode: "top" }); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!cfg || !data || ws.failed) return null;
+  // 2026-12-03 简化：3D 园区只在 /park 本页出现；其他页面统一用深空星环夜空背景，减少干扰
+  if (!cfg || !cfg.interactive || !data || ws.failed) return null;
   return (
     <div aria-hidden={!cfg.interactive} className="world-layer" style={{ position: "fixed", inset: 0, zIndex: 0 }}>
       <OpcPark3D stages={data.stages} honors={data.honors} scene={cfg.scene} interactive={cfg.interactive} showMe={data.me}

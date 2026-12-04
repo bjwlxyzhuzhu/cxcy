@@ -15,7 +15,7 @@ type Item = {
   blockers: { key: string; text: string; n: number }[]; abilities: Ability[]; drafts: CardDraft[]; updated_at: string;
 };
 type Verifying = { id: string; text: string; evidence: string; evidence_url: string; team: string; prereview: PreReview };
-const COLOR: Record<StepStatus, string> = { done: "#15803D", doing: "#1E3A8A", todo: "#E2E8F0", soon: "#E2E8F0" };
+const COLOR: Record<StepStatus, string> = { done: "#15803D", doing: "#5B4BDB", todo: "#E2E8F0", soon: "#E2E8F0" };
 
 export default function TeacherPage() {
   const [items, setItems] = useState<Item[] | null>(null);

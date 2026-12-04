@@ -13,7 +13,7 @@ export type BriefT = { client: string; scene: string; need: string; acceptance: 
 
 const TYPE_COLOR: Record<string, string> = { track_profile: "#0EA5E9", hmw: "#6366F1", task_brief: "#8B5CF6", product_version: "#EC4899", evidence: "#F59E0B", test_report: "#F97316", decision: "#10B981" };
 const LINK_LABEL: Record<string, string> = { cites: "引用证据", results_from: "源于决策", addresses: "回应", implements: "实现" };
-export const BRIEF_STATUS: Record<string, { label: string; color: string }> = { draft: { label: "未交付", color: "#334155" }, delivered: { label: "已交付 · 待验收", color: "#B45309" }, accepted: { label: "验收通过", color: "#15803D" }, revise: { label: "验收需修改", color: "#B91C1C" } };
+export const BRIEF_STATUS: Record<string, { label: string; color: string }> = { draft: { label: "未交付", color: "var(--mut)" }, delivered: { label: "已交付 · 待验收", color: "#B45309" }, accepted: { label: "验收通过", color: "#15803D" }, revise: { label: "验收需修改", color: "#B91C1C" } };
 
 /** 项目本体图：7 类对象按“赛道 → 问题 → 任务书 → 版本 → 证据 / 测试 → 决策”排成列，关系连线 */
 export function OntologyGraph({ g, height = 300 }: { g: GraphT; height?: number }) {
@@ -115,7 +115,7 @@ export function ReviewForm({ onSubmit, showKind = false, defaultAlias = "", busy
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", fontSize: 14.5 }}>
         对照任务书验收：
         {(["none", "pass", "revise"] as const).map((k) => <label key={k}><input type="radio" checked={v.acceptance === k} onChange={() => setV({ ...v, acceptance: k })} /> {k === "none" ? "暂不验收" : ACC[k]}</label>)}
-        <button disabled={busy} onClick={go} style={{ marginLeft: "auto", fontWeight: 800, fontSize: 14.5, padding: "8px 16px", borderRadius: 6, border: "none", cursor: "pointer", background: "#0891B2", color: "#0F172A", fontFamily: "inherit" }}>提交评价</button>
+        <button disabled={busy} onClick={go} style={{ marginLeft: "auto", fontWeight: 800, fontSize: 14.5, padding: "8px 16px", borderRadius: 6, border: "none", cursor: "pointer", background: "#0891B2", color: "var(--ink)", fontFamily: "inherit" }}>提交评价</button>
       </div>
       {msg && <div style={{ fontSize: 14, color: msg.startsWith("✓") ? "#15803D" : "#B91C1C" }}>{msg}</div>}
     </div>

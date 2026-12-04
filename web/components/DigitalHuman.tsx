@@ -61,13 +61,13 @@ export default function DigitalHuman({ name, img, color, greet, system, hint }: 
           <div ref={listRef} style={{ flex: 1, overflowY: "auto", padding: 12, display: "grid", gap: 8, alignContent: "start" }}>
             {msgs.map((m, i) => (
               <div key={i} style={{ justifySelf: m.role === "user" ? "end" : "start", maxWidth: "86%", whiteSpace: "pre-wrap", fontSize: 15, lineHeight: 1.65, padding: "8px 11px", borderRadius: 12,
-                background: m.role === "user" ? color : "#F1F5F9", color: m.role === "user" ? "#fff" : "#1F2937" }}>{m.content}</div>
+                background: m.role === "user" ? color : "var(--card2)", color: m.role === "user" ? "#fff" : "#1F2937" }}>{m.content}</div>
             ))}
             {busy && <div style={{ fontSize: 14, color: "#5B6577" }}>{name}正在想…</div>}
           </div>
           <div style={{ display: "flex", gap: 6, padding: 10, borderTop: "1px solid #F1F5F9" }}>
             <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) send(); }}
-              placeholder={`问${name}…`} style={{ flex: 1, padding: "9px 12px", borderRadius: 10, border: "1px solid #E2E8F0", background: "#F1F5F9", color: "#fff", fontFamily: "inherit", fontSize: 15, outline: "none" }} />
+              placeholder={`问${name}…`} style={{ flex: 1, padding: "9px 12px", borderRadius: 10, border: "1px solid #E2E8F0", background: "var(--card2)", color: "#fff", fontFamily: "inherit", fontSize: 15, outline: "none" }} />
             <button onClick={send} disabled={busy || !input.trim()} style={{ padding: "0 14px", borderRadius: 10, border: "none", background: color, color: "#fff", fontWeight: 800, cursor: "pointer", fontFamily: "inherit", opacity: busy || !input.trim() ? 0.5 : 1 }}>发送</button>
           </div>
         </div>

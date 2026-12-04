@@ -7,14 +7,48 @@ import { LINK_BY_KEY, SOURCE_KINDS, TYPE_BY_KEY } from "../schema";
 
 // ───────────────────────── 项目 ─────────────────────────
 
+// 组号：每班 8 组（2026-12-03）。同一班级里组号不能重复；班级取组长（负责人）的班级。
+const MAX_GROUP = 8;
+const MAX_MEMBERS = 6; // 每组 6 人：三张双人长条桌拼成三角形
+const classOf = (ctx: Ctx, userId: string) => ((ctx.c.prepare("select class from profiles where id = ?").get(userId) as { class?: string | null } | undefined)?.class || "");
+function checkGroup(ctx: Ctx, groupNo: number | null, ownerId: string, exceptProject = "") {
+  if (groupNo == null) return;
+  if (!(groupNo >= 1 && groupNo <= MAX_GROUP)) throw new ActionError(400, `组号只能是 1–${MAX_GROUP}`);
+  const klass = classOf(ctx, ownerId);
+  const clash = ctx.c.prepare(
+    `select p.name from projects p join project_members m on m.project_id = p.id and m.role = 'owner' left join profiles f on f.id = m.user_id
+     where p.group_no = ? and p.id <> ? and coalesce(f.class, '') = ? limit 1`
+  ).get(groupNo, exceptProject, klass) as { name: string } | undefined;
+  if (clash) throw new ActionError(409, `第 ${groupNo} 组已经被「${clash.name}」占用，请换一个组号`);
+}
+const groupOf = (v: unknown) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : null; };
+const ownerOnly = (ctx: Ctx, projectId: string) => {
+  const r = ctx.c.prepare("select role from project_members where project_id = ? and user_id = ?").get(projectId, ctx.actor.userId) as { role?: string } | undefined;
+  if (r?.role !== "owner" && !ctx.isTeacher) throw new ActionError(403, "只有组长（项目负责人）或教师可以这样做");
+};
+const ownerIdOf = (ctx: Ctx, projectId: string) => ((ctx.c.prepare("select user_id from project_members where project_id = ? and role = 'owner' limit 1").get(projectId) as { user_id?: string } | undefined)?.user_id || ctx.actor.userId);
+
 defineAction({
-  key: "project.create", label: "新建项目", humanOnly: true,
-  parse: (r) => ({ name: str(r.name, 120) || "我的项目" }),
+  key: "project.create", label: "新建项目（当组长）", humanOnly: true,
+  parse: (r) => ({ name: str(r.name, 120) || "我的项目", group_no: groupOf(r.group_no) }),
   run: (ctx, p) => {
-    const row = ctx.c.prepare("insert into projects (user_id, name) values (?, ?) returning id").get(ctx.actor.userId, p.name) as { id: string };
+    checkGroup(ctx, p.group_no, ctx.actor.userId);
+    const row = ctx.c.prepare("insert into projects (user_id, name, group_no) values (?, ?, ?) returning id").get(ctx.actor.userId, p.name, p.group_no) as { id: string };
     ctx.c.prepare("insert into project_members (project_id, user_id, role) values (?, ?, 'owner')").run(row.id, ctx.actor.userId);
     ctx.scope.projectId = row.id;
     return { id: row.id };
+  },
+});
+
+defineAction({
+  key: "project.update", label: "修改题目 / 组号", humanOnly: true,
+  parse: (r) => ({ project_id: str(r.project_id, 64), name: str(r.name, 120), group_no: groupOf(r.group_no) }),
+  run: (ctx, p) => {
+    ctx.scope.projectId = p.project_id;
+    ownerOnly(ctx, p.project_id);
+    checkGroup(ctx, p.group_no, ownerIdOf(ctx, p.project_id), p.project_id);
+    ctx.c.prepare("update projects set name = coalesce(nullif(?, ''), name), group_no = ?, updated_at = ? where id = ?").run(p.name, p.group_no, ctx.now, p.project_id);
+    return { ok: true };
   },
 });
 
@@ -23,11 +57,27 @@ defineAction({
   parse: (r) => ({ project_id: str(r.project_id, 64), account: str(r.account, 64) }),
   run: (ctx, p) => {
     ctx.scope.projectId = p.project_id;
-    const role = ctx.c.prepare("select role from project_members where project_id = ? and user_id = ?").get(p.project_id, ctx.actor.userId) as { role?: string } | undefined;
-    if (role?.role !== "owner" && !ctx.isTeacher) throw new ActionError(403, "只有项目负责人或教师可以添加成员");
+    ownerOnly(ctx, p.project_id);
     const u = ctx.c.prepare("select id from users where account = ?").get(p.account) as { id: string } | undefined;
-    if (!u) throw new ActionError(404, "找不到这个账号");
+    if (!u) throw new ActionError(404, "找不到这个学号");
+    const other = ctx.c.prepare("select p.name, p.group_no from project_members m join projects p on p.id = m.project_id where m.user_id = ? and m.project_id <> ? limit 1").get(u.id, p.project_id) as { name: string; group_no: number | null } | undefined;
+    if (other) throw new ActionError(409, `学号 ${p.account} 已经在${other.group_no ? `第 ${other.group_no} 组` : ""}「${other.name}」里`);
+    const n = (ctx.c.prepare("select count(*) n from project_members where project_id = ?").get(p.project_id) as { n: number }).n;
+    if (n >= MAX_MEMBERS) throw new ActionError(409, `每组最多 ${MAX_MEMBERS} 人（三张双人长条桌），本组已满`);
     ctx.c.prepare("insert or ignore into project_members (project_id, user_id, role) values (?, ?, 'member')").run(p.project_id, u.id);
+    return { ok: true };
+  },
+});
+
+defineAction({
+  key: "project.remove_member", label: "移出项目成员", humanOnly: true,
+  parse: (r) => ({ project_id: str(r.project_id, 64), account: str(r.account, 64) }),
+  run: (ctx, p) => {
+    ctx.scope.projectId = p.project_id;
+    ownerOnly(ctx, p.project_id);
+    const u = ctx.c.prepare("select id from users where account = ?").get(p.account) as { id: string } | undefined;
+    if (!u) throw new ActionError(404, "找不到这个学号");
+    ctx.c.prepare("delete from project_members where project_id = ? and user_id = ? and role = 'member'").run(p.project_id, u.id);
     return { ok: true };
   },
 });

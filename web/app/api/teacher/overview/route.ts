@@ -24,12 +24,12 @@ export async function GET(req: Request) {
   const pick = new URL(req.url).searchParams.get("class") || "";
   const [cf, cp] = projectClassFilter(scope, pick);
   const projects = c.prepare(
-    `select p.id, p.name, p.updated_at, (select count(*) from project_members m where m.project_id = p.id) members,
+    `select p.id, p.name, p.group_no, p.updated_at, (select count(*) from project_members m where m.project_id = p.id) members,
             (select group_concat(t.name, '、') from arena_teams t join arena_matches a on a.id = t.match_id
               where t.project_id = p.id and a.status <> 'ended') teams
      from projects p where exists (select 1 from project_members m where m.project_id = p.id) and ${cf}
-     order by p.updated_at desc limit 200`
-  ).all(...cp) as { id: string; name: string; updated_at: string; members: number; teams: string | null }[];
+     order by coalesce(p.group_no, 99), p.updated_at desc limit 200`
+  ).all(...cp) as { id: string; name: string; group_no: number | null; updated_at: string; members: number; teams: string | null }[];
   const items = projects.map((p) => {
     const pr = computeProgress(c, p.id);
     const g = STEP_GUIDE[pr.current - 1];
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
       ? pr.blockers.filter((b) => b.key !== "verifying").map((b) => draftCardFromBlocker(b, p.name))
       : pr.done < 8 ? [draftCardForStep(pr.current, g.label, g.doneWhen, p.name)] : [];
     return {
-      id: p.id, name: p.name, members: Number(p.members), teams: p.teams || "", updated_at: p.updated_at,
+      id: p.id, name: (p.group_no ? `第 ${p.group_no} 组 · ` : "") + p.name, group_no: p.group_no, members: Number(p.members), teams: p.teams || "", updated_at: p.updated_at,
       steps: pr.steps.map((s) => s.status), current: pr.current, done: pr.done, blockers: pr.blockers,
       abilities: computeAbilities(c, p.id).map((a) => ({ key: a.key, label: a.label, score: a.score, count: a.count })),
       drafts,

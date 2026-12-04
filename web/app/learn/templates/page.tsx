@@ -30,20 +30,20 @@ export default function TemplatesPage() {
   const pill = (on: boolean): React.CSSProperties => ({
     padding: "6px 13px", borderRadius: 999, fontSize: 14, cursor: "pointer", whiteSpace: "nowrap",
     border: "1px solid " + (on ? "rgba(167,139,250,.6)" : "var(--line)"),
-    background: on ? "rgba(167,139,250,.16)" : "#F1F5F9", color: on ? "var(--violet)" : "var(--mut)",
+    background: on ? "rgba(167,139,250,.16)" : "var(--card2)", color: on ? "var(--violet)" : "var(--mut)",
   });
 
   return (
     <LearnChrome emoji="🐨" title="模板宝库" subtitle="按类别选模板 · 下载之外，还能就地问「怎么用 / 按我的项目怎么填」">
       {authed === false ? (
-        <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: "40px 24px", textAlign: "center" }}>
+        <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: "40px 24px", textAlign: "center" }}>
           <div style={{ fontSize: 15, marginBottom: 14 }}>登录后即可使用模板宝库 🐨</div>
           <Link href="/login" style={{ padding: "10px 20px", borderRadius: 12, fontWeight: 700, color: "#fff", background: "linear-gradient(120deg,var(--cyan),var(--violet))", textDecoration: "none" }}>去登录</Link>
         </div>
       ) : (
         <>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 搜模板…"
-            style={{ width: "min(360px,100%)", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 14, outline: "none", marginBottom: 14 }} />
+            style={{ width: "min(360px,100%)", padding: "10px 14px", borderRadius: 12, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14, outline: "none", marginBottom: 14 }} />
 
           {cats.length > 0 && (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18, alignItems: "center" }}>
@@ -56,12 +56,12 @@ export default function TemplatesPage() {
           {authed === null ? (
             <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>加载中…</div>
           ) : tpls.length === 0 ? (
-            <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>暂无模板数据。请先运行入库脚本 <code>scripts/ingest-m2.mjs</code>。</div>
+            <div style={{ color: "var(--mut)", padding: "40px 0", textAlign: "center" }}>模板库还没有导入。需要的模板可以先问任课老师。</div>
           ) : (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(264px,1fr))", gap: 14 }}>
               {filtered.map((t) => (
                 <div key={t.id} onClick={() => setActive(t)}
-                  style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 16, cursor: "pointer", transition: "transform .15s, border-color .2s", display: "flex", flexDirection: "column", gap: 9, minHeight: 128 }}
+                  style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 16, cursor: "pointer", transition: "transform .15s, border-color .2s", display: "flex", flexDirection: "column", gap: 9, minHeight: 128 }}
                   onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-4px)"; e.currentTarget.style.borderColor = "rgba(167,139,250,.5)"; }}
                   onMouseLeave={(e) => { e.currentTarget.style.transform = ""; e.currentTarget.style.borderColor = "var(--line)"; }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

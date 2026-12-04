@@ -37,8 +37,8 @@ export default function UsageStats() {
     };
   }, [logs]);
 
-  const card: React.CSSProperties = { flex: 1, minWidth: 150, border: "1px solid var(--line)", borderRadius: 14, background: "#F1F5F9", padding: "14px 16px" };
-  const box: React.CSSProperties = { flex: 1, minWidth: 300, border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 16 };
+  const card: React.CSSProperties = { flex: 1, minWidth: 150, border: "1px solid var(--line)", borderRadius: 14, background: "var(--card2)", padding: "14px 16px" };
+  const box: React.CSSProperties = { flex: 1, minWidth: 300, border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 16 };
   const th: React.CSSProperties = { textAlign: "left", padding: "7px 8px", fontSize: 13.5, color: "var(--mut)", fontWeight: 600, borderBottom: "1px solid var(--line)" };
   const td: React.CSSProperties = { padding: "7px 8px", fontSize: 14.5, borderBottom: "1px solid #F1F5F9" };
 

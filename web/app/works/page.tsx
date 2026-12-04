@@ -3,15 +3,13 @@
 // 点评对作品团队匿名；贡献值是课堂互动激励，不计入课程成绩（规则写在页面上，全部可追溯）。
 import { useCallback, useEffect, useState } from "react";
 import LearnChrome from "../learn/LearnChrome";
-import { Section, Stat, StatRow, Insight, Empty, C, lift } from "@/components/ui/kit";
+import { Section, Empty, C, lift } from "@/components/ui/kit";
 import { Btn, Tag, api, field } from "@/components/arena/ui";
 import { WORK_STAGE_LABEL } from "@/lib/curriculum";
-
 type Rv = { id?: string; n?: number; tried?: boolean; rating?: number | null; basis?: string; question?: string; highlight?: string; verdict?: string; reply?: string; valid?: boolean; hidden?: boolean };
 type MyRv = { tried: number; rating: number | null; basis: string; question: string; highlight: string; verdict: string; reply: string } | null;
 type Item = { id: string; title: string; version: string; url: string; stage: string; note: string; screenshot: string; project: string; mine: boolean; myReview: MyRv; stats: { reviews: number; tried: number; avg: number | null; adopted: number }; reviews: Rv[] };
 type Data = { items: Item[]; points: { total: number; given: number; received: number; adopted: number }; rules: { given: number; highlight: number; dailyGiven: number; received: number; receivedCap: number; adopted: number; reply: number; minText: number }; teacher: boolean };
-
 const BASIS = ["用户证据不足", "和现有工具区别不清", "真实使用数据少", "数据来源不明", "体验不顺", "隐私与伦理", "其他建议"];
 
 export default function WorksPage() {
@@ -25,33 +23,66 @@ export default function WorksPage() {
   const others = d.items.filter((x) => !x.mine), mine = d.items.filter((x) => x.mine);
   const list = tab === "all" ? (d.teacher ? d.items : others) : mine;
   const r = d.rules;
-
   return (
     <LearnChrome title="作品广场" subtitle="试用同学的智能体作品，用证据提问；点评者和被点评的团队都能获得贡献值">
-      <div style={{ display: "grid", gap: 14 }}>
-        {!d.teacher && (
-          <StatRow>
-            <Stat label="我的贡献值" value={d.points.total} color={C.orange} note="课堂互动激励，不计入课程成绩" />
-            <Stat label="点评他人获得" value={d.points.given} color={C.accent} />
-            <Stat label="作品被点评获得" value={d.points.received} color={C.primary} />
-            <Stat label="采纳与回应获得" value={d.points.adopted} color={C.ok} />
-          </StatRow>
-        )}
-        <Section>
-          <Insight color={C.accent}>
-            规则：亲手试用 + 打分 + 选问题类型 + 问题不少于 {r.minText} 个字 = 有效点评，点评者 +{r.given}（写了“最打动我的一点”再 +{r.highlight}，每天最多 {r.dailyGiven}）；
-            作品团队每收到一条有效点评每人 +{r.received}（每个作品最多 {r.receivedCap}）；团队“有用并采纳”并写回应：点评者 +{r.adopted}，回应者 +{r.reply}。不能点评自己团队的作品；教师可隐藏不当点评，相关贡献值随之扣除。
-          </Insight>
-          <div style={{ display: "flex", gap: 6 }}>
-            <Btn small ghost={tab !== "all"} onClick={() => setTab("all")}>{d.teacher ? `全部作品（${d.items.length}）` : `去试用（${others.length}）`}</Btn>
-            {!d.teacher && <Btn small ghost={tab !== "mine"} onClick={() => setTab("mine")}>我的作品收到的点评（{mine.reduce((s, x) => s + x.stats.reviews, 0)}）</Btn>}
-          </div>
-        </Section>
+      <div style={{ display: "grid", gap: 16 }}>
+        {/* 贡献值：一个大数 + 三段来源条 */}
+        {!d.teacher && (() => {
+          const parts = [["点评他人", d.points.given, "#38D6FF"], ["作品被点评", d.points.received, "#8B7BFF"], ["采纳与回应", d.points.adopted, "#7EE2A8"]] as const;
+          const sum = Math.max(1, parts.reduce((x, p) => x + p[1], 0));
+          return (
+            <section className="glass wk-hero">
+              <div><div className="wk-k">我的贡献值</div><div className="wk-big">{d.points.total}</div><div className="wk-note">课堂互动激励，不计入课程成绩</div></div>
+              <div style={{ flex: 1, minWidth: 260 }}>
+                <div className="wk-bar">{parts.map(([l, v, c]) => v > 0 && <span key={l} style={{ width: `${(v / sum) * 100}%`, background: c }} title={`${l} ${v}`} />)}</div>
+                <div className="wk-legend">{parts.map(([l, v, c]) => <span key={l}><i style={{ background: c }} />{l} <b>{v}</b></span>)}</div>
+              </div>
+            </section>
+          );
+        })()}
+        {/* 规则画成三步：试用 → 点评 → 采纳 */}
+        <section className="glass wk-flow" aria-label="贡献值规则">
+          {[
+            ["01", "亲手试用", "打开同学的作品真的用一用", ""],
+            ["02", "有效点评", `打分 + 选问题类型 + 问题 ≥ ${r.minText} 字`, `你 +${r.given}（写亮点再 +${r.highlight}，每天最多 ${r.dailyGiven}）· 对方每人 +${r.received}`],
+            ["03", "采纳回应", "对方团队“有用并采纳”并写回应", `你 +${r.adopted} · 回应者 +${r.reply}`],
+          ].map(([n, t, sub, pts], i) => (
+            <div key={n} className="wk-step">
+              <b>{n}</b><div><div className="wk-t">{t}</div><div className="wk-s">{sub}</div>{pts && <div className="wk-p">{pts}</div>}</div>
+              {i < 2 && <span className="wk-arrow" aria-hidden>→</span>}
+            </div>
+          ))}
+          <div className="wk-rule">不能点评自己团队的作品；教师可隐藏不当点评，相关贡献值随之扣除。</div>
+        </section>
+        <div className="wk-seg" role="tablist">
+          <button role="tab" aria-selected={tab === "all"} className={tab === "all" ? "on" : ""} onClick={() => setTab("all")}>{d.teacher ? `全部作品 ${d.items.length}` : `去试用 ${others.length}`}</button>
+          {!d.teacher && <button role="tab" aria-selected={tab === "mine"} className={tab === "mine" ? "on" : ""} onClick={() => setTab("mine")}>我的作品收到的点评 {mine.reduce((x, y) => x + y.stats.reviews, 0)}</button>}
+        </div>
         {!list.length && <Section><Empty>{tab === "mine" ? "你的团队还没有提交带链接的作品。到“我的成长档案 → 作品库”提交后，同学就能试用和点评。" : "还没有可试用的作品。同学们在成长档案提交带链接的作品后会出现在这里。"}</Empty></Section>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,420px),1fr))", gap: 14 }}>
           {list.map((it) => <WorkCard key={it.id} it={it} teacher={d.teacher} onDone={load} minText={r.minText} />)}
         </div>
       </div>
+      <style dangerouslySetInnerHTML={{ __html: `
+        .wk-hero{border-radius:24px;padding:26px 32px;display:flex;align-items:center;gap:36px;flex-wrap:wrap}
+        .wk-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
+        .wk-big{font-family:Consolas,monospace;font-size:64px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .wk-note{font-size:13.5px;color:var(--mut)}
+        .wk-bar{height:16px;border-radius:999px;background:var(--card2);overflow:hidden;display:flex;border:1px solid var(--line)}
+        .wk-bar span{height:100%}
+        .wk-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:14.5px;color:var(--mut)}
+        .wk-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.wk-legend b{color:var(--ink);font-family:Consolas,monospace}
+        .wk-flow{border-radius:22px;padding:20px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+        .wk-step{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+        .wk-step>b{font-family:Consolas,monospace;font-size:22px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .wk-t{font-weight:800;font-size:16px}.wk-s{font-size:14px;color:var(--mut);margin-top:2px}.wk-p{font-size:13.5px;color:#7EE2A8;margin-top:6px}
+        .wk-arrow{position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:18px;z-index:1}
+        .wk-rule{grid-column:1/-1;font-size:13.5px;color:var(--mut)}
+        .wk-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card2);border:1px solid var(--line);justify-self:start;width:fit-content}
+        .wk-seg button{border:0;background:transparent;color:var(--mut);font:inherit;font-weight:700;font-size:14.5px;padding:8px 16px;border-radius:10px;cursor:pointer}
+        .wk-seg button.on{background:var(--pill);color:#fff}
+        @media (max-width:900px){.wk-flow{grid-template-columns:1fr}.wk-arrow{display:none}}
+      ` }} />
     </LearnChrome>
   );
 }
@@ -69,7 +100,7 @@ function WorkCard({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
     } catch (e) { setMsg((e as Error).message); }
   };
   return (
-    <div style={{ borderRadius: 12, border: "1px solid var(--line)", background: "var(--card)", padding: 14, display: "flex", flexDirection: "column", gap: 8, boxShadow: "var(--shadow)" }}>
+    <div className="glass" style={{ borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
         <b style={{ fontSize: 18 }}>🤖 {it.title}</b><Tag color={C.accent}>{it.version}</Tag><Tag color="#6D28D9">{WORK_STAGE_LABEL[it.stage] || it.stage}</Tag>
         {it.mine && <Tag color={C.orange}>我的团队</Tag>}
@@ -82,7 +113,6 @@ function WorkCard({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
         <span>有用程度 <b>{it.stats.avg ?? "—"}</b>{it.stats.avg ? " / 5" : ""}</span><span>被采纳 <b>{it.stats.adopted}</b></span>
       </div>
       {!it.mine && !teacher && it.reviews.length > 0 && <div style={{ fontSize: 14.5 }}>{it.reviews.map((x, i) => <div key={i}>👍 {x.highlight}</div>)}</div>}
-
       {!it.mine && !teacher && (
         mr?.verdict === "adopted"
           ? <div style={{ fontSize: 14.5, padding: 8, borderRadius: 8, background: "var(--card2)" }}><Tag color={C.ok}>你的点评已被采纳</Tag> 团队回应：{mr.reply}</div>

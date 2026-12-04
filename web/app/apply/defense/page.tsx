@@ -33,7 +33,7 @@ export default function DefensePage() {
     setScored({ axes, total: axes.reduce((s, a) => s + a.score, 0) });
   }
 
-  const sel: React.CSSProperties = { padding: "8px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--ink)", fontSize: 15, cursor: "pointer", fontFamily: "inherit" };
+  const sel: React.CSSProperties = { padding: "8px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 15, cursor: "pointer", fontFamily: "inherit" };
 
   return (
     <LearnChrome emoji="🐺" title="模拟路演答辩" subtitle="评委 Agent 连环追问 · 按官方维度打分（雷达图）">
@@ -61,7 +61,7 @@ export default function DefensePage() {
           evidence={{ kind: "defense_radar", title: `模拟答辩 · ${key}`, meta: { key }, rubric }}
         />
         {scored && (
-          <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "#F1F5F9", padding: 16 }}>
+          <div style={{ border: "1px solid var(--line)", borderRadius: 16, background: "var(--card2)", padding: 16 }}>
             <div style={{ textAlign: "center", marginBottom: 6 }}>
               <div style={{ fontSize: 15, color: "var(--mut)" }}>综合得分</div>
               <div style={{ fontSize: 30, fontWeight: 800, color: "#C2410C" }}>{scored.total}<span style={{ fontSize: 14, color: "var(--mut)" }}> / 100</span></div>

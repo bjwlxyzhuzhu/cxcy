@@ -31,7 +31,7 @@ export default function AttachBar({ atts, setAtts, accent = "var(--cyan)" }: {
       <input id={inputId} type="file" multiple accept={ACCEPT} onChange={onPick}
         style={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden", pointerEvents: "none" }} />
       <label htmlFor={busy ? undefined : inputId} title="上传附件（PDF/Word/PPT/Excel/图片/txt，≤20MB）"
-        style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "5px 10px", borderRadius: 999, border: "1px solid var(--line)", background: "#F1F5F9", color: "var(--mut)", fontSize: 15, cursor: busy ? "default" : "pointer", fontFamily: "inherit", userSelect: "none", opacity: busy ? 0.7 : 1 }}>
+        style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "5px 10px", borderRadius: 999, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--mut)", fontSize: 15, cursor: busy ? "default" : "pointer", fontFamily: "inherit", userSelect: "none", opacity: busy ? 0.7 : 1 }}>
         📎 {busy ? "解析中…" : "附件"}
       </label>
       {atts.map((a, i) => (
