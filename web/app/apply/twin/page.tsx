@@ -282,10 +282,10 @@ export default function TwinPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 10 }}>
           <div><span style={lab}>角色名（原型，不写真名）</span><input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="如：钛材厂采购经理A" style={field} /></div>
           <div><span style={lab}>所在队伍编号</span><input value={teamCode} onChange={(e) => setTeamCode(e.target.value.toUpperCase())} placeholder="T1" style={field} /></div>
-          <div><span style={lab}>调研方式</span><select value={method} onChange={(e) => setMethod(e.target.value)} style={field}>{SOURCE_METHODS.map((m) => <option key={m} style={{ background: "#fff" }}>{m}</option>)}</select></div>
+          <div><span style={lab}>调研方式</span><select value={method} onChange={(e) => setMethod(e.target.value)} style={field}>{SOURCE_METHODS.map((m) => <option key={m}>{m}</option>)}</select></div>
           <div><span style={lab}>调研时间</span><input value={date} onChange={(e) => setDate(e.target.value)} placeholder="2026-11" style={field} /></div>
           <div><span style={lab}>样本数</span><input value={n} onChange={(e) => setN(e.target.value)} placeholder="如：3人" style={field} /></div>
-          <div><span style={lab}>可见范围</span><select value={vis} onChange={(e) => setVis(e.target.value)} style={field}><option value="class" style={{ background: "#fff" }}>全班（可被别队挑战）</option><option value="team" style={{ background: "#fff" }}>仅本队预演</option></select></div>
+          <div><span style={lab}>可见范围</span><select value={vis} onChange={(e) => setVis(e.target.value)} style={field}><option value="class">全班（可被别队挑战）</option><option value="team">仅本队预演</option></select></div>
         </div>
         <div style={{ marginTop: 10 }}>
           <span style={lab}>访谈记录 / 问卷结果 / 观察笔记（至少 80 字；也可上传 docx/pdf/txt）</span>
@@ -321,7 +321,7 @@ export default function TwinPage() {
               <span style={{ fontSize: 15, color: "var(--mut)" }}>已有的不会重复注入；注入后可逐个修改关注重点。</span>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "160px 1fr 1fr 1.4fr auto", gap: 8, marginTop: 12, alignItems: "end" }}>
-              <div><span style={lab}>类型</span><select value={role.role_type} onChange={(e) => setRole({ ...role, role_type: e.target.value })} style={field}>{ROLE_TYPES.map((t) => <option key={t.key} value={t.key} style={{ background: "#fff" }}>{t.label}</option>)}</select></div>
+              <div><span style={lab}>类型</span><select value={role.role_type} onChange={(e) => setRole({ ...role, role_type: e.target.value })} style={field}>{ROLE_TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select></div>
               <div><span style={lab}>角色名</span><input value={role.label} onChange={(e) => setRole({ ...role, label: e.target.value })} style={field} /></div>
               <div><span style={lab}>身份说明</span><input value={role.identity} onChange={(e) => setRole({ ...role, identity: e.target.value })} style={field} /></div>
               <div><span style={lab}>关注重点</span><input value={role.focus} onChange={(e) => setRole({ ...role, focus: e.target.value })} style={field} /></div>

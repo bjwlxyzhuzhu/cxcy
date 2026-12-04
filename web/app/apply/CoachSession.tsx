@@ -102,7 +102,7 @@ export default function CoachSession({
     msgs.map((m) => `\n**${m.role === "user" ? "🙋 我" : "🤖 助手"}：**\n\n${m.content}\n`).join("");
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "min(64vh, 560px)", border: "1px solid var(--line)", borderRadius: 18, background: "#fff", backdropFilter: "blur(14px)", overflow: "hidden" }}>
+    <div style={{ display: "flex", flexDirection: "column", height: "min(64vh, 560px)", border: "1px solid var(--line)", borderRadius: 18, background: "var(--card)", backdropFilter: "blur(14px)", overflow: "hidden" }}>
       {hasChat && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderBottom: "1px solid var(--line)", flexWrap: "wrap" }}>
           <span style={{ fontSize: 15, color: "var(--mut)" }}>导出问答：</span>

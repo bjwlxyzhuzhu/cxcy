@@ -154,7 +154,7 @@ export default function TeacherPage() {
                       {it.drafts.length > 1 && (
                         <div><span style={lab}>按哪个卡点起草</span>
                           <select onChange={(e) => setCard(it.drafts[Number(e.target.value)])} style={field}>
-                            {it.drafts.map((d, i) => <option key={d.rule} value={i} style={{ background: "var(--card)" }}>{d.sharp}</option>)}
+                            {it.drafts.map((d, i) => <option key={d.rule} value={i}>{d.sharp}</option>)}
                           </select>
                         </div>
                       )}

@@ -31,7 +31,7 @@ export default function LearnHub() {
           <Section key={g.title} title={<span style={{ color: g.color }}>{g.title}</span>}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(250px,1fr))", gap: 14 }}>
               {g.items.map((it) => (
-                <Link key={it.href} href={it.href} style={{ textDecoration: "none", color: "var(--ink)", border: "1px solid var(--line)", borderRadius: 12, padding: 16, display: "flex", gap: 12, alignItems: "flex-start", background: "#fff" }}>
+                <Link key={it.href} href={it.href} style={{ textDecoration: "none", color: "var(--ink)", border: "1px solid var(--line)", borderRadius: 12, padding: 16, display: "flex", gap: 12, alignItems: "flex-start", background: "var(--card2)" }}>
                   <span style={{ width: 44, height: 44, borderRadius: 12, background: `${g.color}14`, color: g.color, display: "grid", placeItems: "center", fontWeight: 800, fontSize: 20, flex: "none" }}>{it.name.slice(0, 1)}</span>
                   <span>
                     <b style={{ fontSize: 17 }}>{it.name}</b>

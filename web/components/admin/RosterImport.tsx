@@ -95,7 +95,7 @@ export default function RosterImport() {
           {fileName && <span style={{ fontSize: 14, color: "var(--mut)" }}>{fileName} · 解析到 {rows.length} 行</span>}
           <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, color: "var(--mut)" }}>默认角色
             <select value={defaultRole} onChange={(e) => setDefaultRole(e.target.value)} style={{ ...inp, width: 100 }}>
-              {Object.entries(ROLE_LABEL).map(([v, l]) => <option key={v} value={v} style={{ background: "var(--card)" }}>{l}</option>)}
+              {Object.entries(ROLE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select></span>
           <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, color: "var(--mut)" }}><input type="checkbox" checked={randomPasswords} onChange={(e) => setRandomPasswords(e.target.checked)} /> 每人随机临时密码</label>
           {!randomPasswords && <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, color: "var(--mut)" }}>统一初始密码 <input value={password} onChange={(e) => setPassword(e.target.value)} style={{ ...inp, width: 150 }} /></span>}

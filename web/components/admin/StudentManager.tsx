@@ -79,9 +79,9 @@ export default function StudentManager({ meId }: { meId: string }) {
                   <td style={td}>
                     <select value={p.role} disabled={p.id === meId} onChange={(e) => setRole(p, e.target.value)}
                       style={{ ...btn, padding: "4px 6px", opacity: p.id === meId ? 0.6 : 1 }}>
-                      <option value="student" style={{ background: "var(--card)" }}>学生</option>
-                      <option value="teacher" style={{ background: "var(--card)" }}>教师</option>
-                      <option value="admin" style={{ background: "var(--card)" }}>管理员</option>
+                      <option value="student">学生</option>
+                      <option value="teacher">教师</option>
+                      <option value="admin">管理员</option>
                     </select>
                   </td>
                   <td style={td}><button onClick={() => setCredits(p)} style={{ ...btn, fontWeight: 700, color: "var(--cyan)" }}>{p.credits} ✎</button></td>

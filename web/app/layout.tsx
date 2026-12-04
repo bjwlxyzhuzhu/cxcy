@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import DailyBonus from "@/components/DailyBonus";
+import TeacherTwin from "@/components/TeacherTwin";
 import WorldLayer from "@/components/world/WorldLayer";
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function RootLayout({
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
       </head>
-      <body suppressHydrationWarning><WorldLayer /><div style={{ position: "relative", zIndex: 1 }}>{children}</div><DailyBonus /></body>
+      <body suppressHydrationWarning><WorldLayer /><div style={{ position: "relative", zIndex: 1 }}>{children}</div><DailyBonus /><TeacherTwin /></body>
     </html>
   );
 }

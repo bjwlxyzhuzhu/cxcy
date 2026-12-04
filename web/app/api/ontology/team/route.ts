@@ -7,11 +7,17 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * 小组名单（组长挑组员用）：只返回学号，不返回姓名。
+ * 小组名单（组长挑组员用）。挑人时只用学号；组员填好分工后显示“张*”（只露姓）+ 分工，不再显示学号。
  *   taken：本班已被占用的组号（组号 + 项目名），新建项目时用来避开
- *   members：本项目成员（学号 + 组长 / 组员）
+ *   members：本项目成员 { label: 学号或“张*”, account（仅组长/教师/本人可见）, role, duty, me }
  *   free：同班还没加入任何项目的同学学号（仅组长或教师可见）
  */
+/** 姓名脱敏：只露姓，如“张*”；没有姓名时退回学号 */
+function maskName(name: string | null, account: string) {
+  const n = (name || "").trim();
+  return n ? `${[...n][0]}*` : account;
+}
+
 export async function GET(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
@@ -34,9 +40,22 @@ export async function GET(req: Request) {
 
   const role = projectRole(c, user.id, pid);
   if (!role && !teacher) return NextResponse.json({ error: "无权查看该项目" }, { status: 403 });
-  const members = c.prepare(
-    "select u.account, m.role from project_members m join users u on u.id = m.user_id where m.project_id = ? order by m.role = 'owner' desc, u.account"
-  ).all(pid) as { account: string; role: string }[];
+  const rows = c.prepare(
+    `select u.id, u.account, m.role, m.duty, f.name from project_members m join users u on u.id = m.user_id left join profiles f on f.id = m.user_id
+     where m.project_id = ? order by m.role = 'owner' desc, m.joined_at`
+  ).all(pid) as { id: string; account: string; role: string; duty: string | null; name: string | null }[];
+  const canSeeNo = role === "owner" || teacher;
+  const members = rows.map((r) => {
+    const filled = r.role === "owner" || !!r.duty;
+    return {
+      label: filled ? maskName(r.name, r.account) : r.account,
+      account: canSeeNo || r.id === user.id ? r.account : "",
+      role: r.role,
+      duty: r.role === "owner" ? "组长" : r.duty || "",
+      me: r.id === user.id,
+    };
+  });
+  const scenario = ((c.prepare("select scenario from projects where id = ?").get(pid) as { scenario?: string | null } | undefined)?.scenario) || "";
   let free: string[] = [];
   if ((role === "owner" || teacher) && klass) {
     free = (c.prepare(
@@ -45,5 +64,5 @@ export async function GET(req: Request) {
        order by u.account`
     ).all(klass) as { account: string }[]).map((r) => r.account);
   }
-  return NextResponse.json({ taken, members, free });
+  return NextResponse.json({ taken, members, free, scenario });
 }

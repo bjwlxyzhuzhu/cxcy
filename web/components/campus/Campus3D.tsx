@@ -12,6 +12,7 @@ export type CampusTeam = {
   id: string; name: string; group_no?: number | null; seats: number[]; avatars: number[]; done: number; current: number;
   steps: string[]; blockers: number; active: boolean; online: number;
   pdca?: { phase: string; round: number } | null; // 本节上机课的 PDCA 进度
+  duties?: number; // 已填分工的人数（含组长）
 };
 
 const STAGE = [ // 按当前所在步给平台上色（柔和色），全部完成为绿色

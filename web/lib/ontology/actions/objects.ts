@@ -30,10 +30,10 @@ const ownerIdOf = (ctx: Ctx, projectId: string) => ((ctx.c.prepare("select user_
 
 defineAction({
   key: "project.create", label: "新建项目（当组长）", humanOnly: true,
-  parse: (r) => ({ name: str(r.name, 120) || "我的项目", group_no: groupOf(r.group_no) }),
+  parse: (r) => ({ name: str(r.name, 120) || "我的项目", group_no: groupOf(r.group_no), scenario: str(r.scenario, 400) }),
   run: (ctx, p) => {
     checkGroup(ctx, p.group_no, ctx.actor.userId);
-    const row = ctx.c.prepare("insert into projects (user_id, name, group_no) values (?, ?, ?) returning id").get(ctx.actor.userId, p.name, p.group_no) as { id: string };
+    const row = ctx.c.prepare("insert into projects (user_id, name, group_no, scenario) values (?, ?, ?, nullif(?, '')) returning id").get(ctx.actor.userId, p.name, p.group_no, p.scenario) as { id: string };
     ctx.c.prepare("insert into project_members (project_id, user_id, role) values (?, ?, 'owner')").run(row.id, ctx.actor.userId);
     ctx.scope.projectId = row.id;
     return { id: row.id };
@@ -42,12 +42,27 @@ defineAction({
 
 defineAction({
   key: "project.update", label: "修改题目 / 组号", humanOnly: true,
-  parse: (r) => ({ project_id: str(r.project_id, 64), name: str(r.name, 120), group_no: groupOf(r.group_no) }),
+  parse: (r) => ({ project_id: str(r.project_id, 64), name: str(r.name, 120), group_no: groupOf(r.group_no), scenario: r.scenario === undefined ? null : str(r.scenario, 400) }),
   run: (ctx, p) => {
     ctx.scope.projectId = p.project_id;
     ownerOnly(ctx, p.project_id);
     checkGroup(ctx, p.group_no, ownerIdOf(ctx, p.project_id), p.project_id);
     ctx.c.prepare("update projects set name = coalesce(nullif(?, ''), name), group_no = ?, updated_at = ? where id = ?").run(p.name, p.group_no, ctx.now, p.project_id);
+    if (p.scenario !== null) ctx.c.prepare("update projects set scenario = nullif(?, '') where id = ?").run(p.scenario, p.project_id);
+    return { ok: true };
+  },
+});
+
+// 组员自己填分工（组长固定为“组长”）：只能改自己的，用来区分每个人的贡献，不计分
+defineAction({
+  key: "project.set_duty", label: "填写我的分工", humanOnly: true,
+  parse: (r) => ({ project_id: str(r.project_id, 64), duty: str(r.duty, 16) }),
+  run: (ctx, p) => {
+    ctx.scope.projectId = p.project_id;
+    const r = ctx.c.prepare("select role from project_members where project_id = ? and user_id = ?").get(p.project_id, ctx.actor.userId) as { role?: string } | undefined;
+    if (!r) throw new ActionError(403, "你不在这个小组里");
+    if (r.role === "owner") throw new ActionError(400, "组长的身份固定为“组长”");
+    ctx.c.prepare("update project_members set duty = nullif(?, '') where project_id = ? and user_id = ?").run(p.duty, p.project_id, ctx.actor.userId);
     return { ok: true };
   },
 });

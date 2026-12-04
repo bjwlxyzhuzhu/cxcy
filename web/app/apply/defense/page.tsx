@@ -40,10 +40,10 @@ export default function DefensePage() {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 16 }}>
         <span style={{ fontSize: 14.5, color: "var(--mut)" }}>选择赛道组别：</span>
         <select value={track} onChange={(e) => setTrack(e.target.value)} style={sel}>
-          {TRACKS.map((t) => <option key={t.track} value={t.track} style={{ background: "#fff" }}>{t.full || (t.alias ? `${t.track}（${t.alias}）` : t.track)}</option>)}
+          {TRACKS.map((t) => <option key={t.track} value={t.track}>{t.full || (t.alias ? `${t.track}（${t.alias}）` : t.track)}</option>)}
         </select>
         <select value={group} onChange={(e) => setGroup(e.target.value)} style={sel}>
-          {groups.map((g) => <option key={g} value={g} style={{ background: "#fff" }}>{g}</option>)}
+          {groups.map((g) => <option key={g} value={g}>{g}</option>)}
         </select>
         <span style={{ fontSize: 15, color: "var(--mut)" }}>评分维度：{rubric.map((d) => `${d.dim}${d.w}`).join(" / ")}</span>
       </div>

@@ -23,6 +23,9 @@ export default function ArchivePage() {
     try { setData(await api<Data>("/api/me/archive")); setErr(""); } catch (e) { setErr((e as Error).message); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  // 我在小组里的分工（区分个人贡献，不计分）
+  const [team, setTeam] = useState<{ group_no: number | null; duty: string; lead: boolean } | null>(null);
+  useEffect(() => { fetch("/api/auth/me").then((r) => r.json()).then((j) => setTeam(j.team || null)).catch(() => {}); }, []);
   const groups = useMemo(() => {
     const m = new Map<string, Work[]>();
     for (const w of data?.works || []) m.set(w.title, [...(m.get(w.title) || []), w]);
@@ -49,7 +52,9 @@ export default function ArchivePage() {
             <div><b>{reached}/9</b><small>生命线阶段</small></div>
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div className="ar-k">{data.project ? `项目 · ${data.project.name}` : "还没有项目"}</div>
+            <div className="ar-k">{data.project ? `项目 · ${data.project.name}` : "还没有项目"}
+              {team && <span className="ar-duty">{team.group_no ? `第 ${team.group_no} 组 · ` : ""}{team.duty ? `我的分工：${team.duty}` : <Link href="/studio">还没填分工 →</Link>}</span>}
+            </div>
             <h2 className="ar-h">{current ? <>下一站：<em>{String(current.no).padStart(2, "0")}</em>{current.label}</> : "九个阶段全部点亮"}</h2>
             <p className="ar-p">{current ? `${stageOf(current.key)?.goal}。完成标志：${stageOf(current.key)?.doneWhen}。` : "继续用作品参赛、落地，新的记录会一直留在这里。"}</p>
             {!data.project && <Link href="/studio" style={{ color: "var(--cyan)", fontSize: 15 }}>去“我的项目”新建 →</Link>}
@@ -128,6 +133,8 @@ export default function ArchivePage() {
         .ar-evrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
         .ar-evrow div{padding:8px 0;border-radius:12px;background:var(--card2)}.ar-evrow b{display:block;font-family:Consolas,monospace;font-size:24px}.ar-evrow span{font-size:12.5px;color:var(--mut)}
         @media (max-width:900px){.ar-eval{grid-template-columns:1fr}.ar-ev{border-right:0;padding-right:0}}
+        .ar-duty{margin-left:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(255,184,107,.14);border:1px solid rgba(255,184,107,.4);color:#FFD18A}
+        .ar-duty a{color:#FFD18A}
         .ar-hero{border-radius:24px;padding:32px 40px;display:flex;gap:36px;align-items:center}
         .ar-ring{flex:none;width:170px;height:170px;position:relative}
         .ar-ring svg{width:100%;height:100%;transform:rotate(-90deg)}

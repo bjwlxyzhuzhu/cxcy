@@ -71,10 +71,10 @@ export default function LivePage() {
         <b style={{ fontSize: 18 }}>🏫 课堂大屏</b>
         <select value={klass} onChange={(e) => setKlass(e.target.value)} style={sel}>
           {(d?.classes || []).length === 0 && <option value="">（还没有班级，请先导入名单）</option>}
-          {(d?.classes || []).map((c) => <option key={c} value={c} style={{ background: "var(--card)" }}>{c}</option>)}
+          {(d?.classes || []).map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <select value={unit} onChange={(e) => setUnit(Number(e.target.value))} disabled={!!d?.lesson} style={sel}>
-          {SESSIONS.map((x) => <option key={x.no} value={x.no} style={{ background: "var(--card)" }}>第 {x.no} 次 · {x.type === "lab" ? "上机" : "理论"} · {x.title}{x.open ? "（公开课）" : ""}</option>)}
+          {SESSIONS.map((x) => <option key={x.no} value={x.no}>第 {x.no} 次 · {x.type === "lab" ? "上机" : "理论"} · {x.title}{x.open ? "（公开课）" : ""}</option>)}
         </select>
         {d?.lesson
           ? <button disabled={busy} onClick={() => act({ action: "end", id: d.lesson!.id })} style={{ ...btn, background: "#B91C1C" }}>下课</button>
@@ -183,7 +183,7 @@ export default function LivePage() {
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
               {LESSON_MARKS.map((m) => (
                 <button key={m.key} disabled={!d?.lesson || busy} onClick={() => act({ action: "mark", id: d!.lesson!.id, key: m.key })}
-                  style={{ ...btn, padding: "5px 9px", fontSize: 13.5, background: m.color + "14", border: `1px solid ${m.color}`, color: m.color, opacity: d?.lesson ? 1 : 0.45 }}>{m.label}</button>
+                  style={{ ...btn, padding: "5px 9px", fontSize: 13.5, background: d?.lesson ? m.color + "26" : "rgba(255,255,255,.05)", border: `1px solid ${d?.lesson ? m.color : "rgba(255,255,255,.16)"}`, color: d?.lesson ? "var(--ink)" : "var(--mut)", cursor: d?.lesson ? "pointer" : "not-allowed" }}>{m.label}</button>
               ))}
             </div>
             <div style={{ marginTop: 8, display: "grid", gap: 3, maxHeight: 150, overflowY: "auto" }}>
@@ -318,7 +318,7 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
         <b style={{ fontSize: 18, color: "var(--ink)" }}>{tm.name}</b>
         <button onClick={onClose} style={{ marginLeft: "auto", border: "none", background: "none", fontSize: 22, cursor: "pointer", color: "var(--mut)" }} aria-label="关闭">×</button>
       </div>
-      <div style={{ fontSize: 14, color: "var(--mut)", margin: "4px 0 10px" }}>席位 {tm.seats.join("、") || "—"} · 今日在线 {tm.online} 人</div>
+      <div style={{ fontSize: 14, color: "var(--mut)", margin: "4px 0 10px" }}>席位 {tm.seats.join("、") || "—"} · 今日在线 {tm.online} 人 · 分工已填 <b style={{ color: (tm.duties ?? 0) >= tm.seats.length && tm.seats.length ? "#7EE2A8" : "#FFD18A" }}>{tm.duties ?? 0}/{tm.seats.length}</b></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(8,1fr)", gap: 4 }}>
         {UNITS.map((x, i) => {
           const on = tm.steps[i] === "done", cur = i + 1 === tm.current;
@@ -338,14 +338,11 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
 const sel: React.CSSProperties = { padding: "7px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontFamily: "inherit", fontSize: 14.5 };
 const btn: React.CSSProperties = { padding: "7px 14px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 14.5, color: "#fff", cursor: "pointer", fontFamily: "inherit" };
 const ph: React.CSSProperties = { fontSize: 14.5, fontWeight: 800, marginBottom: 8, color: "var(--ink)" };
+// 功能坞只放侧栏里没有的课堂工具（星环开场、作品展台、成长报告、名单导入已在左侧侧栏）
 const DOCK = [
-  { icon: "💫", label: "星环开场", href: "/teacher/ring", color: `color-mix(in srgb, #0891B2, #fff var(--lift, 0%))` },
-  { icon: "🏆", label: "作品展台", href: "/teacher/showcase", color: "#7C3AED" },
   { icon: "⚔️", label: "开局对局", href: "/arena/screen", color: "#f59e0b" },
   { icon: "🧭", label: "引导师面板", href: "/teacher#panel", color: `color-mix(in srgb, #8b5cf6, #fff var(--lift, 0%))` },
   { icon: "📖", label: "课堂口径", href: "/apply/ontology?tab=glossary", color: `color-mix(in srgb, #0ea5e9, #fff var(--lift, 0%))` },
   { icon: "📘", label: "22 次课", href: "/course", color: "#22c55e" },
   { icon: "🧩", label: "本体拼图", href: "/teacher/ontology-game", color: `color-mix(in srgb, #10b981, #fff var(--lift, 0%))` },
-  { icon: "📊", label: "成长报告", href: "/admin?tab=growth", color: `color-mix(in srgb, #ec4899, #fff var(--lift, 0%))` },
-  { icon: "👥", label: "名单导入", href: "/admin", color: `color-mix(in srgb, #14b8a6, #fff var(--lift, 0%))` },
 ];

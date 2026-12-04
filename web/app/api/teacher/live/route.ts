@@ -79,6 +79,8 @@ export async function GET(req: Request) {
     const pd = pdcaOf(pid);
     return {
       pdca: pd ? { phase: pd.phase, round: pd.round_no } : null,
+      // 分工已填人数（组长算已填）：只给数量，不给姓名
+      duties: (c.prepare("select count(*) n from project_members where project_id = ? and (role = 'owner' or coalesce(duty, '') <> '')").get(pid) as { n: number }).n,
       id: pid, name: pname(pid), group_no: prow(pid)?.group_no ?? null, seats: mem.map((m) => m.seat), avatars: mem.map((m) => m.avatar),
       done: p.done, current: p.current, steps: p.steps, blockers: p.blockers,
       active: mem.some((m) => m.evidenceToday > 0 || m.aiToday > 0 || m.inArena), online: mem.filter((m) => m.online).length,

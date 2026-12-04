@@ -58,12 +58,12 @@ export default function GrowthReports() {
     <div style={{ display: "grid", gap: 12 }}>
       <div style={{ ...card, display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <select value={course} onChange={(e) => { setCourse(e.target.value); setKlass(""); }} style={sel}>
-          <option value="" style={{ background: "var(--card)" }}>全部学生（按各自课程）</option>
-          {courses.map((c) => <option key={c.id} value={c.id} style={{ background: "var(--card)" }}>{c.term} · {c.name}</option>)}
+          <option value="">全部学生（按各自课程）</option>
+          {courses.map((c) => <option key={c.id} value={c.id}>{c.term} · {c.name}</option>)}
         </select>
         {cur && <select value={klass} onChange={(e) => setKlass(e.target.value)} style={sel}>
-          <option value="" style={{ background: "var(--card)" }}>本课程全部班级</option>
-          {cur.classes.map((k) => <option key={k} value={k} style={{ background: "var(--card)" }}>{k}</option>)}
+          <option value="">本课程全部班级</option>
+          {cur.classes.map((k) => <option key={k} value={k}>{k}</option>)}
         </select>}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 搜姓名 / 学号 / 项目" style={{ ...sel, minWidth: 200 }} />
         <span style={{ marginLeft: "auto", fontSize: 15, color: "var(--mut)" }}>三类评价都由真实记录计算，AI 不打分；点学生看完整报告</span>

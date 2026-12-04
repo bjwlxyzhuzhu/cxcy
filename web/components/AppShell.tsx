@@ -8,56 +8,7 @@ import { usePathname } from "next/navigation";
 import { motion, LayoutGroup } from "framer-motion";
 import AccountButton from "./AccountButton";
 import ProjectBar from "./ProjectBar";
-type Role = "student" | "teacher" | "admin" | "guest";
-type Item = { href: string; label: string; icon: keyof typeof ICONS; hard?: boolean };
-const NAV: Record<Role, { items: Item[]; more: Item[] }> = {
-  student: {
-    items: [
-      { href: "/today", label: "今天", icon: "sun" },
-      { href: "/studio", label: "我的项目", icon: "folder" },
-      { href: "/course", label: "课程", icon: "book" },
-      { href: "/works", label: "作品广场", icon: "grid" },
-      { href: "/me/archive", label: "成长档案", icon: "trend" },
-    ],
-    more: [
-      { href: "/park", label: "3D 创业园区", icon: "home" },
-      { href: "/guide", label: "操作指南", icon: "help" },
-    ],
-  },
-  teacher: {
-    items: [
-      { href: "/teacher", label: "班级总览", icon: "home" },
-      { href: "/teacher/ring", label: "星环开场", icon: "planet" },
-      { href: "/teacher/live", label: "课堂大屏", icon: "screen" },
-      { href: "/teacher/showcase", label: "作品展台", icon: "award" },
-      { href: "/works", label: "作品广场", icon: "grid" },
-      { href: "/admin?tab=growth", label: "成长与审核", icon: "chart", hard: true },
-      { href: "/admin?tab=terms", label: "学期与名单", icon: "users", hard: true },
-    ],
-    more: [{ href: "/galaxy", label: "星系展示模式", icon: "planet" }],
-  },
-  admin: {
-    items: [
-      { href: "/admin?tab=terms", label: "学期与课程", icon: "calendar", hard: true },
-      { href: "/admin?tab=roster", label: "名单导入", icon: "users", hard: true },
-      { href: "/admin?tab=growth", label: "学生成长报告", icon: "chart", hard: true },
-      { href: "/admin?tab=review", label: "作品与获奖审核", icon: "award", hard: true },
-      { href: "/admin?tab=record", label: "教学记录与成果", icon: "book", hard: true },
-      { href: "/admin?tab=llm", label: "模型配置", icon: "cpu", hard: true },
-      { href: "/teacher", label: "班级总览", icon: "home" },
-      { href: "/teacher/live", label: "课堂大屏", icon: "screen" },
-    ],
-    more: [{ href: "/galaxy", label: "星系展示模式", icon: "planet" }],
-  },
-  guest: {
-    items: [
-      { href: "/", label: "登录", icon: "home" },
-      { href: "/course", label: "课程主线", icon: "book" },
-    ],
-    more: [],
-  },
-};
-
+import { NAV, type Role, type Item } from "@/lib/nav";
 const ICONS = {
   home: "M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z",
   book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7",
@@ -79,8 +30,8 @@ const ICONS = {
   pin: "M3 4h18v16H3zM9 4v16",
 };
 
-function Icon({ name }: { name: keyof typeof ICONS }) {
-  return <svg viewBox="0 0 24 24" width="22" height="22" style={{ flex: "none" }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name]} /></svg>;
+function Icon({ name }: { name: string }) {
+  return <svg viewBox="0 0 24 24" width="22" height="22" style={{ flex: "none" }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONS[name as keyof typeof ICONS] || ICONS.home} /></svg>;
 }
 
 let roleCache: Role | null = null;

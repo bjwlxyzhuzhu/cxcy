@@ -1,6 +1,7 @@
 "use client";
-// 学期与课程：管理员设学期起止日期、建课程并勾选上课班级；教师只读。成长报告按这里的学期切分时间窗口。
+// 学期与课程：管理员从下拉框选学期（近 3 年 + 未来 5 年，起止日期自动推出）、建课程并勾选上课班级；教师只读。成长报告按这里的学期切分时间窗口。
 import { useCallback, useEffect, useState } from "react";
+import { currentSemesterName, semesterOptions } from "@/lib/semesters";
 
 type Term = { id: string; name: string; start_date: string; end_date: string };
 type Course = { id: string; term_id: string; name: string; term: string; classes: string[] };
@@ -14,7 +15,7 @@ const ghost: React.CSSProperties = { padding: "4px 10px", borderRadius: 8, borde
 export default function TermCourse() {
   const [d, setD] = useState<Data | null>(null);
   const [msg, setMsg] = useState("");
-  const [t, setT] = useState({ id: "", name: "", start_date: "", end_date: "" });
+  const [pickName, setPickName] = useState(() => currentSemesterName());
   const [co, setCo] = useState<{ id: string; term_id: string; name: string; classes: string[] }>({ id: "", term_id: "", name: "创新创业基础", classes: [] });
 
   const load = useCallback(async () => {
@@ -44,22 +45,22 @@ export default function TermCourse() {
           {d.terms.length === 0 && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>还没有学期。</div>}
           {d.terms.map((x) => (
             <div key={x.id} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15, flexWrap: "wrap" }}>
-              <b>{x.name}</b><span style={{ color: "var(--mut)" }}>{x.start_date} — {x.end_date}</span>
-              {edit && <><button style={ghost} onClick={() => setT(x)}>修改</button>
-                <button style={{ ...ghost, color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }} onClick={() => confirm(`删除学期「${x.name}」？其下课程与教师评语会一并删除`) && post({ action: "term.delete", id: x.id }, "已删除")}>删除</button></>}
+              <b>{x.name}</b><span style={{ color: "var(--mut)", fontSize: 13.5 }}>{x.start_date.slice(0, 7)} — {x.end_date.slice(0, 7)}</span>
+              {edit && <><button style={{ ...ghost, color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }} onClick={() => confirm(`删除学期「${x.name}」？其下课程与教师评语会一并删除`) && post({ action: "term.delete", id: x.id }, "已删除")}>删除</button></>}
             </div>
           ))}
         </div>
-        {edit && (
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-            <input placeholder="学期名称，如 2026–2027 学年第一学期" value={t.name} onChange={(e) => setT({ ...t, name: e.target.value })} style={{ ...inp, minWidth: 260 }} />
-            <input type="date" value={t.start_date} onChange={(e) => setT({ ...t, start_date: e.target.value })} style={inp} />
-            <span style={{ color: "var(--mut)" }}>至</span>
-            <input type="date" value={t.end_date} onChange={(e) => setT({ ...t, end_date: e.target.value })} style={inp} />
-            <button style={btn} onClick={async () => { if (await post({ action: "term.save", ...t }, t.id ? "学期已修改" : "学期已新建")) setT({ id: "", name: "", start_date: "", end_date: "" }); }}>{t.id ? "保存修改" : "新建学期"}</button>
-            {t.id && <button style={ghost} onClick={() => setT({ id: "", name: "", start_date: "", end_date: "" })}>取消</button>}
-          </div>
-        )}
+        {edit && (() => {
+          const have = new Set(d.terms.map((x) => x.name));
+          return (
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <select aria-label="选择学期" value={pickName} onChange={(e) => setPickName(e.target.value)} style={{ ...inp, minWidth: 260 }}>
+                {semesterOptions().map((o) => <option key={o.name} value={o.name} disabled={have.has(o.name)}>{o.name}{o.name === currentSemesterName() ? "（本学期）" : ""}{have.has(o.name) ? " · 已添加" : ""}</option>)}
+              </select>
+              <button style={btn} disabled={have.has(pickName)} onClick={() => post({ action: "term.add", name: pickName }, "学期已添加")}>添加学期</button>
+            </div>
+          );
+        })()}
       </div>
 
       <div style={card}>
@@ -80,7 +81,7 @@ export default function TermCourse() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
               <select value={co.term_id} onChange={(e) => setCo({ ...co, term_id: e.target.value })} style={inp}>
                 {d.terms.length === 0 && <option value="">先新建学期</option>}
-                {d.terms.map((x) => <option key={x.id} value={x.id} style={{ background: "var(--card)" }}>{x.name}</option>)}
+                {d.terms.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
               </select>
               <input placeholder="课程名称" value={co.name} onChange={(e) => setCo({ ...co, name: e.target.value })} style={{ ...inp, minWidth: 200 }} />
               <button style={btn} onClick={async () => { if (await post({ action: "course.save", ...co }, co.id ? "课程已修改" : "课程已新建")) setCo({ id: "", term_id: co.term_id, name: "创新创业基础", classes: [] }); }}>{co.id ? "保存修改" : "新建课程"}</button>
@@ -102,7 +103,7 @@ export default function TermCourse() {
           </div>
         )}
       </div>
-      <div style={{ fontSize: 14, color: "var(--mut)", lineHeight: 1.7 }}>任课教师与班级的关联在“名单导入”里建立（教师行填授课班级，或学生行填任课教师工号）。成长报告按学期起止日期切分时间：开课第 2 周末作为增值性评价的基线，学期结束日作为终结性评价的时间点。</div>
+      <div style={{ fontSize: 14, color: "var(--mut)", lineHeight: 1.7 }}>任课教师与班级的关联在“名单导入”里建立（教师行填授课班级，或学生行填任课教师工号）。学期起止日期自动推出（第一学期 9 月—次年 2 月中，第二学期 2 月中—8 月底），成长报告按它切分时间：开课第 2 周末作为增值性评价的基线，学期结束日作为终结性评价的时间点。</div>
     </div>
   );
 }

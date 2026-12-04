@@ -44,7 +44,7 @@ function Lobby({ st, reload }: { st: State; reload: () => void }) {
     <div style={{ ...box, maxWidth: 620 }}>
       <h3 style={{ ...ARCADE, fontSize: 22, marginBottom: 12 }}>加入对战</h3>
       <label style={lab} htmlFor="lm">对局</label>
-      <select id="lm" value={sel} onChange={(e) => setSel(e.target.value)} style={field}>{st.matches.map((m) => <option key={m.id} value={m.id} style={{ background: "#fff" }}>{m.title}{m.scenario ? ` · ${m.scenario}` : ""}</option>)}</select>
+      <select id="lm" value={sel} onChange={(e) => setSel(e.target.value)} style={field}>{st.matches.map((m) => <option key={m.id} value={m.id}>{m.title}{m.scenario ? ` · ${m.scenario}` : ""}</option>)}</select>
       <span style={{ ...lab, marginTop: 12 }}>我的战队</span>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {teams.map((t) => (
@@ -238,8 +238,8 @@ export default function ArenaPage() {
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <label htmlFor="bp" style={{ fontSize: 15, color: "var(--mut)", whiteSpace: "nowrap" }}>本队项目</label>
           <select id="bp" value={me.project_id || ""} onChange={(e) => bindProject(e.target.value)} style={{ ...field, width: 170 }}>
-            <option value="" style={{ background: "#fff" }}>未绑定</option>
-            {myProjects.map((p) => <option key={p.id} value={p.id} style={{ background: "#fff" }}>{p.name}</option>)}
+            <option value="">未绑定</option>
+            {myProjects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { sqlite } from "@/lib/db";
 import { listCourses } from "@/lib/growth";
+import { semesterOptions } from "@/lib/semesters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,13 @@ export async function POST(req: Request) {
   const c = sqlite();
   try {
     switch (b.action) {
+      case "term.add": {
+        // 从下拉框选学期：只认预设选项，起止日期自动推出
+        const opt = semesterOptions().find((o) => o.name === str(b.name, 60));
+        if (!opt) return NextResponse.json({ error: "请从下拉框选择学期" }, { status: 400 });
+        c.prepare("insert or ignore into terms (name, start_date, end_date) values (?, ?, ?)").run(opt.name, opt.start_date, opt.end_date);
+        break;
+      }
       case "term.save": {
         const name = str(b.name, 60), s = str(b.start_date, 10), e = str(b.end_date, 10);
         if (!name || !DATE.test(s) || !DATE.test(e)) return NextResponse.json({ error: "请填写学期名称与起止日期（YYYY-MM-DD）" }, { status: 400 });
