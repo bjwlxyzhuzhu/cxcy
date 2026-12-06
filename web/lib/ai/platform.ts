@@ -7,7 +7,7 @@ import { sqlite } from "@/lib/db";
  * 优先级：学生 / 教师自己绑定的密钥 > 后台模型配置 > 环境变量 CHAT_BASE_URL / CHAT_API_KEY > APIMart。
  * 密钥只在服务端读取，接口永远不把完整密钥返回给浏览器。
  */
-export type PlatformLLM = { base_url: string; api_key: string; model: string; enabled: boolean; label?: string };
+export type PlatformLLM = { base_url: string; api_key: string; model: string; enabled: boolean; label?: string; mode?: "deepseek" | "tokenone" };
 
 export function getPlatformLLM(): PlatformLLM | null {
   try {
