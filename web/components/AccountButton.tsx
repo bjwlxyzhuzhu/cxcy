@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 import AccountPanel from "./AccountPanel";
 import LoginModal from "./LoginModal";
+import { ANIMALS, AV_EVENT, isImgAv, readAv } from "@/lib/avatars";
 
-const ANIMALS = ["🐼", "🐯", "🦊", "🐰", "🐻", "🐶", "🐱", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🦆", "🦉", "🦅", "🦄", "🐝"];
 type Prof = { name: string | null; studentNo: string | null; role: string | null; credits: number | null };
 
 /** 子页右上角账户入口：自取登录态/档案/头像，点击打开账户中心。供 LearnChrome 等子页复用。 */
@@ -26,8 +26,12 @@ export default function AccountButton({ accent = "#0E7490" }: { accent?: string 
       .catch(() => setAuthed(false));
   }
   useEffect(() => {
-    try { setAv(localStorage.getItem("av_xj") || ""); } catch { /* ignore */ }
+    setAv(readAv());
     loadAuth();
+    // 在账户中心换了头像，右上角立即跟着变
+    const on = (e: Event) => setAv((e as CustomEvent<string>).detail || "");
+    window.addEventListener(AV_EVENT, on);
+    return () => window.removeEventListener(AV_EVENT, on);
   }, []);
 
   if (authed === null) return <span style={{ width: 40, height: 34 }} />; // 占位防抖动
@@ -42,7 +46,7 @@ export default function AccountButton({ accent = "#0E7490" }: { accent?: string 
     );
   }
 
-  const isImg = av.startsWith("data:");
+  const isImg = isImgAv(av);
   const avatar = av && !isImg ? av : ANIMALS[0];
   return (
     <>

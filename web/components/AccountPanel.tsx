@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PROVIDERS, PURPOSES, providersFor, type Purpose } from "@/lib/ai/providers";
-import ModelSelect from "./ModelSelect";
+import AvatarPicker, { AvatarFace } from "./AvatarPicker";
+import { AV_EVENT, readAv } from "@/lib/avatars";
 
 type Profile = {
   name?: string | null;
@@ -10,14 +10,12 @@ type Profile = {
   role?: string | null;
   credits?: number | null;
 };
-type KeyForm = { provider: string; base_url: string; api_key: string; model: string; saved: boolean };
 type Usage = { action: string; cost: number; created_at: string };
 
 const ACTION_LABEL: Record<string, string> = {
   chat: "对话", topic: "选题", text: "文本生成", ppt: "PPT", image: "配图", defense: "答辩", data: "数据分析",
 };
 
-const emptyKey = (): KeyForm => ({ provider: "", base_url: "", api_key: "", model: "", saved: false });
 
 export default function AccountPanel({
   open,
@@ -29,32 +27,24 @@ export default function AccountPanel({
   profile: Profile;
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"account" | "keys" | "bill">("account");
-  const [keys, setKeys] = useState<Record<Purpose, KeyForm>>({
-    chat: emptyKey(), reason: emptyKey(), text: emptyKey(), image: emptyKey(), tts: emptyKey(),
-  });
+  // 模型 API Key 统一由管理员在后台“模型配置”里设置，账户中心不再单独配置
+  const [tab, setTab] = useState<"account" | "bill">("account");
+  const [av, setAv] = useState("");
+  const [picking, setPicking] = useState(false);
   const [usage, setUsage] = useState<Usage[]>([]);
   const [pwd, setPwd] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [adv, setAdv] = useState<Record<Purpose, boolean>>({ chat: false, reason: false, text: false, image: false, tts: false });
+  useEffect(() => {
+    setAv(readAv());
+    const on = (e: Event) => setAv((e as CustomEvent<string>).detail || "");
+    window.addEventListener(AV_EVENT, on);
+    return () => window.removeEventListener(AV_EVENT, on);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-    setMsg("");
-    fetch("/api/me/api-keys", { cache: "no-store" })
-      .then((r) => r.json())
-      .then(({ items: data }) => {
-        if (!data) return;
-        setKeys((prev) => {
-          const next = { ...prev };
-          for (const r of data as { purpose: Purpose; provider: string; base_url: string; api_key: string; model: string }[]) {
-            if (next[r.purpose] !== undefined)
-              next[r.purpose] = { provider: r.provider || "", base_url: r.base_url || "", api_key: r.api_key || "", model: r.model || "", saved: true };
-          }
-          return next;
-        });
-      });
+    setMsg(""); setPicking(false);
     fetch("/api/me/usage", { cache: "no-store" })
       .then((r) => r.json())
       .then(({ items }) => setUsage((items as Usage[]) || []))
@@ -63,32 +53,6 @@ export default function AccountPanel({
 
   if (!open) return null;
 
-  function setKey(p: Purpose, patch: Partial<KeyForm>) {
-    setKeys((k) => ({ ...k, [p]: { ...k[p], ...patch } }));
-  }
-  function pickProvider(p: Purpose, id: string) {
-    const prov = PROVIDERS.find((x) => x.id === id);
-    setKey(p, { provider: id, base_url: prov?.baseUrl || "", model: prov?.models[p] || "" });
-  }
-
-  async function saveKey(p: Purpose) {
-    setBusy(true); setMsg("");
-    const k = keys[p];
-    const res = await fetch("/api/me/api-keys", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ purpose: p, provider: k.provider, base_url: k.base_url, api_key: k.api_key, model: k.model }),
-    });
-    const data = await res.json().catch(() => ({}));
-    setBusy(false);
-    if (!res.ok) setMsg("保存失败：" + (data.error || res.status));
-    else { setKey(p, { saved: true }); setMsg(`已保存「${PURPOSES.find((x) => x.key === p)?.label}」的 API Key（将用你自己的额度，不扣积分）`); }
-  }
-  async function clearKey(p: Purpose) {
-    setBusy(true);
-    await fetch(`/api/me/api-keys?purpose=${encodeURIComponent(p)}`, { method: "DELETE" });
-    setKeys((k) => ({ ...k, [p]: emptyKey() }));
-    setBusy(false); setMsg("已清除，恢复为平台默认（扣积分）");
-  }
   async function changePwd() {
     if (pwd.length < 6) { setMsg("密码至少 6 位"); return; }
     setBusy(true); setMsg("");
@@ -112,8 +76,10 @@ export default function AccountPanel({
   };
   const btn = (bg: string): React.CSSProperties => ({
     padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontWeight: 700,
-    fontSize: 14.5, color: "#fff", background: bg, fontFamily: "inherit",
+    fontSize: 14.5, color: "#fff", background: bg, fontFamily: "inherit", whiteSpace: "nowrap", flexShrink: 0,
   });
+  // 浅色底按钮：深色字 + 细边框，避免白字看不清
+  const softBtn = (bg: string, fg: string, bd: string): React.CSSProperties => ({ ...btn(bg), color: fg, border: `1px solid ${bd}` });
 
   return (
     <div
@@ -130,8 +96,7 @@ export default function AccountPanel({
       >
         {/* 头部 */}
         <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--line)", display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center",
-            fontSize: 26, background: "linear-gradient(135deg,#34507a,#0E7490)" }}>👤</div>
+          <AvatarFace v={av} size={52} />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 800, fontSize: 17 }}>{profile.name || "用户"}</div>
             <div style={{ fontSize: 15, color: "var(--mut)" }}>
@@ -150,7 +115,7 @@ export default function AccountPanel({
 
         {/* Tab */}
         <div style={{ display: "flex", gap: 4, padding: "10px 16px 0" }}>
-          {([["account", "账号"], ["keys", "API Key"], ["bill", "积分账单"]] as const).map(([k, label]) => (
+          {([["account", "账号"], ["bill", "积分账单"]] as const).map(([k, label]) => (
             <button key={k} onClick={() => { setTab(k); setMsg(""); }}
               style={{ padding: "8px 14px", borderRadius: "10px 10px 0 0", border: "none", cursor: "pointer", fontFamily: "inherit",
                 fontWeight: 700, fontSize: 14.5, color: tab === k ? "var(--ink)" : "var(--mut)",
@@ -168,9 +133,13 @@ export default function AccountPanel({
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
               <div>
                 <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 8 }}>头像</div>
-                <button onClick={() => (window as unknown as { __openAvatarPicker?: () => void }).__openAvatarPicker?.()} style={btn("#F1F5F9")}>
-                  🐼 更换星际头像
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <AvatarFace v={av} size={44} />
+                  <button onClick={() => setPicking(!picking)} style={softBtn("#EEF3FF", "#2F5FD0", "#C7D4F5")}>
+                    {picking ? "收起" : "🎨 更换头像（卡通 / 男生 / 女生 / 导师）"}
+                  </button>
+                </div>
+                {picking && <div style={{ marginTop: 10 }}><AvatarPicker value={av} role={profile.role} onDone={() => setPicking(false)} /></div>}
               </div>
               <div>
                 <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 8 }}>修改密码</div>
@@ -182,84 +151,19 @@ export default function AccountPanel({
               {["admin", "teacher"].includes(profile.role || "") && (
                 <div>
                   <div style={{ fontSize: 14.5, fontWeight: 700, marginBottom: 8 }}>管理端</div>
-                  <button onClick={() => { onClose(); router.push("/admin"); }} style={btn("rgba(34,211,238,.14)")}>
+                  <button onClick={() => { onClose(); router.push("/admin"); }} style={softBtn("#E6F6FA", "#0E7490", "#A5DCE8")}>
                     🛠 进入管理端 · 名册导入 / 学生 / 知识库 / 用量
                   </button>
                 </div>
               )}
               <div style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
-                <button onClick={logout} style={{ ...btn("rgba(255,80,90,.16)"), color: "#ff8a96", border: "1px solid rgba(255,80,90,.4)" }}>
+                <button onClick={logout} style={softBtn("#FDECEE", "#B91C1C", "#F5B5BD")}>
                   退出登录
                 </button>
                 <div style={{ marginTop: 12, textAlign: "center" }}>
                   <a href="/compliance" onClick={onClose} style={{ fontSize: 15, color: "var(--mut)", textDecoration: "none" }}>合规与隐私说明 ↗</a>
                 </div>
               </div>
-            </div>
-          )}
-
-          {/* API Key */}
-          {tab === "keys" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ fontSize: 15, color: "var(--mut)", lineHeight: 1.7 }}>
-                为各智能体分别绑定<b style={{ color: "var(--ink)" }}>国内大模型</b>（配图可另选 GPT Image 2）。<b style={{ color: "var(--cyan)" }}>协议已写好</b>，你只需<b style={{ color: "var(--ink)" }}>选模型 + 粘贴 API Key</b>。<br />
-                <b style={{ color: "var(--ink)" }}>留空</b> = 用平台默认并扣积分；<b style={{ color: "var(--cyan)" }}>填了</b> = 用你自己额度、<b style={{ color: "var(--cyan)" }}>不扣积分</b>。
-              </div>
-              {PURPOSES.map(({ key, icon, label, agent, desc }) => {
-                const k = keys[key];
-                const g = providersFor(key);
-                const cnNames = g.cn.map((p) => p.short).join(" · ");
-                const intlNames = g.intl.map((p) => p.short).join(" · ");
-                const mkOpt = (p: (typeof PROVIDERS)[number]) => ({ value: p.id, label: p.short });
-                const modelGroups = [
-                  { label: "🇨🇳 国内大模型", options: g.cn.map(mkOpt) },
-                  { label: "🌍 国外大模型", options: g.intl.map(mkOpt) },
-                ];
-                return (
-                  <div key={key} style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 14, background: "rgba(255,255,255,.025)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 4 }}>
-                      <span style={{ fontSize: 19 }}>{icon}</span>
-                      <span style={{ fontWeight: 800, fontSize: 14.5 }}>{label}</span>
-                      {k.saved
-                        ? <span style={{ marginLeft: "auto", fontSize: 14.5, color: "var(--cyan)" }}>● 已绑定</span>
-                        : <span style={{ marginLeft: "auto", fontSize: 14.5, color: "var(--mut)" }}>未绑定 · 用平台默认</span>}
-                    </div>
-                    <div style={{ fontSize: 14.5, color: "var(--mut)", marginBottom: 8, paddingLeft: 28 }}>
-                      {agent}　|　{desc}
-                    </div>
-                    <div style={{ fontSize: 14.5, lineHeight: 1.7, marginBottom: 10, padding: "8px 10px", borderRadius: 9, background: "rgba(34,211,238,.06)", border: "1px solid rgba(34,211,238,.16)" }}>
-                      <span style={{ color: "var(--mut)" }}>可对接：</span>
-                      {cnNames && <span>🇨🇳 {cnNames}</span>}
-                      {cnNames && intlNames && <span style={{ color: "var(--mut)" }}>　｜　</span>}
-                      {intlNames && <span>🌍 {intlNames}</span>}
-                    </div>
-
-                    <div style={{ fontSize: 14.5, color: "var(--mut)", marginBottom: 5 }}>① 选择要对接的模型</div>
-                    <ModelSelect value={k.provider} onChange={(id) => pickProvider(key, id)} groups={modelGroups} placeholder="选择模型…（自动写好协议）" />
-
-                    <div style={{ fontSize: 14.5, color: "var(--mut)", margin: "10px 0 5px" }}>② 粘贴该模型的 API Key（只需填这一项）</div>
-                    <input type="password" value={k.api_key} onChange={(e) => setKey(key, { api_key: e.target.value })}
-                      placeholder="🔑 API Key（如 sk-...）"
-                      style={{ ...inputCss, border: "1px solid rgba(34,211,238,.5)", background: "rgba(34,211,238,.05)" }} />
-
-                    <button onClick={() => setAdv((a) => ({ ...a, [key]: !a[key] }))}
-                      style={{ marginTop: 9, background: "none", border: "none", color: "var(--mut)", cursor: "pointer", fontSize: 14.5, fontFamily: "inherit", padding: 0 }}>
-                      {adv[key] ? "▾" : "▸"} 协议详情（已自动填好，可改）
-                    </button>
-                    {adv[key] && (
-                      <div style={{ marginTop: 8 }}>
-                        <input value={k.base_url} onChange={(e) => setKey(key, { base_url: e.target.value })} placeholder="Base URL（OpenAI 兼容接口）" style={inputCss} />
-                        <input value={k.model} onChange={(e) => setKey(key, { model: e.target.value })} placeholder="模型名 model" style={{ ...inputCss, marginTop: 8 }} />
-                      </div>
-                    )}
-
-                    <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-                      <button onClick={() => saveKey(key)} disabled={busy || !k.api_key || !k.base_url} style={btn("linear-gradient(120deg,var(--cyan),var(--violet))")}>保存</button>
-                      {k.saved && <button onClick={() => clearKey(key)} disabled={busy} style={{ ...btn("#F1F5F9"), color: "var(--mut)" }}>清除</button>}
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           )}
 

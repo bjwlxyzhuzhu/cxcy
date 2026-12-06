@@ -2,7 +2,7 @@
 // 小组面板：学生自己当组长（定题目 + 选组号 + 写项目情景），按学号挑组员；
 // 组员自己填分工，填好后组内显示“张*”（只露姓）而不是学号，用来区分每个人的贡献（不计分）。
 // 组长没写情景时，按宝鸡本地产业、文旅、农业、社会服务、教育推荐题目。
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/arena/ui";
 import { BAOJI_SCENARIOS, type Scenario } from "@/lib/baoji-scenarios";
 export type TeamProject = { id: string; name: string; role: string; members: number; group_no: number | null };
@@ -43,11 +43,22 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
     catch (e) { setMsg("✗ " + (e as Error).message); }
   }, [project]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { setScen(team.scenario || ""); setDuty(team.members.find((m) => m.me)?.duty || ""); }, [team]);
-  useEffect(() => { setName(project?.name || ""); setGno(project?.group_no || 0); setPick([]); }, [project]);
-  const act = async (body: Record<string, unknown>, ok: string, nextPid?: string) => {
+  // 正在编辑（还没保存）时，后台刷新不覆盖输入框；换了项目或保存成功后才用服务器上的值
+  const dirty = useRef(false);
+  const lastPid = useRef<string | undefined>(undefined);
+  const [saveNote, setSaveNote] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => { if (!dirty.current) setScen(team.scenario || ""); setDuty(team.members.find((m) => m.me)?.duty || ""); }, [team]);
+  useEffect(() => {
+    const switched = lastPid.current !== project?.id;
+    lastPid.current = project?.id;
+    if (switched) { dirty.current = false; setSaveNote(null); }
+    if (!dirty.current) { setName(project?.name || ""); setGno(project?.group_no || 0); }
+    setPick([]);
+  }, [project]);
+  const edit = <T,>(set: (v: T) => void) => (v: T) => { dirty.current = true; setSaveNote(null); set(v); };
+  const act = async (body: Record<string, unknown>, ok: string, nextPid?: string, onSaved?: () => void) => {
     setBusy(true); setMsg("");
-    try { const r = await api<{ id?: string }>("/api/ontology/action", { body }); setMsg("✓ " + ok); await onChanged(nextPid ?? r?.id); await load(); return true; }
+    try { const r = await api<{ id?: string }>("/api/ontology/action", { body }); onSaved?.(); setMsg("✓ " + ok); await onChanged(nextPid ?? r?.id); await load(); return true; }
     catch (e) { setMsg("✗ " + (e as Error).message); return false; }
     finally { setBusy(false); }
   };
@@ -68,7 +79,7 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
   const me = team.members.find((m) => m.me);
   // 推荐：宝鸡本地情景，一次给 3 个，可以换一批
   const recos = [0, 1, 2].map((k) => BAOJI_SCENARIOS[(recoAt * 3 + (project?.group_no || 1) * 2 + k * 4) % BAOJI_SCENARIOS.length]); // 间隔 4 取，三条尽量来自不同领域
-  const applyReco = (r: Scenario) => { setName(r.title); setScen(r.scenario); };
+  const applyReco = (r: Scenario) => { dirty.current = true; setName(r.title); setScen(r.scenario); };
   const Recos = (
     <div className="tm-reco">
       <div className="tm-reco-h"><span>没想好？试试宝鸡本地题目</span><button type="button" onClick={() => setRecoAt(recoAt + 1)}>换一批</button></div>
@@ -88,7 +99,7 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
         const mineNo = n === gno;
         return (
           <button key={n} type="button" role="radio" aria-checked={mineNo} disabled={!!t} title={t ? `已被「${t.name}」占用` : `第 ${n} 组`}
-            className={"tm-g" + (mineNo ? " on" : "") + (t ? " off" : "")} onClick={() => setGno(n)}>
+            className={"tm-g" + (mineNo ? " on" : "") + (t ? " off" : "")} onClick={() => edit(setGno)(n)}>
             <b>{n}</b><span>{t ? "已占" : mineNo ? "本组" : "空"}</span>
           </button>
         );
@@ -171,12 +182,25 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
               </div>
               <div className="tm-sec">
                 <div className="tm-h">题目、情景与组号</div>
-                <input value={name} onChange={(e) => setName(e.target.value)} className="tm-in" aria-label="项目题目" />
-                <textarea value={scen} onChange={(e) => setScen(e.target.value)} placeholder="项目情景：谁、在什么场景、遇到什么问题" className="tm-in tm-ta" maxLength={400} aria-label="项目情景" />
+                <input value={name} onChange={(e) => edit(setName)(e.target.value)} className="tm-in" aria-label="项目题目" />
+                <textarea value={scen} onChange={(e) => edit(setScen)(e.target.value)} placeholder="项目情景：谁、在什么场景、遇到什么问题" className="tm-in tm-ta" maxLength={400} aria-label="项目情景" />
                 {!scen.trim() && Recos}
                 {GroupPicker}
-                <button type="button" className="tm-ghost" disabled={busy || !name.trim() || !gno || (name.trim() === project.name && gno === project.group_no && scen.trim() === (team.scenario || ""))}
-                  onClick={() => act({ action: "project.update", project_id: project.id, name: name.trim(), group_no: gno, scenario: scen.trim() }, "已保存题目、情景和组号", project.id)}>保存</button>
+                {(() => {
+                  const same = name.trim() === project.name && gno === project.group_no && scen.trim() === (team.scenario || "");
+                  const why = !name.trim() ? "请先填写题目" : !gno ? "请先选一个组号" : same ? "内容没有改动" : "";
+                  return (
+                    <div className="tm-save">
+                      <button type="button" className="tm-go" disabled={busy || !!why} title={why || "保存题目、情景和组号"}
+                        onClick={async () => {
+                          setSaveNote(null);
+                          const ok = await act({ action: "project.update", project_id: project.id, name: name.trim(), group_no: gno, scenario: scen.trim() }, "已保存题目、情景和组号", project.id, () => { dirty.current = false; });
+                          setSaveNote(ok ? { ok: true, text: "✓ 已保存，全站同步更新" } : { ok: false, text: "✗ 没保存成功，原因见下方提示" });
+                        }}>{busy ? "保存中…" : "保存"}</button>
+                      {saveNote ? <span className={saveNote.ok ? "ok" : "bad"}>{saveNote.text}</span> : why && why !== "内容没有改动" ? <span>{why}</span> : null}
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           )}
@@ -198,6 +222,7 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
         .tm-go,.tm-ghost{height:46px;border-radius:12px;border:0;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;padding:0 22px;justify-self:start}
         .tm-go{background:var(--pill);color:#fff}.tm-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
         .tm-go:disabled,.tm-ghost:disabled{opacity:.45;cursor:not-allowed}
+        .tm-save{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.tm-save span{font-size:14px;font-weight:600;color:#4A5670}.tm-save .ok{color:#15803D}.tm-save .bad{color:#B91C1C}
         .tm-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
         .tm-no{font-family:Consolas,monospace;font-weight:800;font-size:15px;padding:4px 12px;border-radius:999px;background:rgba(56,214,255,.16);color:#0E7490;border:1px solid rgba(56,214,255,.4)}
         .tm-name{font-size:20px;color:var(--ink)}

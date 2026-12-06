@@ -101,7 +101,9 @@ on(window,'keydown',e=>{if(e.key==='Escape')closeDetail()});
 /* ===== 头像系统：20 动物随机分配 + 自定义上传 ===== */
 const ANIMALS=['🐼','🐯','🦊','🐰','🐻','🐶','🐱','🦁','🐮','🐷','🐸','🐵','🐔','🐧','🐦','🦆','🦉','🦅','🦄','🐝'];
 let curAv=lsGet('av_xj')||ANIMALS[Math.floor(Math.random()*ANIMALS.length)];
-function isImgAv(s){return s&&s.indexOf('data:')===0}
+function isImgAv(s){return s&&(s.indexOf('data:')===0||s.charAt(0)==='/')}
+// 账户中心换头像时同步（预设图片或上传）
+window.addEventListener('av-change',e=>{curAv=e.detail||curAv;renderAv()});
 function renderAv(){const a=document.getElementById('avShow');if(isImgAv(curAv))a.innerHTML='<img src="'+curAv+'" alt="">';else a.textContent=curAv}
 function openAv(){const gr=document.getElementById('avGrid');gr.innerHTML='';ANIMALS.forEach(x=>{const c=document.createElement('div');c.className='avcell'+(x===curAv?' on':'');c.textContent=x;c.onclick=()=>{curAv=x;lsSet('av_xj',x);renderAv();gr.querySelectorAll('.avcell').forEach(z=>z.classList.remove('on'));c.classList.add('on')};gr.appendChild(c)});document.getElementById('avPanel').classList.add('show')}
 function closeAv(){document.getElementById('avPanel').classList.remove('show')}
