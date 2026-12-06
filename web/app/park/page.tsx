@@ -86,7 +86,7 @@ export default function ParkPage() {
       {picked && (
         <div style={{ position: "absolute", left: "50%", bottom: 96, transform: "translateX(-50%)", width: "min(460px, calc(100vw - 24px))", background: "rgba(255,255,255,.96)", border: "1px solid rgba(74,222,128,.45)", borderRadius: 4, color: "var(--ink)", padding: "16px 18px", zIndex: 6, boxShadow: "0 18px 40px rgba(0,0,0,.4)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 900, fontSize: 18, color: ROOF[pIdx] }}>{String(picked.no).padStart(2, "0")}</span>
+            <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 900, fontSize: 18, color: `color-mix(in srgb, ${ROOF[pIdx]} 45%, #0B1220)` }}>{String(picked.no).padStart(2, "0")}</span>
             <b style={{ fontSize: 20, color: "var(--ink)" }}>{picked.label}</b>
             <span style={{ marginLeft: "auto", fontSize: 13, border: `1px solid ${stState === "done" ? "#4ADE80" : stState === "doing" ? "#FACC15" : "#64748B"}`, color: stState === "done" ? "#15803D" : stState === "doing" ? "#B45309" : "#CBD5E1", padding: "2px 8px", borderRadius: 3 }}>{stState === "done" ? "已完成" : stState === "doing" ? "进行中" : "未开始"}</span>
           </div>
@@ -124,7 +124,7 @@ export default function ParkPage() {
           const on = sel === s.key, cur = i === curIdx;
           return (
             <button key={s.key} onClick={() => pick(s.key)} style={{ flex: "1 0 96px", cursor: "pointer", fontFamily: "inherit", textAlign: "center", padding: "6px 4px", borderRadius: 3, border: `1px solid ${on ? "#FACC15" : cur ? "#4ADE80" : "rgba(148,163,184,.25)"}`, background: on ? "rgba(250,204,21,.12)" : "var(--card2)", color: "var(--ink)" }}>
-              <div style={{ fontSize: 14.5, fontWeight: 700 }}><span style={{ color: ROOF[i], fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{String(s.no).padStart(2, "0")}</span> {s.label}{s.status === "done" ? <span style={{ color: "#15803D" }}> ✓</span> : ""}</div>
+              <div style={{ fontSize: 14.5, fontWeight: 700 }}><span style={{ color: `color-mix(in srgb, ${ROOF[i]} 45%, #0B1220)`, fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{String(s.no).padStart(2, "0")}</span> {s.label}{s.status === "done" ? <span style={{ color: "#15803D" }}> ✓</span> : ""}</div>
               <div style={{ fontSize: 12, color: "var(--mut)", fontFamily: "ui-monospace,Menlo,Consolas,monospace" }}>{s.sessions}</div>
             </button>
           );

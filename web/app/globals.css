@@ -222,3 +222,28 @@ footer{color:var(--mut);font-size:12px;text-align:center;padding:24px 0;border-t
 .bt-roster .bt-rhead{display:none}
 }
 
+
+/* 原生下拉框：支持“可定制下拉”的浏览器（Chrome 135+）用浅色毛玻璃弹层 + 悬停玻璃高亮；不支持的浏览器保持白底深字 */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+  select selectedcontent { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  select::picker-icon { color: var(--primary); transition: rotate .18s; }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) {
+    border: 1px solid rgba(148,163,184,.45); border-radius: 14px; padding: 6px; margin-top: 4px;
+    background: rgba(255,255,255,.84); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 18px 44px rgba(15,23,42,.28); color: #14213D; color-scheme: light; max-height: 340px;
+  }
+  select option { background: transparent; color: #14213D; padding: 8px 10px; border-radius: 9px; border: 1px solid transparent; transition: background .18s, border-color .18s, transform .18s; }
+  select option::checkmark { color: var(--primary); }
+  select option:hover, select option:focus-visible { background: linear-gradient(120deg,rgba(79,107,237,.16),rgba(8,145,178,.14)); border-color: rgba(79,107,237,.32); box-shadow: inset 0 1px 0 rgba(255,255,255,.9); transform: translateX(2px); outline: none; }
+  select option:checked { font-weight: 700; color: #2F5FD0; }
+  select optgroup { color: #4A5670; font-weight: 800; }
+}
+
+/* 直接放在深色页面底上的文字（不在卡片里）：用浅色字；进入任何浅色卡片 / 白底块 / 输入框后恢复深色字 */
+.app-content{--ink:#EAF0F8;--mut:#B4C0D4;color:var(--ink)}
+.app-content :is([style*="var(--card"],[style*="var(--glass"],[style*="var(--field)"],[style*="#fff"],[style*="#FFF"],[style*="#F8FAFD"],[style*="#EEF2F8"],[style*="#F1F5F9"],
+  .glass,.lp-card,.ar-tabs,.cs-seg,.cs-link,.gd-print,.tm-chip,.tm-g,.tm-in,.tm-reco-i,.td-chip,.wk-step,.wk-seg,.co-row,.flash,dialog,[role=dialog],[role=listbox],input,textarea,select){--ink:#14213D;--mut:#4A5670;color:var(--ink)}
+.app-content .on-dark{--ink:#EAF0F8;--mut:#B4C0D4}

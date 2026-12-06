@@ -67,7 +67,7 @@ export default function LivePage() {
     <div className="theme-hud" style={{ minHeight: "100vh", background: "transparent", color: "var(--ink)", padding: "12px 14px 96px", fontFamily: "inherit" }}>
       {/* 顶栏 */}
       <div style={{ ...panel, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 14px" }}>
-        <Link href="/teacher" style={{ color: "#A99BFF", textDecoration: "none", fontSize: 14.5 }}>← 教师工作台</Link>
+        <Link href="/teacher" style={{ color: "#2F5FD0", textDecoration: "none", fontSize: 14.5 }}>← 教师工作台</Link>
         <b style={{ fontSize: 18 }}>🏫 课堂大屏</b>
         <select value={klass} onChange={(e) => setKlass(e.target.value)} style={sel}>
           {(d?.classes || []).length === 0 && <option value="">（还没有班级，请先导入名单）</option>}
@@ -87,7 +87,7 @@ export default function LivePage() {
         {/* 左：班级概况与学情 */}
         <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           <div style={panel}>
-            <div style={ph}>班级</div>
+            <div style={ph("#0891B2")}>班级</div>
             {/* 在线环：今日登录 / 总人数 */}
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <Donut v={s?.online || 0} max={s?.size || 0} />
@@ -97,13 +97,13 @@ export default function LivePage() {
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 6, marginTop: 14, textAlign: "center" }}>
-              {([["AI 使用", s?.aiToday, "#A99BFF"], ["学习证据", s?.evidenceToday, "#38D6FF"], ["待回应卡", s?.openCards, "#FFB27A"]] as const).map(([l, v, c]) => (
+              {([["AI 使用", s?.aiToday, "#4F6BED"], ["学习证据", s?.evidenceToday, "#0891B2"], ["待回应卡", s?.openCards, "#C2410C"]] as const).map(([l, v, c]) => (
                 <div key={l} style={{ padding: "8px 0", borderRadius: 12, background: "var(--card2)" }}><div style={{ ...big, color: c }}>{v ?? 0}</div><div style={{ fontSize: 12.5, color: "var(--mut)" }}>{l}</div></div>
               ))}
             </div>
           </div>
           <div style={panel}>
-            <div style={ph}>各组完成步数</div>
+            <div style={ph("#4F6BED")}>各组完成步数</div>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 96 }}>
               {(d?.stepDist || Array(9).fill(0)).map((n, k) => {
                 const max = Math.max(1, ...(d?.stepDist || [1]));
@@ -116,9 +116,9 @@ export default function LivePage() {
             </div>
           </div>
           <div style={panel}>
-            <div style={ph}>班级五力</div>
+            <div style={ph("#D97706")}>班级五力</div>
             {d && d.abilities.length > 0
-              ? <RadarChart size={200} accent="#38D6FF" axes={d.abilities.map((a) => ({ label: a.label, score: Math.min(100, a.avg * 10), max: 100 }))} valueText={(i) => `${d.abilities[i].avg}`} />
+              ? <RadarChart size={200} accent="#0891B2" axes={d.abilities.map((a) => ({ label: a.label, score: Math.min(100, a.avg * 10), max: 100 }))} valueText={(i) => `${d.abilities[i].avg}`} />
               : <div style={{ fontSize: 14, color: "var(--mut)" }}>还没有项目数据</div>}
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function LivePage() {
                   <div style={{ fontSize: 26, lineHeight: 1, filter: st.online ? "none" : "grayscale(.8)" }}>{AV[st.avatar]}</div>
                   <div style={{ fontSize: 13, fontWeight: 800, color: "var(--ink)" }}>席位 {st.seat}</div>
                   <div style={{ display: "flex", gap: 1, justifyContent: "center", marginTop: 2 }}>
-                    {UNITS.map((x) => <span key={x.no} style={{ width: 5, height: 5, borderRadius: 3, background: x.no <= st.done ? "#38D6FF" : "rgba(255,255,255,.18)" }} />)}
+                    {UNITS.map((x) => <span key={x.no} style={{ width: 5, height: 5, borderRadius: 3, background: x.no <= st.done ? "#38D6FF" : "var(--track)" }} />)}
                   </div>
                   {st.openCards > 0 && <span style={{ position: "absolute", top: -6, right: -4, fontSize: 13.5 }}>📮</span>}
                   {st.inArena && <span style={{ position: "absolute", top: -6, left: -4, fontSize: 13.5 }}>⚔️</span>}
@@ -179,7 +179,7 @@ export default function LivePage() {
         <div style={{ display: "grid", gap: 10, alignContent: "start" }}>
           {cr && <ClassroomPanel cr={cr} size={s?.size || 0} teams={(d?.teams || []).length} />}
           <div style={panel}>
-            <div style={ph}>课堂实录打点 {d?.lesson ? "" : "（开始上课后可用）"}</div>
+            <div style={ph("#7C3AED")}>课堂实录打点 {d?.lesson ? "" : "（开始上课后可用）"}</div>
             <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
               {LESSON_MARKS.map((m) => (
                 <button key={m.key} disabled={!d?.lesson || busy} onClick={() => act({ action: "mark", id: d!.lesson!.id, key: m.key })}
@@ -196,7 +196,7 @@ export default function LivePage() {
             </div>
           </div>
           <div style={panel}>
-            <div style={ph}>虚实对局</div>
+            <div style={ph("#DB2777")}>虚实对局</div>
             {d?.arena ? (
               <div style={{ fontSize: 14.5, lineHeight: 1.8 }}>
                 <div><b>{d.arena.title}</b> · 第 {d.arena.round}/{d.arena.rounds} 轮</div>
@@ -217,7 +217,7 @@ export default function LivePage() {
         ))}
         <button onClick={() => { const el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.(); }}
           style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, background: "none", border: "none", color: "var(--ink)", fontSize: 12.5, width: 70, cursor: "pointer", fontFamily: "inherit" }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontSize: 17, background: "#475569" }}>⛶</span>全屏
+          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", fontSize: 17, background: "#475569", color: "#fff" }}>⛶</span>全屏
         </button>
       </div>
       {pickSeat && (
@@ -255,7 +255,7 @@ function ClassroomPanel({ cr, size, teams }: { cr: Live["classroom"]; size: numb
   const hmax = Math.max(1, ...(cr.hook?.counts || [1]));
   return (
     <div style={{ ...panel, borderColor: cr.open ? "#EA580C" : "var(--line)", borderWidth: cr.open ? 2 : 1 }}>
-      <div style={ph}>本节课实时{cr.open ? " · ★ 公开课" : ""}</div>
+      <div style={ph("#16A34A")}>本节课实时{cr.open ? " · ★ 公开课" : ""}</div>
       {cr.hook && (
         <div style={{ marginBottom: 10 }}>
           <div style={{ fontSize: 13.5, color: "var(--mut)", marginBottom: 4 }}>导入：{cr.hook.q}</div>
@@ -326,7 +326,7 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
         })}
       </div>
       {tm.pdca && <div style={{ fontSize: 14.5, marginTop: 10, fontWeight: 700, color: "#4338CA" }}>本节 PDCA：第 {tm.pdca.round} 轮 · {tm.pdca.phase === "done" ? "已完成" : `正在 ${tm.pdca.phase.toUpperCase()}`}</div>}
-      <div style={{ fontSize: 14.5, margin: "10px 0", color: tm.blockers ? "#FFB27A" : "#7EE2A8" }}>{tm.blockers ? `有 ${tm.blockers} 个卡点，需要引导` : tm.done >= 8 ? "已完成全部 8 步" : `正在第 ${tm.current} 步：${UNITS[tm.current - 1]?.title || ""}`}</div>
+      <div style={{ fontSize: 14.5, margin: "10px 0", color: tm.blockers ? "#C2410C" : "#15803D" }}>{tm.blockers ? `有 ${tm.blockers} 个卡点，需要引导` : tm.done >= 8 ? "已完成全部 8 步" : `正在第 ${tm.current} 步：${UNITS[tm.current - 1]?.title || ""}`}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Link href={`/apply/ontology?project=${tm.id}`} style={{ ...btn, background: "var(--pill)", textDecoration: "none" }}>看项目本体</Link>
         <Link href="/teacher#panel" style={{ ...btn, background: "var(--card2)", color: "var(--ink)", border: "1px solid var(--line)", textDecoration: "none" }}>起草干预卡</Link>
@@ -337,7 +337,8 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
 
 const sel: React.CSSProperties = { padding: "7px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontFamily: "inherit", fontSize: 14.5 };
 const btn: React.CSSProperties = { padding: "7px 14px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 14.5, color: "#fff", cursor: "pointer", fontFamily: "inherit" };
-const ph: React.CSSProperties = { fontSize: 14.5, fontWeight: 800, marginBottom: 8, color: "var(--ink)" };
+// 面板标题：左侧彩条 + 渐隐底纹，每个面板一种颜色，投屏时一眼分清模块
+const ph = (c: string): React.CSSProperties => ({ display: "flex", alignItems: "center", gap: 6, fontSize: 15, fontWeight: 800, marginBottom: 10, padding: "5px 12px 5px 10px", borderRadius: 8, borderLeft: `4px solid ${c}`, background: `linear-gradient(90deg, color-mix(in srgb, ${c} 16%, #fff), color-mix(in srgb, ${c} 0%, #fff))`, color: `color-mix(in srgb, ${c} 70%, #0B1220)` });
 // 功能坞只放侧栏里没有的课堂工具（星环开场、作品展台、成长报告、名单导入已在左侧侧栏）
 const DOCK = [
   { icon: "⚔️", label: "开局对局", href: "/arena/screen", color: "#f59e0b" },

@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export type LItem = { id: string; name: string; work: { title: string; url: string } | null; peer: { total: number; tried: number; basis: Record<string, number>; highlights: string[]; questions: { q: string; basis: string }[] } };
 type Run = { idx: number; phase: "idle" | "talk" | "gap" | "done"; until: number; paused: number };
 const KEY = "lightning-run-v1";
-const HUES = ["#38D6FF", "#4F6BED", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
+const HUES = ["#0891B2", "#4F6BED", "#16A34A", "#D97706", "#DB2777", "#2563EB", "#0D9488", "#EA580C"];
 const mono: React.CSSProperties = { fontFamily: "ui-monospace,Menlo,Consolas,monospace" };
 
 function beep(times = 1) {
@@ -187,7 +187,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
                     border: `2px solid ${on ? "#FACC15" : HUES[i % 8] + "66"}`, background: `color-mix(in srgb, ${HUES[i % 8]} 10%, #fff)` }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", minHeight: 22 }}>
                     {mostAsked?.id === it.id && it.peer.total > 0 && <span style={tag("#38D6FF")}>被问最多</span>}
-                    {focused?.id === it.id && <span style={tag("#FFB547")}>问题最集中</span>}
+                    {focused?.id === it.id && <span style={tag("#D97706")}>问题最集中</span>}
                     {on && <span style={tag("#FACC15")}>✓ 深挖</span>}
                   </div>
                   <b style={{ fontSize: 17 }}>{it.name}</b>

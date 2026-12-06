@@ -1,5 +1,5 @@
 "use client";
-// 自定义深色下拉：替代原生 <select>，完全贴合深色玻璃主题（原生 select 弹层在 Windows 无法深色化、分组标题强制白底）。
+// 自定义下拉：浅色毛玻璃弹层，鼠标移动时有一块玻璃高亮滑到当前项（替代原生 <select>，原生弹层无法做滑动效果）。
 // 弹层用 fixed 跟随按钮定位，规避模态框 overflow 裁切；空间不足自动上翻；外点/Esc 关闭。
 import { useEffect, useRef, useState } from "react";
 
@@ -11,6 +11,8 @@ export default function ModelSelect({
 }: { value: string; onChange: (v: string) => void; groups: ModelGroup[]; placeholder?: string; accent?: string }) {
   const [open, setOpen] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
+  // 滑动高亮：记录鼠标所在项的位置，玻璃块平滑移过去
+  const [hl, setHl] = useState<{ top: number; height: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const grps = groups.filter((g) => g.options.length);
@@ -18,6 +20,7 @@ export default function ModelSelect({
 
   function toggle() {
     if (open) { setOpen(false); return; }
+    setHl(null);
     if (btnRef.current) setRect(btnRef.current.getBoundingClientRect());
     setOpen(true);
   }
@@ -51,25 +54,32 @@ export default function ModelSelect({
         <span style={{ color: accent, transform: open ? "rotate(180deg)" : "none", transition: "transform .15s", fontSize: 14.5 }}>▾</span>
       </button>
       {open && (
-        <div style={{
-          ...panelPos, maxHeight: 300, overflowY: "auto", padding: 6, borderRadius: 12,
-          border: "1px solid rgba(120,200,255,.32)", background: "rgba(10,14,32,.97)", backdropFilter: "blur(14px)",
-          boxShadow: "0 18px 50px rgba(0,0,0,.55)", animation: "msIn .14s ease-out",
+        <div onMouseLeave={() => setHl(null)} style={{
+          ...panelPos, maxHeight: 300, overflowY: "auto", padding: 6, borderRadius: 14,
+          border: "1px solid rgba(148,163,184,.45)", background: "rgba(255,255,255,.82)",
+          backdropFilter: "blur(18px) saturate(1.4)", WebkitBackdropFilter: "blur(18px) saturate(1.4)",
+          boxShadow: "0 18px 44px rgba(15,23,42,.28)", animation: "msIn .14s ease-out", colorScheme: "light",
         }}>
+          <div style={{ position: "relative" }}>
+            {hl && <div aria-hidden style={{
+              position: "absolute", left: 0, right: 0, top: hl.top, height: hl.height, borderRadius: 9, pointerEvents: "none",
+              background: "linear-gradient(120deg,rgba(79,107,237,.16),rgba(8,145,178,.14))", border: "1px solid rgba(79,107,237,.32)",
+              boxShadow: "inset 0 1px 0 rgba(255,255,255,.9), 0 4px 12px rgba(79,107,237,.14)", backdropFilter: "blur(6px)",
+              transition: "top .18s cubic-bezier(.2,.8,.2,1), height .18s",
+            }} />}
           {grps.map((g, gi) => (
             <div key={gi} style={{ marginTop: gi ? 4 : 0 }}>
-              {g.label && <div style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: ".5px", color: "var(--mut)", padding: "6px 10px 4px" }}>{g.label}</div>}
+              {g.label && <div style={{ fontSize: 13.5, fontWeight: 800, letterSpacing: ".5px", color: "#4A5670", padding: "6px 10px 4px" }}>{g.label}</div>}
               {g.options.map((o) => {
                 const on = o.value === value;
                 return (
                   <button key={o.value || "__none"} type="button" onClick={() => { onChange(o.value); setOpen(false); }}
+                    onMouseEnter={(e) => setHl({ top: e.currentTarget.offsetTop, height: e.currentTarget.offsetHeight })}
                     style={{
-                      width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 8,
+                      position: "relative", width: "100%", display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", borderRadius: 9,
                       border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 14.5, textAlign: "left",
-                      color: on ? "#fff" : "var(--ink)", background: on ? accent : "transparent", fontWeight: on ? 700 : 400,
-                    }}
-                    onMouseEnter={(e) => { if (!on) e.currentTarget.style.background = "#F1F5F9"; }}
-                    onMouseLeave={(e) => { if (!on) e.currentTarget.style.background = "transparent"; }}>
+                      color: on ? "#fff" : "#14213D", background: on ? accent : "transparent", fontWeight: on ? 700 : 500,
+                    }}>
                     <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o.label}</span>
                     {on && <span style={{ fontSize: 15 }}>✓</span>}
                   </button>
@@ -77,6 +87,7 @@ export default function ModelSelect({
               })}
             </div>
           ))}
+          </div>
           <style>{`@keyframes msIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}`}</style>
         </div>
       )}

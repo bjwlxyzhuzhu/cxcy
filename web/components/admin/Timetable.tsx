@@ -10,7 +10,7 @@ const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadiu
 const inp: React.CSSProperties = { padding: "7px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit", minWidth: 0 };
 const btn: React.CSSProperties = { padding: "8px 16px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 14.5, color: "#fff", cursor: "pointer", fontFamily: "inherit", background: "linear-gradient(120deg,var(--cyan),var(--violet))" };
 const ghost: React.CSSProperties = { padding: "6px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5 };
-const HUES = ["#38D6FF", "#4F6BED", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
+const HUES = ["#0891B2", "#4F6BED", "#16A34A", "#D97706", "#DB2777", "#2563EB", "#0D9488", "#EA580C"];
 
 /** 把截图压到长边 1800 像素以内的 JPEG，减小上传体积 */
 async function shrink(file: File): Promise<string> {

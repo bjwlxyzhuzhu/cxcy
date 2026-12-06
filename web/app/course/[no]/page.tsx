@@ -173,7 +173,7 @@ export default function SessionPage() {
         .cs-fold summary{cursor:pointer;font-weight:700;font-size:15.5px}
         .cs-fold section{background:none!important;border:0!important;box-shadow:none!important;padding:12px 0 0!important}
         .cs-steps{display:flex;gap:8px;flex-wrap:wrap}
-        .cs-steps button{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+        .cs-steps button{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#4A5670;font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
         .cs-steps button b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--line);font-family:Consolas,monospace;font-size:14px}
         .cs-steps button.ok{color:var(--ink)}.cs-steps button.ok b{background:#4F6BED;border-color:#4F6BED;color:#fff}
         .cs-steps button.on{color:#fff;background:var(--pill);border-color:transparent}

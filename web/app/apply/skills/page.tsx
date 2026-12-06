@@ -73,7 +73,7 @@ export default function SkillsPage() {
         </div>
 
         <div style={{ marginBottom: 12 }}><ProjectBar /></div>
-        <div style={{ fontSize: 14, color: "#475569", background: "rgba(120,200,255,.06)", border: "1px solid rgba(120,200,255,.18)", borderRadius: 10, padding: "9px 13px", marginBottom: 12 }}>技能保存在<b style={{ color: "#1E3A8A" }}>本机浏览器</b>（无需登录、无需配置）。换设备 / 清浏览器缓存会丢失，重要技能记得另存。</div>
+        <div style={{ fontSize: 14, color: "#C9D4E6", background: "rgba(120,200,255,.08)", border: "1px solid rgba(120,200,255,.18)", borderRadius: 10, padding: "9px 13px", marginBottom: 12 }}>技能保存在<b style={{ color: "#93C5FD" }}>本机浏览器</b>（无需登录、无需配置）。换设备 / 清浏览器缓存会丢失，重要技能记得另存。</div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {TABS.map((t) => (

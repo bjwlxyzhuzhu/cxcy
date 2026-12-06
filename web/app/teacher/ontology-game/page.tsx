@@ -157,7 +157,7 @@ export default function OntologyGame() {
           <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
             {QUESTIONS.map((q, k) => (
               <div key={q} style={{ fontSize: 15, lineHeight: 1.65, padding: "8px 12px", borderRadius: 10, background: "rgba(244,114,182,.12)", border: "1px solid rgba(244,114,182,.35)", color: "var(--ink)" }}>
-                <b style={{ color: "#F9A8D4", marginRight: 8 }}>Q{k + 1}</b>{q}
+                <b style={{ color: "#BE185D", marginRight: 8 }}>Q{k + 1}</b>{q}
               </div>
             ))}
           </div>

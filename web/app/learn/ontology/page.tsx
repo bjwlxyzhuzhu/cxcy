@@ -47,11 +47,11 @@ export default function OntologyLab() {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         {VIEWS.map((v) => (
           <button key={v.key} onClick={() => setView(v)} style={{ padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", fontWeight: 800, fontSize: 14.5,
-            border: `1px solid ${v.color}`, background: view.key === v.key ? v.color : "transparent", color: view.key === v.key ? "#fff" : v.color }}>{v.label}</button>
+            border: `1px solid ${v.color}`, background: view.key === v.key ? v.color : "var(--card)", color: view.key === v.key ? "#fff" : v.color }}>{v.label}</button>
         ))}
         <a href={`/ontology-playground/index.html${view.hash}`} target="_blank" rel="noreferrer" style={{ marginLeft: "auto", fontSize: 14.5, color: "var(--cyan)", alignSelf: "center" }}>全屏打开 ↗</a>
       </div>
-      <div style={{ fontSize: 14.5, color: view.color, marginBottom: 8 }}>👉 {view.tip}</div>
+      <div style={{ fontSize: 14.5, fontWeight: 700, color: "#14213D", background: "var(--card)", borderLeft: `4px solid ${view.color}`, borderRadius: 8, padding: "6px 12px", marginBottom: 8 }}>👉 {view.tip}</div>
 
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(240px,300px)", gap: 12 }} className="lab-grid">
         <iframe key={view.key} src={`/ontology-playground/index.html${view.hash}`} title="本体实验室（Ontology Playground）"

@@ -215,15 +215,15 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
         .tm-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
         .tm-free{display:flex;flex-wrap:wrap;gap:8px;max-height:150px;overflow:auto}
         .tm-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);font-family:Consolas,monospace;font-size:14px;cursor:pointer;color:var(--ink)}
-        .tm-chip.on{border-color:#38D6FF;background:rgba(56,214,255,.16)}
-        .tm-chip input{accent-color:#38D6FF}
+        .tm-chip.on{border-color:#0891B2;background:rgba(56,214,255,.16)}
+        .tm-chip input{accent-color:#0891B2}
         .tm-warn{font-size:14.5px;line-height:1.6;padding:10px 14px;border-radius:12px;color:#B45309;background:rgba(255,184,107,.1);border:1px solid rgba(255,184,107,.4)}
         .tm-ta{height:auto;min-height:76px;padding:10px 14px;line-height:1.6;resize:vertical}
         .tm-reco{display:grid;gap:8px;padding:12px;border-radius:14px;background:rgba(139,123,255,.08);border:1px dashed rgba(139,123,255,.45)}
         .tm-reco-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#4338CA;font-weight:700}
         .tm-reco-h button{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:3px 12px;cursor:pointer;font:inherit;font-size:13px}
         .tm-reco-i{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font:inherit}
-        .tm-reco-i:hover{border-color:#38D6FF}
+        .tm-reco-i:hover{border-color:#0891B2}
         .tm-reco-i em{grid-row:span 2;font-style:normal;font-size:12.5px;font-weight:800;align-self:start;padding:2px 8px;border-radius:8px;background:rgba(56,214,255,.16);color:#0E7490}
         .tm-reco-i b{font-size:14.5px}.tm-reco-i span{font-size:13px;color:var(--mut);line-height:1.5}
         .tm-scen{font-size:14.5px;line-height:1.7;color:var(--ink);padding:10px 14px;border-radius:12px;background:rgba(56,214,255,.07);border:1px solid rgba(56,214,255,.3)}
@@ -231,7 +231,7 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
         .tm-duty-row{display:flex;gap:10px}.tm-duty-row .tm-in{flex:1}
         .tm-hints{display:flex;flex-wrap:wrap;gap:6px}
         .tm-hints button{border:1px solid var(--line);background:var(--card2);color:var(--mut);border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
-        .tm-hints button:hover{color:var(--ink);border-color:#38D6FF}
+        .tm-hints button:hover{color:var(--ink);border-color:#0891B2}
         .tm-seat span.duty{color:#B45309}
         .tm-msg{font-size:14.5px;color:#DC2626}.tm-msg.ok{color:#15803D}
         @media (max-width:900px){.tm-cols{grid-template-columns:1fr}.tm-groups{grid-template-columns:repeat(4,1fr)}}
