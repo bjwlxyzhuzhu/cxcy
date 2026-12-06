@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import LearnChrome from "@/app/learn/LearnChrome";
 import RosterImport from "./RosterImport";
 import StudentManager from "./StudentManager";
+import ClassStudents from "./ClassStudents";
 import KnowledgeAdmin from "./KnowledgeAdmin";
 import UsageStats from "./UsageStats";
 import ChaoxingAdmin from "./ChaoxingAdmin";
@@ -22,7 +23,7 @@ import { sidebarAdminTabs } from "@/lib/nav";
 // 成效面板、用量统计、研究导出、超星对接已从界面下线，接口与 ?tab= 直达链接保留。
 type Part = { key: string; label: string; adminOnly?: boolean };
 const GROUPS: { key: string; label: string; parts: Part[]; stack?: boolean; hidden?: boolean }[] = [
-  { key: "terms", label: "🗓 学期 · 课表 · 名单", stack: true, parts: [{ key: "terms", label: "① 学期与课程" }, { key: "timetable", label: "② 我的课表" }, { key: "roster", label: "③ 名单导入（学生 / 教师）" }] },
+  { key: "terms", label: "🗓 学期 · 课表 · 名单", stack: true, parts: [{ key: "terms", label: "① 学期与课程" }, { key: "timetable", label: "② 我的课表" }, { key: "roster", label: "③ 名单导入（学生 / 教师）" }, { key: "classes", label: "④ 班级学生（查看 / 添加 / 删除 / 查重）" }] },
   { key: "growth", label: "📊 学生成长与督导", parts: [{ key: "growth", label: "学生成长报告" }, { key: "interventions", label: "干预督导" }] },
   { key: "record", label: "📘 教学记录与成果", parts: [{ key: "record", label: "教学记录与成果数据" }] },
   { key: "system", label: "⚙️ 账号与系统", parts: [{ key: "students", label: "账号管理" }, { key: "knowledge", label: "知识库" }, { key: "llm", label: "模型配置", adminOnly: true }] },
@@ -55,6 +56,7 @@ export default function AdminConsole({ me }: { me: { id: string; name: string | 
       {k === "terms" && <TermCourse />}
       {k === "timetable" && <Timetable />}
       {k === "roster" && <RosterImport />}
+      {k === "classes" && <ClassStudents />}
       {k === "growth" && <GrowthReports />}
       {k === "interventions" && <InterventionAdmin />}
       {k === "record" && <TeachingRecord />}
