@@ -95,9 +95,9 @@ export default function ShowcasePage() {
                 <div style={{ fontSize: 16 }}>
                   🤖 <b>{it.work.title}</b> {it.work.version}　<span style={{ fontSize: 13.5, border: `1px solid ${col}`, color: col, padding: "1px 8px", borderRadius: 10 }}>{STAGE[it.work.stage] || it.work.stage}{it.work.status === "confirmed" ? " · 教师已确认" : ""}</span>
                   <div style={{ fontSize: 14, color: "var(--mut)", marginTop: 2 }}>共 {it.versions} 个版本{it.work.note ? ` · 最新改动：${it.work.note.slice(0, 40)}` : ""}</div>
-                  {it.work.url && <a href={it.work.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 6, color: "#0E7490", fontWeight: 700 }}>打开作品 ↗</a>}
+                  {it.work.url && <a href={it.work.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 6, color: "#0E7490", fontWeight: 700 }}>打开作品 ↗</a>}{!it.work.url && <div style={{ marginTop: 6, color: "#B91C1C", fontWeight: 800 }}>⚠ 未提交演示链接（组长在“我的项目”填写）</div>}
                 </div>
-              ) : <div style={{ fontSize: 15, color: "var(--mut)" }}>还没有提交作品链接</div>}
+              ) : <div style={{ fontSize: 15, color: "#B91C1C", fontWeight: 800 }}>⚠ 还没有提交作品演示链接（组长在“我的项目”填写）</div>}
               <div style={{ display: "flex", gap: 18 }}>
                 {[["同伴提问", it.peer.total], ["亲手试用", it.peer.tried]].map(([l, v]) => <div key={l as string}><div style={{ fontSize: 13, color: "var(--mut)" }}>{l}</div><div style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontSize: 30, fontWeight: 900, color: "var(--ink)" }}>{v}</div></div>)}
                 <div style={{ marginLeft: "auto", textAlign: "right" }}>
@@ -145,7 +145,7 @@ export default function ShowcasePage() {
       )}
       </>
       )}
-      {d && <MentorLinks klass={klass} no={no} />}
+      {/* 产业导师改为到现场口头点评，由组长在“我的项目”记录；不再生成导师登录链接 */}
       {mode === "deep" && items.length > 0 && (
         <div style={{ marginTop: 16, padding: 12, background: "var(--glass)", backdropFilter: "blur(18px)", border: "1px solid rgba(148,163,184,.25)", borderRadius: 18 }}>
           <div style={{ fontSize: 14.5, color: "var(--mut)", marginBottom: 6 }}>选择上屏的作品（最多 3 个，点一下切换）</div>
@@ -182,41 +182,3 @@ function CardTabs({ it, onReview }: { it: Item; onReview: (v: Record<string, str
   );
 }
 
-type Link_ = { id: string; token: string; class: string; session_no: number; alias: string; org: string; expires_at: string; disabled: number; reviews: number };
-/** 产业导师点评链接：生成后把链接发到腾讯会议聊天框，导师免登录打开点评 */
-function MentorLinks({ klass, no }: { klass: string; no: number }) {
-  const [items, setItems] = useState<Link_[]>([]);
-  const [f, setF] = useState({ alias: "产业导师 A", org: "", hours: 6 });
-  const [msg, setMsg] = useState("");
-  const load = useCallback(async () => { try { setItems((await api<{ items: Link_[] }>("/api/teacher/mentor-links")).items); } catch { /* 忽略 */ } }, []);
-  useEffect(() => { load(); }, [load]);
-  const urlOf = (t: string) => `${window.location.origin}/mentor/${t}`;
-  const create = async () => { setMsg(""); try { await api("/api/teacher/mentor-links", { body: { action: "create", class: klass, session_no: no, ...f } }); await load(); } catch (e) { setMsg((e as Error).message); } };
-  const copy = async (t: string) => { try { await navigator.clipboard.writeText(urlOf(t)); setMsg("已复制，可发到腾讯会议聊天框"); } catch { setMsg(urlOf(t)); } };
-  const fs: React.CSSProperties = { padding: "6px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontFamily: "inherit", fontSize: 14 };
-  return (
-    <div style={{ marginTop: 16, padding: 12, background: "var(--glass)", backdropFilter: "blur(18px)", border: "1px solid rgba(148,163,184,.25)", borderRadius: 18 }}>
-      <b style={{ fontSize: 16, color: "var(--ink)" }}>产业导师点评链接（腾讯会议远程参与）</b>
-      <div style={{ fontSize: 13.5, color: "var(--mut)", margin: "4px 0 8px" }}>导师免登录打开，只能看本班项目的作品、任务书、本体图、体检与同学提问，并提交点评与验收意见；屏幕上只显示称呼。单位只在这里可见，作为第三方佐证。</div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-        <input style={{ ...fs, width: 130 }} value={f.alias} onChange={(e) => setF({ ...f, alias: e.target.value })} placeholder="显示称呼" />
-        <input style={{ ...fs, width: 220 }} value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} placeholder="导师单位（仅后台可见）" />
-        <select style={fs} value={f.hours} onChange={(e) => setF({ ...f, hours: Number(e.target.value) })}>{[2, 6, 24, 72].map((h) => <option key={h} value={h}>{h} 小时有效</option>)}</select>
-        <button onClick={create} disabled={!klass} style={{ fontSize: 14, fontWeight: 700, padding: "6px 12px", borderRadius: 10, border: "none", background: "#15803D", color: "#fff", cursor: "pointer", fontFamily: "inherit" }}>生成链接</button>
-        {msg && <span style={{ fontSize: 13.5, color: "#B45309", wordBreak: "break-all" }}>{msg}</span>}
-      </div>
-      <div style={{ display: "grid", gap: 4, marginTop: 8 }}>
-        {items.filter((x) => x.class === klass).map((x) => {
-          const dead = !!x.disabled || x.expires_at < new Date().toISOString();
-          return (
-            <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 14, opacity: dead ? 0.5 : 1 }}>
-              <b>{x.alias}</b><span style={{ color: "var(--mut)" }}>{x.org || "未填单位"} · 第 {x.session_no} 次课 · 点评 {x.reviews} 条 · {dead ? "已失效" : `有效至 ${new Date(x.expires_at).toLocaleString("zh-CN", { hour12: false })}`}</span>
-              {!dead && <><button onClick={() => copy(x.token)} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#0E7490", cursor: "pointer", fontFamily: "inherit" }}>复制链接</button>
-                <button onClick={async () => { await api("/api/teacher/mentor-links", { body: { action: "disable", id: x.id } }); load(); }} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#DC2626", cursor: "pointer", fontFamily: "inherit" }}>停用</button></>}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}

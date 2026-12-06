@@ -1,6 +1,6 @@
 "use client";
 // 本体拼图 · 分组对抗（课堂游戏主持页，可投屏）：按小组情景开局 → 4 轮计时（找对象 / 连关系 / 定动作 / 交叉质询）→ 按规则加分。
-// 情景卡不是抽的：来自各组组长组队后写的项目情景；没写的组推荐宝鸡本地产业、文旅、农业、社会服务、教育情景（标明“推荐”）。
+// 情景卡不是抽的：来自各组组长组队后写的项目情景；没写的组推荐本地产业、文旅、农业、社会服务、教育情景（标明“推荐”）。
 // 计分板只存本浏览器（课堂反馈，不入库、不进平台计分）。深色底上全部用色块 + 浅色字，投屏看得清。
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -44,7 +44,7 @@ export default function OntologyGame() {
   const [running, setRunning] = useState(false);
   const [err, setErr] = useState("");
 
-  // 情景卡：每组用组长写的情景；没建组或没写情景的，推荐宝鸡本地情景
+  // 情景卡：每组用组长写的情景；没建组或没写情景的，推荐本地情景
   const load = useCallback(async (k = "") => {
     const r = await fetch(`/api/teacher/scenarios${k ? `?class=${encodeURIComponent(k)}` : ""}`);
     const j = await r.json().catch(() => ({}));

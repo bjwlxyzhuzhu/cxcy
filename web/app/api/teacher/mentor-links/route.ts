@@ -20,6 +20,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  // 导师链接已停用（导师到现场点评，由组长记录），不再生成新链接；仍允许停用旧链接
+  try { const b = await req.clone().json(); if (b?.action === "create") return NextResponse.json({ error: "导师点评链接已停用" }, { status: 410 }); } catch { /* 交给下面处理 */ }
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
   const c = sqlite();

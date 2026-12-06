@@ -96,6 +96,8 @@ export default function StudioPage() {
             {pr && <span className="st-mut">已完成 <b style={{ color: "var(--ink)" }}>{pr.done}</b> / 8 步</span>}
             <button type="button" className="st-ghost" style={{ marginLeft: "auto" }} onClick={() => setTeam(!team)} aria-expanded={showTeam}>{showTeam ? "收起" : mine?.role === "owner" ? "管理小组" : "我的小组"}</button>
           </div>
+          {pid && <DemoLink pid={pid} />}
+          {pid && <MentorNotes pid={pid} />}
           {showTeam && (
             <TeamDrawer project={mine} onChanged={async (id) => { await loadProjects(); if (id) { setCurrentProject(id); setPid(id); } }}>
               {!pid && <ClaimFde onClaimed={async (id) => { setCurrentProject(id); await loadProjects(); setPid(id); }} />}
@@ -269,3 +271,98 @@ function ClaimFde({ onClaimed }: { onClaimed: (id: string) => void }) {
     </div>
   );
 }
+
+/** 作品演示链接：路演、同伴试用、导师验收都点这里。组长填写，组员可见；可运行地址优先，打不开时填 1 分钟演示视频链接 */
+function DemoLink({ pid }: { pid: string }) {
+  type W = { title: string; version: string; url: string; created_at: string };
+  const [w, setW] = useState<W | null>(null);
+  const [can, setCan] = useState(false);
+  const [url, setUrl] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try { const r = await api<{ work: W | null; canEdit: boolean }>(`/api/projects/demo?project_id=${encodeURIComponent(pid)}`); setW(r.work); setCan(r.canEdit); setUrl(r.work?.url || ""); }
+    catch { setW(null); }
+  }, [pid]);
+  useEffect(() => { setMsg(null); load(); }, [load]);
+  const save = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await api<{ unchanged?: boolean; work: W }>("/api/projects/demo", { body: { project_id: pid, url: url.trim() } });
+      setMsg({ ok: true, text: r.unchanged ? "✓ 链接没有变化" : `✓ 已提交（${r.work.version}），作品展台、同伴提问、导师页都能点开` });
+      await load();
+    } catch (e) { setMsg({ ok: false, text: "✗ " + (e as Error).message }); } finally { setBusy(false); }
+  };
+  const has = !!w?.url;
+  return (
+    <section className="glass" style={{ padding: "12px 16px", margin: "0 0 12px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", borderLeft: `4px solid ${has ? "#15803D" : "#B45309"}` }}>
+      <b style={{ fontSize: 16 }}>🔗 作品演示链接</b>
+      {can ? (
+        <>
+          <input style={{ ...field, flex: "1 1 320px", width: "auto" }} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…  可运行的作品地址；暂时打不开就填 1 分钟演示视频链接" aria-label="作品演示链接" />
+          <Btn small onClick={save} disabled={busy || !url.trim()}>{busy ? "提交中…" : has ? "更新链接" : "提交链接"}</Btn>
+        </>
+      ) : has ? <a href={w!.url} target="_blank" rel="noreferrer" style={{ color: "var(--cyan)", wordBreak: "break-all" }}>{w!.url}</a> : <span style={{ color: "var(--mut)" }}>组长还没有提交</span>}
+      <span style={{ fontSize: 14, color: has ? "var(--mut)" : "#B45309", flexBasis: "100%" }}>
+        {msg ? <b style={{ color: msg.ok ? "#15803D" : "#B91C1C" }}>{msg.text}</b>
+          : has ? `当前 ${w!.version}。路演、同伴“亲手试用”、导师验收都点这个链接；改了地址会记为新版本，旧版本保留。`
+          : "⚠ 还没提交：第 20 次课路演前必须填写。可运行地址优先；作品暂时打不开，就先填一个 1 分钟演示视频的链接。"}
+      </span>
+    </section>
+  );
+}
+
+/** 产业导师现场点评：导师到课堂口头点评，组长当场记下（导师无需登录）；组员可见，进入多元评价 */
+function MentorNotes({ pid }: { pid: string }) {
+  type N = { id: string; alias: string; strengths: string; issues: string; suggestion: string; acceptance: string; created_at: string };
+  const empty = { mentor: "A", strengths: "", issues: "", suggestion: "", acceptance: "none" };
+  const [items, setItems] = useState<N[]>([]);
+  const [can, setCan] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(empty);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try { const r = await api<{ items: N[]; canEdit: boolean }>(`/api/projects/mentor-note?project_id=${encodeURIComponent(pid)}`); setItems(r.items); setCan(r.canEdit); } catch { setItems([]); }
+  }, [pid]);
+  useEffect(() => { setMsg(null); setOpen(false); load(); }, [load]);
+  const save = async () => {
+    setBusy(true); setMsg(null);
+    try { await api("/api/projects/mentor-note", { body: { project_id: pid, ...f } }); setF(empty); setOpen(false); setMsg({ ok: true, text: "✓ 已记录导师建议" }); await load(); }
+    catch (e) { setMsg({ ok: false, text: "✗ " + (e as Error).message }); } finally { setBusy(false); }
+  };
+  const ACC: Record<string, string> = { none: "暂不验收", pass: "验收通过", revise: "需修改后再验收" };
+  const ta = { ...field, minHeight: 56, resize: "vertical" as const };
+  return (
+    <section className="glass" style={{ padding: "12px 16px", margin: "0 0 12px" }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <b style={{ fontSize: 16 }}>🧑‍🏫 产业导师现场建议（{items.length}）</b>
+        <span style={{ fontSize: 14, color: "var(--mut)" }}>导师在课堂上口头点评，{can ? "由你当场记下" : "由组长记录"}；导师无需登录。</span>
+        {can && <span style={{ marginLeft: "auto" }}><Btn small onClick={() => { setOpen(!open); setMsg(null); }}>{open ? "收起" : "＋ 记录导师建议"}</Btn></span>}
+      </div>
+      {msg && <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 6, color: msg.ok ? "#15803D" : "#B91C1C" }}>{msg.text}</div>}
+      {open && can && (
+        <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", fontSize: 15 }}>
+            <span>哪位导师：</span>{["A", "B"].map((k) => <label key={k}><input type="radio" checked={f.mentor === k} onChange={() => setF({ ...f, mentor: k })} /> 产业导师 {k}</label>)}
+          </div>
+          <textarea style={ta} value={f.strengths} onChange={(e) => setF({ ...f, strengths: e.target.value })} placeholder="亮点：导师肯定了什么" aria-label="亮点" />
+          <textarea style={ta} value={f.issues} onChange={(e) => setF({ ...f, issues: e.target.value })} placeholder="关键问题：导师指出的最大问题（尽量记原话）" aria-label="关键问题" />
+          <textarea style={ta} value={f.suggestion} onChange={(e) => setF({ ...f, suggestion: e.target.value })} placeholder="改进建议：导师建议下一步怎么做" aria-label="改进建议" />
+          <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", fontSize: 15 }}>
+            <span>导师对任务书的验收意见：</span>{Object.entries(ACC).map(([k, l]) => <label key={k}><input type="radio" checked={f.acceptance === k} onChange={() => setF({ ...f, acceptance: k })} /> {l}</label>)}
+            <span style={{ marginLeft: "auto" }}><Btn small onClick={save} disabled={busy}>{busy ? "保存中…" : "保存"}</Btn></span>
+          </div>
+          <div style={{ fontSize: 13.5, color: "var(--mut)" }}>如实记录导师说的话，不要替导师加工或美化；教师可在作品展台看到并核对。</div>
+        </div>
+      )}
+      {items.map((n) => (
+        <div key={n.id} style={{ marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--line)", fontSize: 14.5, lineHeight: 1.7 }}>
+          <b>{n.alias}</b><span style={{ color: "var(--mut)", marginLeft: 8 }}>{ACC[n.acceptance] || ""} · {n.created_at.slice(0, 10)}</span>
+          {n.strengths && <div>👍 {n.strengths}</div>}{n.issues && <div>❗ {n.issues}</div>}{n.suggestion && <div>➡ {n.suggestion}</div>}
+        </div>
+      ))}
+    </section>
+  );
+}
+

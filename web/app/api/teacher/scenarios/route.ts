@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * 本体拼图的情景卡：来自本班各组组长组队后写的项目情景（第 N 组 · 题目 · 情景）。
- * 只返回组号、题目、情景、人数，不返回任何学生信息。没写情景的组由前端推荐宝鸡本地情景。
+ * 只返回组号、题目、情景、人数，不返回任何学生信息。没写情景的组由前端推荐本地情景。
  */
 export async function GET(req: Request) {
   const user = await getUser();

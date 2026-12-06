@@ -127,7 +127,7 @@ function OutcomePanel({ o, scope }: { o: Outcomes; scope: string }) {
     ["5 假设修正与验证", `PDCA ${o.iterate.pdcaRounds} 轮（完成 ${o.iterate.pdcaDone}）`, `检查结论：达成 ${o.iterate.achieved}、证伪 ${o.iterate.notAchieved}、证据不足 ${o.iterate.insufficient}；对局证伪 ${o.iterate.falsified}、现实验证 ${o.iterate.verified}；引用证据比例 ${v(o.iterate.citeFirst, "%")} → ${v(o.iterate.citeLast, "%")}`],
     ["6 人机协同（人判断、AI 执行）", `驳回 AI 草稿占比 ${v(o.humanAi.rejectRate, "%")}`, `AI 自动审核备案 ${o.humanAi.aiVerified} 条、拦下待处理 ${o.humanAi.aiHeld} 条、被驳回 ${o.humanAi.aiRejected} 条；学生核对认证 ${o.humanAi.certifies} 次、驳回 ${o.humanAi.rejects} 次；AI 使用 ${o.humanAi.aiUses} 次；AI 使用申报 ${o.integrity.declares} 份（未用 AI ${o.integrity.noAi} 份）；小创生成草稿 ${o.assist.total} 份，学生核对后采用 ${o.assist.adopted}、不采用 ${o.assist.rejected}、待判断 ${o.assist.pending}`],
     ["7 参与率", `人均学习记录 ${o.participation.perStudent} 条`, `22 次课完成人数：${o.participation.perSession.map((p) => p.done).join(" / ")}`],
-    ["8 长期成果（教师审核）", `参赛 ${o.longTerm.entries} 项 · 获奖 ${o.longTerm.awards.reduce((s, a) => s + a.n, 0)} 项`, `获奖级别：${awardTxt}（只进档案，不计入课程成绩）；产业导师点评 ${o.fde.mentorReviews} 条（第三方评价）`],
+    ["8 长期成果（教师审核）", `参赛 ${o.longTerm.entries} 项 · 获奖 ${o.longTerm.awards.reduce((s, a) => s + a.n, 0)} 项`, `获奖级别：${awardTxt}（只进档案，不计入课程成绩）；产业导师现场点评 ${o.fde.mentorReviews} 条（组长当场记录）`],
   ];
   return (
     <div style={{ border: "2px solid #1E3A8A33", borderRadius: 16, background: "var(--card)", padding: 16 }}>

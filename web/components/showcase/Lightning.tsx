@@ -156,6 +156,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
                   <span style={{ ...mono, width: 22, color: HUES[i % 8], fontWeight: 900 }}>{i + 1}</span>
                   <span style={{ flex: 1, fontSize: 15, fontWeight: on ? 800 : 600 }}>{it.name}</span>
                   <span style={{ fontSize: 13, color: "var(--mut)" }}>{past && !on ? "✓" : ""} 问 {it.peer.total}</span>
+                  {!it.work?.url && <span style={{ fontSize: 12.5, color: "#B91C1C", fontWeight: 800 }}>未交链接</span>}
                 </button>
               );
             })}

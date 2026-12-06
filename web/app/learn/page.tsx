@@ -15,6 +15,8 @@ const GROUPS = [
   { title: "练：把想法变成项目", color: "#0E7490", items: [
     { href: "/apply/topic", name: "选题匹配", d: "AI 多轮追问，结合区域产业找方向" },
     { href: "/learn/templates", name: "模板宝库", d: "商业计划书、专利、合同等常用模板" },
+    { href: "/learn/quiz", name: "习题训练", d: "1000 道配套习题，按模块练习或限量测验，即时看解析" },
+    { href: "/learn/games", name: "课堂游戏", d: "H5 闯关训练营 10 个小游戏 + 卡牌闯关 8 关" },
     { href: "/learn/links", name: "平台直达", d: "常用赛事与学习平台入口" },
   ] },
   { title: "评：找差距、练表达", color: "#C2410C", items: [
