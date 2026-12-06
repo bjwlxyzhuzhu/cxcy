@@ -63,7 +63,10 @@ export function computeOutcomes(c: Sqlite, ids: string[], pids: string[]) {
   const aiUses = ids.length ? one(`select count(*) n from usage_logs where user_id in (${IN})`, ...ids) : 0;
 
   // 7 参与率：每次课完成（交了总结反思）的人数；人均学习证据条数（课次作答 + 学习证据事件）
-  const perSession = SESSIONS.map((s) => ({ no: s.no, type: s.type, done: ids.length ? one(`select count(*) n from session_answers where session_no = ? and item_key = 'reflect' and user_id in (${IN})`, s.no, ...ids) : 0 }));
+  // offline：前 19 次课“线下已完成 · 系统补录”的人数，单独列出，不计入 done
+  const perSession = SESSIONS.map((s) => ({ no: s.no, type: s.type,
+    done: ids.length ? one(`select count(*) n from session_answers where session_no = ? and item_key = 'reflect' and user_id in (${IN})`, s.no, ...ids) : 0,
+    offline: ids.length ? one(`select count(*) n from session_backfills b where b.session_no = ? and b.user_id in (${IN}) and not exists (select 1 from session_answers a where a.user_id = b.user_id and a.session_no = b.session_no and a.item_key = 'reflect')`, s.no, ...ids) : 0 }));
   const records = ids.length ? one(`select count(*) n from session_answers where user_id in (${IN})`, ...ids) + one(`select count(*) n from evidence_events where user_id in (${IN})`, ...ids) : 0;
 
   // 8 长期成果（教师审核通过）

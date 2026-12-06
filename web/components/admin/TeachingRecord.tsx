@@ -79,7 +79,7 @@ export default function TeachingRecord() {
                 <td style={td}>{ct?.goals.map((g) => <div key={g}>· {g}</div>)}</td>
                 <td style={td}>{extraOf(x.no)?.values}</td>
                 <td style={td}>{ct?.core}</td>
-                <td style={{ ...td, textAlign: "center" }}>{d ? `${d.outcomes.participation.perSession.find((p) => p.no === x.no)?.done ?? 0} / ${d.outcomes.students}` : "…"}</td>
+                <td style={{ ...td, textAlign: "center" }}>{d ? (() => { const ps = d.outcomes.participation.perSession.find((p) => p.no === x.no); return `${ps?.done ?? 0} / ${d.outcomes.students}${ps?.offline ? `（线下补录 ${ps.offline}）` : ""}`; })() : "…"}</td>
               </tr>); })}
           </tbody>
         </table>

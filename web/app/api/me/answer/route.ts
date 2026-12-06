@@ -6,6 +6,7 @@ import { DIRECTIONS, SESSIONS } from "@/lib/curriculum";
 import { contentOf, gradeQuiz } from "@/lib/session-content";
 import { projectOf } from "@/lib/archive";
 import { PROFILE_ITEMS } from "@/lib/session-extra";
+import { backfilledSessions } from "@/lib/backfill";
 
 const AI_USES = ["查资料 / 讲解概念", "起草文字", "整理访谈或数据", "生成数字用户 / 质询", "写代码 / 搭智能体", "做图或做页面", "没有使用 AI"];
 
@@ -23,7 +24,8 @@ export async function GET(req: Request) {
     ? sqlite().prepare("select session_no, item_key, answer, score, created_at from session_answers where user_id = ? and session_no = ? order by created_at").all(user.id, no)
     : sqlite().prepare("select session_no, item_key, answer, score, created_at from session_answers where user_id = ? order by session_no, created_at").all(user.id)) as { answer: string }[];
   for (const r of rows) { try { (r as Record<string, unknown>).answer = JSON.parse(r.answer); } catch { /* 保持原样 */ } }
-  return NextResponse.json({ items: rows });
+  // 前 19 次课“线下已完成 · 系统补录”的课次（只是标记，没有作答）
+  return NextResponse.json({ items: rows, offline: backfilledSessions(sqlite(), user.id) });
 }
 
 /**

@@ -196,7 +196,7 @@ export default function OntologyPage() {
             </span>}
           </div>
 
-          {tab === "objects" && canEdit && <NewObject busy={busy} onCreate={(type, fields) => act({ action: "object.create", type, project_id: pid, fields }, `已新建${TYPE_BY_KEY[type].label}（草稿），补全内容后认证`)} />}
+          {tab === "objects" && canEdit && <NewObject busy={busy} onCreate={(type, fields) => act({ action: "object.create", type, project_id: pid, fields }, TYPE_BY_KEY[type].certifyOnSubmit ? `已提交${TYPE_BY_KEY[type].label}，已认证；在卡片上补全内容，保存即重新认证` : `已新建${TYPE_BY_KEY[type].label}（草稿），补全内容后认证`)} />}
           {tab === "objects" && ORDER.map((type) => {
             const t = TYPE_BY_KEY[type];
             const list = (view.objects[type] || []).filter((o) => filter === "all" || (filter === "draft" ? o.status === "draft" : o.status === "certified" || o.status === "confirmed"));
@@ -443,7 +443,7 @@ function NewObject({ busy, onCreate }: { busy: boolean; onCreate: (type: string,
       <Btn ghost disabled={busy || (!title && first.kind !== "enum")} onClick={async () => {
         const v = first.kind === "enum" ? title || first.options?.[0]?.value : title;
         if (await onCreate(type, { [first.key]: v })) setTitle("");
-      }}>新建草稿</Btn>
+      }} title={t.certifyOnSubmit ? `${t.label}由你本人提交即视为已认证，教师仍可确认或驳回` : undefined}>{t.certifyOnSubmit ? "提交（即认证）" : "新建草稿"}</Btn>
     </div>
   );
 }

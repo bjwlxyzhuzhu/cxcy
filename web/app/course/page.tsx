@@ -18,19 +18,23 @@ export default function CoursePage() {
   const [me, setMe] = useState<Me | null>(null);
   const [ar, setAr] = useState<Archive | null>(null);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  const [offline, setOffline] = useState<number[]>([]);
   const [authed, setAuthed] = useState<boolean | null>(null);
   const [open, setOpen] = useState<number>(0);
   const load = useCallback(async () => {
     try {
-      const [m, a, ans] = await Promise.all([api<Me>("/api/me/class"), api<Archive>("/api/me/archive"), api<{ items: Answer[] }>("/api/me/answer")]);
-      setMe(m); setAr(a); setAnswers(ans.items); setAuthed(true);
+      const [m, a, ans] = await Promise.all([api<Me>("/api/me/class"), api<Archive>("/api/me/archive"), api<{ items: Answer[]; offline?: number[] }>("/api/me/answer")]);
+      setMe(m); setAr(a); setAnswers(ans.items); setOffline(ans.offline || []); setAuthed(true);
       setOpen((o) => o || (STAGES.find((s) => a.stages.find((x) => x.key === s.key)?.status !== "done")?.no ?? 9));
     } catch (e) { if (/未登录/.test((e as Error).message)) setAuthed(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
   const stState = (key: string) => ar?.stages.find((s) => s.key === key)?.status || "todo";
+  // 完成 = 交了课后反思，或前 19 次课“线下已完成 · 系统补录”（后者只是标记，单独显示）
   const reflected = new Set(answers.filter((a) => a.item_key === "reflect").map((a) => a.session_no));
-  const nextS = SESSIONS.find((s) => !reflected.has(s.no));
+  const off = new Set(offline.filter((n) => !reflected.has(n)));
+  const doneN = reflected.size + off.size;
+  const nextS = SESSIONS.find((s) => !reflected.has(s.no) && !off.has(s.no));
   return (
     <LearnChrome title="课程" subtitle={`《创新创业基础》· ${HOURS.theory + HOURS.lab} 课时（理论 ${HOURS.theory} + 上机 ${HOURS.lab}）· 22 次课走完一件智能体作品的生命线`}>
       {authed === false && <Section>请先登录，登录后这里会显示你的课程进度。</Section>}
@@ -39,7 +43,7 @@ export default function CoursePage() {
           {/* 接着上哪一节：第一节还没交课后反思的课 */}
           <section className="glass co-hero">
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="co-k">{me?.class ? `${me.class} · ` : ""}已完成 {reflected.size} / 22 次课</div>
+              <div className="co-k">{me?.class ? `${me.class} · ` : ""}已完成 {doneN} / 22 次课{off.size ? `（其中 ${off.size} 次线下完成 · 系统补录）` : ""}</div>
               {nextS ? <h2 className="co-h"><em>{String(nextS.no).padStart(2, "0")}</em>{nextS.title}</h2> : <h2 className="co-h">22 次课全部完成</h2>}
               {nextS && <p className="co-p">本次留下：{nextS.outputs}</p>}
             </div>
@@ -63,8 +67,9 @@ export default function CoursePage() {
                       <div className="co-when">完成标志：{stage.doneWhen}</div>
                       {list.map((s) => (
                         <Link key={s.no} href={`/course/${s.no}`} className="co-row">
-                          <b className={reflected.has(s.no) ? "ok" : ""}>{reflected.has(s.no) ? "✓" : s.no}</b>
+                          <b className={reflected.has(s.no) || off.has(s.no) ? "ok" : ""}>{reflected.has(s.no) || off.has(s.no) ? "✓" : s.no}</b>
                           <span style={{ flex: 1, minWidth: 0 }}>{s.title}</span>
+                          {off.has(s.no) && <span className="co-tag" title="平台上线前已在线下上完；只记已上过，没有作答记录">线下完成</span>}
                           {s.open && <span className="co-tag hot">公开课</span>}
                           <span className="co-tag">{TYPE[s.type].label}</span>
                           <span className="co-arrow">→</span>

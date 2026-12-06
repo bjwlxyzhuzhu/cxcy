@@ -33,6 +33,8 @@ export type ObjectTypeDef = {
   requireSourceToCertify?: boolean;
   /** 是否走 草稿→认证→教师确认 的三态流程（假设、分身有自己的生命周期，不走） */
   certifiable: boolean;
+  /** 学生本人提交（新建或修改）即视为已认证，不再单独点“认证”；AI 起草的仍是草稿。教师仍可确认或驳回 */
+  certifyOnSubmit?: boolean;
 };
 
 const VERDICTS = [
@@ -64,7 +66,7 @@ export const OBJECT_TYPES: ObjectTypeDef[] = [
     ],
   },
   {
-    key: "task_brief", table: "task_briefs", label: "产品任务书", step: 3, titleField: "title", certifiable: true,
+    key: "task_brief", table: "task_briefs", label: "产品任务书", step: 3, titleField: "title", certifiable: true, certifyOnSubmit: true,
     fields: [
       { key: "title", label: "标题", kind: "text", max: 80 },
       { key: "goal", label: "要解决的问题与目标", kind: "longtext", max: 1000 },

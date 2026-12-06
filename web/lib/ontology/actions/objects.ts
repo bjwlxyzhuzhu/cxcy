@@ -4,6 +4,7 @@ import {
   parseJson, str, type Ctx,
 } from "../engine";
 import { LINK_BY_KEY, SOURCE_KINDS, TYPE_BY_KEY } from "../schema";
+import { backfillProject } from "@/lib/backfill";
 
 // ───────────────────────── 项目 ─────────────────────────
 
@@ -36,7 +37,9 @@ defineAction({
     const row = ctx.c.prepare("insert into projects (user_id, name, group_no, scenario) values (?, ?, ?, nullif(?, '')) returning id").get(ctx.actor.userId, p.name, p.group_no, p.scenario) as { id: string };
     ctx.c.prepare("insert into project_members (project_id, user_id, role) values (?, ?, 'owner')").run(row.id, ctx.actor.userId);
     ctx.scope.projectId = row.id;
-    return { id: row.id };
+    // 录入了项目说明：补录前 19 次课“线下已完成”
+    const backfilled = backfillProject(ctx.c, row.id);
+    return { id: row.id, backfilled };
   },
 });
 
@@ -49,7 +52,8 @@ defineAction({
     checkGroup(ctx, p.group_no, ownerIdOf(ctx, p.project_id), p.project_id);
     ctx.c.prepare("update projects set name = coalesce(nullif(?, ''), name), group_no = ?, updated_at = ? where id = ?").run(p.name, p.group_no, ctx.now, p.project_id);
     if (p.scenario !== null) ctx.c.prepare("update projects set scenario = nullif(?, '') where id = ?").run(p.scenario, p.project_id);
-    return { ok: true };
+    const backfilled = backfillProject(ctx.c, p.project_id);
+    return { ok: true, backfilled };
   },
 });
 
@@ -80,7 +84,8 @@ defineAction({
     const n = (ctx.c.prepare("select count(*) n from project_members where project_id = ?").get(p.project_id) as { n: number }).n;
     if (n >= MAX_MEMBERS) throw new ActionError(409, `每组最多 ${MAX_MEMBERS} 人（三张双人长条桌），本组已满`);
     ctx.c.prepare("insert or ignore into project_members (project_id, user_id, role) values (?, ?, 'member')").run(p.project_id, u.id);
-    return { ok: true };
+    const backfilled = backfillProject(ctx.c, p.project_id, u.id);
+    return { ok: true, backfilled };
   },
 });
 
@@ -124,8 +129,11 @@ defineAction({
   run: (ctx, p) => {
     requireMember(ctx, p.project_id);
     const origin = ctx.actor.kind === "human" ? "human" : "ai";
-    const cols = ["project_id", "status", "origin", "source", "created_by", ...Object.keys(p.fields)];
-    const vals = [p.project_id, "draft", origin, JSON.stringify(p.source || (origin === "ai" ? { kind: "ai" } : {})), ctx.actor.userId, ...Object.values(p.fields)];
+    // 产品任务书等：学生本人提交即视为已认证
+    const auto = !!p.t.certifyOnSubmit && origin === "human";
+    const status = auto ? "certified" : "draft";
+    const cols = ["project_id", "status", "origin", "source", "created_by", ...(auto ? ["certified_by", "certified_at"] : []), ...Object.keys(p.fields)];
+    const vals = [p.project_id, status, origin, JSON.stringify(p.source || (origin === "ai" ? { kind: "ai" } : {})), ctx.actor.userId, ...(auto ? [ctx.actor.userId, ctx.now] : []), ...Object.values(p.fields)];
     if (p.t.key === "product_version" && !p.fields.label) throw new ActionError(400, "请填写版本号，如 V0.1");
     let row: { id: string };
     try {
@@ -136,7 +144,7 @@ defineAction({
     }
     ctx.scope.targetType = p.t.key;
     ctx.scope.targetId = row.id;
-    return { id: row.id, status: "draft", origin };
+    return { id: row.id, status, origin };
   },
 });
 
@@ -153,8 +161,14 @@ defineAction({
     for (const [k, v] of changed) { sets.push(`"${k}" = ?`); vals.push(v); }
     if (p.source !== undefined) { sets.push("source = ?"); vals.push(JSON.stringify(p.source || {})); }
     // 已认证 / 已确认 / 已驳回的内容一旦改动，退回草稿，需要重新认证
+    // 例外：产品任务书由学生本人提交（修改）即视为重新认证，教师确认需重新做
     let status = String(row.status);
-    if ((changed.length || p.source !== undefined) && status !== "draft") {
+    const touched = changed.length > 0 || p.source !== undefined;
+    if (touched && t.certifyOnSubmit && ctx.actor.kind === "human") {
+      status = "certified";
+      sets.push("status = 'certified'", "certified_by = ?", "certified_at = ?", "confirmed_by = null", "confirmed_at = null");
+      vals.push(ctx.actor.userId, ctx.now);
+    } else if (touched && status !== "draft") {
       status = "draft";
       sets.push("status = 'draft'", "certified_by = null", "certified_at = null", "confirmed_by = null", "confirmed_at = null");
     }
