@@ -60,6 +60,11 @@ export function computeOutcomes(c: Sqlite, ids: string[], pids: string[]) {
   // 6 人机协同：学生核对认证 vs 驳回 AI 草稿；AI 起草后由学生认证的对象占比
   const certifies = pids.length ? one(`select count(*) n from onto_audit where ok = 1 and action = 'object.certify' and project_id in (${PIN})`, ...pids) : 0;
   const rejects = pids.length ? one(`select count(*) n from onto_audit where ok = 1 and action = 'object.reject' and project_id in (${PIN})`, ...pids) : 0;
+  // AI 自动审核 · 备案：系统按规则核验通过的条数，与没通过、留给学生处理的条数（只统计 AI 起草的证据、HMW、赛道画像）
+  const aiTabs = ["evidence_items", "hmw_questions", "track_profiles"];
+  const aiVerified = pids.length ? aiTabs.reduce((s, t) => s + one(`select count(*) n from ${t} where origin = 'ai' and json_extract(source, '$.ai_verified') = 1 and status <> 'rejected' and project_id in (${PIN})`, ...pids), 0) : 0;
+  const aiHeld = pids.length ? aiTabs.reduce((s, t) => s + one(`select count(*) n from ${t} where origin = 'ai' and status = 'draft' and project_id in (${PIN})`, ...pids), 0) : 0;
+  const aiRejected = pids.length ? aiTabs.reduce((s, t) => s + one(`select count(*) n from ${t} where origin = 'ai' and status = 'rejected' and project_id in (${PIN})`, ...pids), 0) : 0;
   const aiUses = ids.length ? one(`select count(*) n from usage_logs where user_id in (${IN})`, ...ids) : 0;
 
   // 7 参与率：每次课完成（交了总结反思）的人数；人均学习证据条数（课次作答 + 学习证据事件）
@@ -99,7 +104,7 @@ export function computeOutcomes(c: Sqlite, ids: string[], pids: string[]) {
     lifecycle: { reachedDist, stageDone },
     works: { works, versions, deployed, perWork: works ? Math.round((versions / works) * 10) / 10 : null, realUsers },
     iterate: { pdcaRounds, pdcaDone, achieved: res("achieved"), notAchieved: res("not_achieved"), insufficient: res("insufficient"), falsified: hyp("falsified"), verified: hyp("verified"), citeFirst: rounds[0] ? pct(Number(rounds[0].cite), Number(rounds[0].n)) : null, citeLast: rounds.length > 1 ? pct(Number(rounds[rounds.length - 1].cite), Number(rounds[rounds.length - 1].n)) : null },
-    humanAi: { certifies, rejects, aiUses, rejectRate: pct(rejects, certifies + rejects) },
+    humanAi: { aiVerified, aiHeld, aiRejected, certifies, rejects, aiUses, rejectRate: pct(rejects, certifies + rejects) },
     participation: { perSession, perStudent: ids.length ? Math.round((records / ids.length) * 10) / 10 : 0 },
     longTerm: { entries: lv.filter((x) => x.kind === "entry").reduce((s, x) => s + Number(x.n), 0), awards: lv.filter((x) => x.kind === "award").map((x) => ({ level: x.level, n: Number(x.n) })) },
   };

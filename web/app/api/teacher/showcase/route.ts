@@ -5,7 +5,7 @@ import { isTeacherSync } from "@/lib/ontology/engine";
 import { classScope, scopeClassOptions } from "@/lib/classes";
 import { judgeQuestions } from "@/lib/judge";
 import { SESSIONS } from "@/lib/curriculum";
-import { addExternalReview, checkup, ontologyGraph, briefOf, evalSummary } from "@/lib/fde";
+import { addExternalReview, checkup, ontologyGraph, briefForView, evalSummary } from "@/lib/fde";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +47,7 @@ export async function GET(req: Request) {
       versions: Number((versionsQ.get(p.id) as { n: number }).n),
       peer: { total: peers.length, tried: peers.filter((x) => x.tried).length, basis, highlights: peers.map((x) => x.highlight).filter(Boolean).slice(0, 8), questions: peers.map((x) => ({ q: x.question, basis: x.basis })).slice(0, 12) },
       judge: j ? JSON.parse(j.answer) : null,
-      brief: briefOf(c, p.id), graph: ontologyGraph(c, p.id), checkup: checkup(c, p.id), eval: evalSummary(c, p.id, no),
+      brief: briefForView(c, p.id), graph: ontologyGraph(c, p.id), checkup: checkup(c, p.id), eval: evalSummary(c, p.id, no),
     };
   });
   return NextResponse.json({ classes, pick, session: no, title: SESSIONS.find((s) => s.no === no)?.title || "", items });

@@ -3,7 +3,7 @@ import { getUser } from "@/lib/auth";
 import { sqlite, type Sqlite } from "@/lib/db";
 import { isTeacherSync } from "@/lib/ontology/engine";
 import { classScope } from "@/lib/classes";
-import { ontologyGraph, checkup, evalSummary, briefOf } from "@/lib/fde";
+import { ontologyGraph, checkup, evalSummary, briefOf, briefForView } from "@/lib/fde";
 import { runAction } from "@/lib/ontology";
 import { fdeProjectOf } from "@/lib/fde-projects";
 
@@ -32,7 +32,7 @@ export async function GET(req: Request) {
   const who = access(c, user.id, pid);
   if (!who) return NextResponse.json({ error: "无权查看这个项目" }, { status: 403 });
   const sess = Number(url.searchParams.get("session")) || null;
-  return NextResponse.json({ role: who, brief: briefOf(c, pid, true), graph: ontologyGraph(c, pid), checkup: checkup(c, pid), eval: evalSummary(c, pid, sess) });
+  return NextResponse.json({ role: who, brief: briefForView(c, pid, true), graph: ontologyGraph(c, pid), checkup: checkup(c, pid), eval: evalSummary(c, pid, sess) });
 }
 
 /** 保存任务书 / 标记已交付（团队成员）。验收由产业导师或教师在评价里完成。 */

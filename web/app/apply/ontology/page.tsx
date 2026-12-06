@@ -17,7 +17,7 @@ type Conflict = { meaning: string; where: string; quote: string };
 type ClassTerm = { id: string; term: string; definition: string; formula: string; aliases: string[]; status: string };
 type Audit = { id: number; action: string; actor_kind: string; ok: boolean; error: string | null; created_at: string; target_type: string | null; mine: boolean };
 
-const STATUS_COLOR: Record<ObjectStatus, string> = { draft: "#FFB27A", certified: "#7EE2A8", confirmed: "#38D6FF", rejected: "#6B7280" };
+const STATUS_COLOR: Record<ObjectStatus, string> = { draft: "#FFB27A", certified: "#16A34A", confirmed: "#38D6FF", rejected: "#6B7280" };
 const ORDER = ["track_profile", "hmw", "evidence", "task_brief", "product_version", "test_report", "decision"];
 const kindLabel = (k: string) => SOURCE_KINDS.find((x) => x.value === k)?.label || k;
 const listText = (v: unknown) => (Array.isArray(v) ? v.join("\n") : String(v ?? ""));
@@ -44,7 +44,7 @@ export default function OntologyPage() {
   const [mKind, setMKind] = useState<string>(SOURCE_KINDS[0].value);
   const [mRef, setMRef] = useState("");
   const [mText, setMText] = useState("");
-  const [result, setResult] = useState<{ created: Record<string, number>; warnings: string[]; pii: Record<string, number> } | null>(null);
+  const [result, setResult] = useState<{ created: Record<string, number>; audit?: { passed: number; held: number }; warnings: string[]; pii: Record<string, number> } | null>(null);
 
   const loadProjects = useCallback(async () => {
     try {
@@ -93,10 +93,10 @@ export default function OntologyPage() {
   async function extract() {
     setBusy(true); setMsg("AI 正在从资料中起草本体，约需几十秒…"); setResult(null);
     try {
-      const r = await api<{ created: Record<string, number>; warnings: string[]; pii: Record<string, number> }>("/api/ontology/extract", {
+      const r = await api<{ created: Record<string, number>; audit?: { passed: number; held: number }; warnings: string[]; pii: Record<string, number> }>("/api/ontology/extract", {
         body: { project_id: pid, name: mName, kind: mKind, ref_note: mRef, text: mText },
       });
-      setResult(r); setMText(""); setMName(""); setMsg(""); setFilter("draft"); setTab("objects");
+      setResult(r); setMText(""); setMName(""); setMsg(""); setFilter("all"); setTab("objects");
       await loadView();
     } catch (e) { setMsg("✗ " + (e as Error).message); await loadView(); }
     finally { setBusy(false); }
@@ -177,7 +177,8 @@ export default function OntologyPage() {
           </div>
           {result && (
             <div style={{ marginTop: 12, fontSize: 14.5, lineHeight: 1.8, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
-              <div>AI 起草了：证据 {result.created.evidence} 条 · HMW 问题 {result.created.hmw} 条 · 赛道画像 {result.created.track_profile} 个 · 关系 {result.created.links} 条。请在下方逐条认证。</div>
+              <div>AI 起草了：证据 {result.created.evidence} 条 · HMW 问题 {result.created.hmw} 条 · 赛道画像 {result.created.track_profile} 个 · 关系 {result.created.links} 条。</div>
+              {result.audit && <div style={{ fontWeight: 700, color: "#15803D" }}>✓ AI 自动审核：{result.audit.passed} 条通过并已备案（原话在资料中逐字找到、来源齐全）{result.audit.held ? <span style={{ color: "#B45309" }}>；{result.audit.held} 条没通过，留在“待处理”，请补原话或驳回</span> : "，无需再逐条认证"}。教师可随时抽检驳回。</div>}
               {Object.keys(result.pii || {}).length > 0 && <div style={{ color: "#B45309" }}>已自动隐去：{Object.entries(result.pii).map(([k, v]) => `${k} ${v} 处`).join("、")}</div>}
               {result.warnings.map((w, i) => <div key={i} style={{ color: "#B45309" }}>⚠ {w}</div>)}
             </div>
@@ -192,7 +193,7 @@ export default function OntologyPage() {
               <Btn key={k} small ghost={tab !== k} onClick={() => setTab(k)}>{l}</Btn>
             ))}
             {tab === "objects" && <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-              {([["all", "全部"], ["draft", "待认证"], ["done", "已认证"]] as const).map(([k, l]) => <Btn key={k} small ghost={filter !== k} color="#2F5FD0" onClick={() => setFilter(k)}>{l}</Btn>)}
+              {([["all", "全部"], ["draft", "待处理"], ["done", "已认证"]] as const).map(([k, l]) => <Btn key={k} small ghost={filter !== k} color="#2F5FD0" onClick={() => setFilter(k)}>{l}</Btn>)}
             </span>}
           </div>
 
@@ -225,7 +226,7 @@ export default function OntologyPage() {
                     <b>{m.name}</b> <Tag color="#2F5FD0">{kindLabel(m.kind)}</Tag> <span style={{ color: "var(--mut)", fontSize: 15 }}>{m.ref_note} · {m.chars} 字 · {new Date(m.created_at).toLocaleString("zh-CN", { hour12: false })}</span>
                     {canEdit && <span style={{ marginLeft: 10 }}><Btn small ghost disabled={busy} onClick={async () => {
                       setBusy(true); setMsg("AI 正在重新抽取…");
-                      try { const r = await api<{ created: Record<string, number>; warnings: string[]; pii: Record<string, number> }>("/api/ontology/extract", { body: { project_id: pid, material_id: m.id } }); setResult(r); setMsg(""); setTab("objects"); setFilter("draft"); await loadView(); }
+                      try { const r = await api<{ created: Record<string, number>; audit?: { passed: number; held: number }; warnings: string[]; pii: Record<string, number> }>("/api/ontology/extract", { body: { project_id: pid, material_id: m.id } }); setResult(r); setMsg(""); setTab("objects"); setFilter("all"); await loadView(); }
                       catch (e) { setMsg("✗ " + (e as Error).message); } finally { setBusy(false); }
                     }}>重新抽取</Btn></span>}
                   </summary>
@@ -327,6 +328,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
       <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
         <Tag color={STATUS_COLOR[o.status]}>{STATUS_LABEL[o.status]}</Tag>
         <Tag color={o.origin === "ai" ? "#2F5FD0" : "#475569"}>{o.origin === "ai" ? "AI 起草" : "人工填写"}</Tag>
+        {o.source?.ai_verified && o.status !== "draft" ? <span title={String(o.source.rule || "")}><Tag color="#0F766E">AI 核验 · 已备案</Tag></span> : null}
         {o.source?.material_name ? <span style={{ fontSize: 14.5, color: "var(--mut)" }}>出自《{String(o.source.material_name)}》</span> : null}
       </div>
       {Array.isArray(o.conflicts) && (o.conflicts as Conflict[]).length > 0 ? (

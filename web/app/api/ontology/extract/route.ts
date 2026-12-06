@@ -64,9 +64,9 @@ export async function POST(req: Request) {
 
   // ④ 草稿入库（以 AI 身份执行：只能生成草稿）
   try {
-    const r = runAction<{ created: Record<string, number> }>("draft.import", { userId: user.id, kind: "ai" }, {
+    const r = runAction<{ created: Record<string, number>; audit: { passed: number; held: number } }>("draft.import", { userId: user.id, kind: "ai" }, {
       project_id: projectId, material_id: materialId, draft,
     });
-    return NextResponse.json({ material_id: materialId, created: r.created, warnings, pii });
+    return NextResponse.json({ material_id: materialId, created: r.created, audit: r.audit, warnings, pii });
   } catch (e) { return fail(e); }
 }

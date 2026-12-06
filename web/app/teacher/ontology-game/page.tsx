@@ -127,7 +127,7 @@ export default function OntologyGame() {
               <div style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink)" }}>{c.scenario}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: "auto" }}>
                 <span style={{ fontSize: 13, fontWeight: 700, padding: "2px 10px", borderRadius: 999, background: c.source === "student" ? "rgba(74,222,128,.18)" : "rgba(255,184,107,.18)", color: c.source === "student" ? "#15803D" : "#B45309" }}>
-                  {c.source === "student" ? `组长填写 · ${c.members} 人` : `推荐 · 宝鸡${c.field}`}
+                  {c.source === "student" ? `组长填写 · ${c.members} 人` : `推荐 · 本地${c.field}`}
                 </span>
                 <span style={{ flex: 1 }} />
                 <span style={{ display: "inline-flex", gap: 4 }}>

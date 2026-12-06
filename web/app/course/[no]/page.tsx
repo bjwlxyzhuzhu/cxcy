@@ -235,7 +235,7 @@ function Quiz({ no, kind, done, pre, onSaved }: { no: number; kind: "pre" | "pos
   if (done) return <div style={{ fontSize: 16, fontWeight: 700, color: lift(C.ok) }}>✓ 已完成：{done.score} 分{kind === "post" && pre ? `（前测 ${pre.score} 分 → 后测 ${done.score} 分）` : ""}</div>;
   const submit = async () => {
     if (picks.some((p) => p === null)) { setMsg("还有题目没选"); return; }
-    try { await api("/api/me/answer", { body: { session_no: no, item_key: kind === "pre" ? "quiz_pre" : "quiz_post", answer: picks } }); onSaved(); } catch (e) { setMsg((e as Error).message); }
+    try { await api("/api/me/answer", { body: { session_no: no, item_key: kind === "pre" ? "quiz_pre" : "quiz_post", answer: picks } }); setMsg("✓ 已提交"); onSaved(); } catch (e) { setMsg((e as Error).message); }
   };
   return (
     <div>
@@ -246,7 +246,7 @@ function Quiz({ no, kind, done, pre, onSaved }: { no: number; kind: "pre" | "pos
             {t.options.map((o, k) => <button key={k} onClick={() => setPicks(picks.map((p, j) => (j === i ? k : p)))} style={{ fontSize: 15, padding: "8px 12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", border: `1.5px solid ${picks[i] === k ? C.primary : "var(--line-strong)"}`, background: picks[i] === k ? tint(C.primary, 18) : "var(--card2)", color: "var(--ink)" }}><b style={{ marginRight: 6 }}>{"ABCD"[k]}</b>{o}</button>)}
           </div>
         </div>); })}
-      <Btn onClick={submit}>提交（提交后不能改）</Btn>{msg && <span style={{ color: lift(C.danger), fontSize: 14.5, marginLeft: 10 }}>{msg}</span>}
+      <Btn onClick={submit}>提交（提交后不能改）</Btn>{msg && <span role="status" style={{ color: lift(msg.startsWith("✓") ? C.ok : C.danger), fontSize: 14.5, fontWeight: 700, marginLeft: 10 }}>{msg}</span>}
     </div>
   );
 }
@@ -460,7 +460,7 @@ function PeerBox({ no, peer, chips, onSaved }: { no: number; peer: Peer; chips: 
         <input style={{ ...field, marginBottom: 6 }} value={hl} onChange={(e) => setHl(e.target.value)} placeholder="最打动我的一点（可选）：如“上传缺陷照片 3 秒就给出判断”" />
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0" }}>{chips.map((c) => <button key={c} onClick={() => setBasis(c)} style={{ fontSize: 14, padding: "4px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit", border: "1px solid #1D4ED866", background: basis === c ? "#1D4ED8" : "var(--card2)", color: basis === c ? "#fff" : lift("#1D4ED8") }}>{c}</button>)}</div>
         <input style={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder="你的问题：如“真实用户用了几次？有记录吗？”" />
-        <div style={{ marginTop: 8, display: "flex", gap: 10, alignItems: "center" }}><Btn small color="#1D4ED8" disabled={!pid} onClick={send}>提交问题</Btn>{msg && <span style={{ fontSize: 14.5, color: msg.startsWith("已提交") ? lift(C.ok) : lift(C.danger) }}>{msg}</span>}</div>
+        <div style={{ marginTop: 8, display: "flex", gap: 10, alignItems: "center" }}><Btn small color="#1D4ED8" disabled={!pid} onClick={send}>{asked.has(pid) ? "再提一个问题" : "提交问题"}</Btn>{asked.has(pid) && !msg && <span style={{ fontSize: 14, color: "var(--mut)" }}>你已向这组提过问题；再次提交会更新你的提问</span>}{msg && <span style={{ fontSize: 14.5, color: msg.startsWith("已提交") ? lift(C.ok) : lift(C.danger) }}>{msg}</span>}</div>
       </div>
       <div style={{ padding: 12, borderRadius: 12, border: "1px solid var(--line)" }}>
         <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>📥 同伴挑给我们的问题（{peer.toUs.length}）</div>

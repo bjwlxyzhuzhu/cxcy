@@ -49,6 +49,7 @@ export default function CoursePage() {
             </div>
             {nextS && <Link href={`/course/${nextS.no}`} className="co-go">进入这节课 →</Link>}
           </section>
+          <div style={{ fontSize: 14, color: "var(--mut)", margin: "0 2px 8px" }}>说明：线下补录只标记“已上过课”；下面 9 个阶段按项目里真实提交的成果判定，所以补录后仍可能显示“未开始”，属正常。</div>
           {/* 9 个阶段：只展开一个，课次一行一个 */}
           <div style={{ display: "grid", gap: 10 }}>
             {STAGES.map((stage) => {

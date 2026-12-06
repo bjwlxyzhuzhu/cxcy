@@ -41,7 +41,7 @@ export function EvidenceTest({ sessionNo, kind, done, onDone }: { sessionNo: num
   const submit = async () => {
     if (picks.some((p) => p === null)) { setMsg("还有题目没选"); return; }
     setBusy(true); setMsg("");
-    try { await api("/api/me/answer", { body: { session_no: sessionNo, item_key: kind === "pre" ? "pre_test" : "post_test", answer: picks } }); onDone(); }
+    try { await api("/api/me/answer", { body: { session_no: sessionNo, item_key: kind === "pre" ? "pre_test" : "post_test", answer: picks } }); setMsg("✓ 已提交，正在计分…"); onDone(); }
     catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }
   };
   return (
@@ -66,7 +66,7 @@ export function EvidenceTest({ sessionNo, kind, done, onDone }: { sessionNo: num
       ))}
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
         <Btn onClick={submit} disabled={busy}>{busy ? "提交中…" : "提交"}</Btn>
-        {msg && <span style={{ color: lift("#B91C1C"), fontSize: 15 }}>{msg}</span>}
+        {msg && <span role="status" style={{ color: lift(msg.startsWith("✓") ? "#15803D" : "#B91C1C"), fontSize: 15, fontWeight: 700 }}>{msg}</span>}
       </div>
     </div>
   );

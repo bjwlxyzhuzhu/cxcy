@@ -62,7 +62,7 @@ export default function MentorPage() {
             </div>
             <div style={panel}><b>FDE 项目任务书</b><div style={{ marginTop: 6 }}><BriefView b={it.brief} /></div></div>
             <div style={panel}>
-              <b>同学们的提问（{it.peer.count} 条有效点评）</b>
+              <b>同学们的提问（{it.peer.count} 条）</b>
               <div style={{ fontSize: 14.5, marginTop: 6 }}>{Object.entries(it.peer.basis).map(([k, v]) => <span key={k} style={{ marginRight: 10 }}>{k} × {v}</span>)}</div>
               {it.peer.questions.map((q, i) => <div key={i} style={{ fontSize: 14.5 }}>❓ {q}</div>)}
             </div>

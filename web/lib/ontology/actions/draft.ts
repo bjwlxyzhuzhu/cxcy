@@ -66,18 +66,28 @@ defineAction({
 
     const ids: Record<string, string> = {};
     const created = { evidence: 0, hmw: 0, track_profile: 0, links: 0 };
+    const audit = { passed: 0, held: 0 };
+    const okIds = new Set<string>();
+    // AI 自动审核 · 备案：按固定规则核验，通过的直接置为“已认证”，certified_by 留空表示系统核验；不过的留作草稿，由学生处理例外
+    const realKind = SOURCE_KINDS.some((k) => k.value === m.kind) && (m.ref_note || "").trim().length >= 4;
+    const verified = (rule: string) => ({ kind: m.kind, ref: `${m.name}：${m.ref_note}`, drafted_by: "ai", ai_verified: true, verified_at: ctx.now, rule });
+    const st = (ok: boolean) => (ok ? "certified" : "draft");
     const insEv = ctx.c.prepare(
-      `insert into evidence_items (project_id, kind, content, quote, sample_n, collected_at, status, origin, source, created_by)
-       values (?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?) returning id`
+      `insert into evidence_items (project_id, kind, content, quote, sample_n, collected_at, status, origin, source, created_by, certified_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id`
     );
     for (const e of p.draft?.evidence || []) {
-      const r = insEv.get(p.project_id, e.kind, e.content, e.quote, e.sample_n, e.collected_at || null, origin, source({ verbatim: e.verbatim, quote_removed: !!e.quote_removed }), ctx.actor.userId) as { id: string };
+      const ok = realKind && !!e.verbatim && !e.quote_removed && !!String(e.quote || "").trim() && !!String(e.content || "").trim();
+      const src = ok ? source({ ...verified("原话在资料中逐字找到，来源与出处齐全"), verbatim: true }) : source({ verbatim: e.verbatim, quote_removed: !!e.quote_removed });
+      const r = insEv.get(p.project_id, e.kind, e.content, e.quote, e.sample_n, e.collected_at || null, st(ok), origin, src, ctx.actor.userId, ok ? ctx.now : null) as { id: string };
       ids[e.ref] = r.id;
+      if (ok) okIds.add(e.ref);
       created.evidence++;
+      if (ok) audit.passed++; else audit.held++;
     }
     const insH = ctx.c.prepare(
-      `insert into hmw_questions (project_id, text, user_quote, rationale, status, origin, source, created_by)
-       values (?, ?, ?, ?, 'draft', ?, ?, ?) returning id`
+      `insert into hmw_questions (project_id, text, user_quote, rationale, status, origin, source, created_by, certified_at)
+       values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning id`
     );
     const insL = ctx.c.prepare(
       `insert into onto_links (project_id, link_type, src_type, src_id, dst_type, dst_id, origin, created_by)
@@ -85,16 +95,21 @@ defineAction({
     );
     let trackId: string | null = null;
     const t = p.draft?.track;
+    const tOk = !!t && realKind && !!String(t.title || "").trim() && !!String(t.summary || "").trim();
     if (t) {
       trackId = (ctx.c.prepare(
-        `insert into track_profiles (project_id, title, track, audience, summary, status, origin, source, created_by)
-         values (?, ?, ?, ?, ?, 'draft', ?, ?, ?) returning id`
-      ).get(p.project_id, t.title, t.track, t.audience, t.summary, origin, source({}), ctx.actor.userId) as { id: string }).id;
+        `insert into track_profiles (project_id, title, track, audience, summary, status, origin, source, created_by, certified_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id`
+      ).get(p.project_id, t.title, t.track, t.audience, t.summary, st(tOk), origin, source(tOk ? verified("画像字段齐全") : {}), ctx.actor.userId, tOk ? ctx.now : null) as { id: string }).id;
       created.track_profile++;
+      if (tOk) audit.passed++; else audit.held++;
     }
     for (const h of p.draft?.hmw || []) {
-      const r = insH.get(p.project_id, h.text, h.user_quote, h.rationale, origin, source({ verbatim: h.verbatim, quote_removed: !!h.quote_removed }), ctx.actor.userId) as { id: string };
+      // HMW：原话可查、文字齐全，且所依据的证据至少一条已通过核验，才自动备案
+      const hOk = realKind && !h.quote_removed && !!String(h.text || "").trim() && (h.based_on || []).some((x) => okIds.has(x));
+      const r = insH.get(p.project_id, h.text, h.user_quote, h.rationale, st(hOk), origin, hOk ? source({ ...verified("依据已核验的证据，原话可查"), verbatim: h.verbatim }) : source({ verbatim: h.verbatim, quote_removed: !!h.quote_removed }), ctx.actor.userId, hOk ? ctx.now : null) as { id: string };
       created.hmw++;
+      if (hOk) audit.passed++; else audit.held++;
       for (const ref of h.based_on) {
         if (!ids[ref]) continue;
         insL.run(p.project_id, "based_on", "hmw", r.id, "evidence", ids[ref], origin, ctx.actor.userId);
@@ -102,6 +117,6 @@ defineAction({
       }
       if (trackId) { insL.run(p.project_id, "within", "hmw", r.id, "track_profile", trackId, origin, ctx.actor.userId); created.links++; }
     }
-    return { created };
+    return { created, audit };
   },
 });

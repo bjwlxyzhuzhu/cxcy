@@ -1,7 +1,7 @@
 "use client";
 // 小组面板：学生自己当组长（定题目 + 选组号 + 写项目情景），按学号挑组员；
 // 组员自己填分工，填好后组内显示“张*”（只露姓）而不是学号，用来区分每个人的贡献（不计分）。
-// 组长没写情景时，按宝鸡本地产业、文旅、农业、社会服务、教育推荐题目。
+// 组长没写情景时，按本地产业、文旅、农业、社会服务、教育推荐题目。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/arena/ui";
 import { BAOJI_SCENARIOS, type Scenario } from "@/lib/baoji-scenarios";
@@ -77,12 +77,12 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
   const takenBy = (n: number) => team.taken.find((t) => t.group_no === n && n !== project?.group_no);
   const ownerLabel = team.members.find((m) => m.role === "owner")?.label;
   const me = team.members.find((m) => m.me);
-  // 推荐：宝鸡本地情景，一次给 3 个，可以换一批
+  // 推荐：本地情景，一次给 3 个，可以换一批
   const recos = [0, 1, 2].map((k) => BAOJI_SCENARIOS[(recoAt * 3 + (project?.group_no || 1) * 2 + k * 4) % BAOJI_SCENARIOS.length]); // 间隔 4 取，三条尽量来自不同领域
   const applyReco = (r: Scenario) => { dirty.current = true; setName(r.title); setScen(r.scenario); };
   const Recos = (
     <div className="tm-reco">
-      <div className="tm-reco-h"><span>没想好？试试宝鸡本地题目</span><button type="button" onClick={() => setRecoAt(recoAt + 1)}>换一批</button></div>
+      <div className="tm-reco-h"><span>没想好？试试本地产业题目</span><button type="button" onClick={() => setRecoAt(recoAt + 1)}>换一批</button></div>
       {recos.map((r) => (
         <button key={r.title} type="button" className="tm-reco-i" onClick={() => applyReco(r)}>
           <em>{r.field}</em><b>{r.title}</b><span>{r.scenario}</span>
@@ -197,7 +197,7 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
                           const ok = await act({ action: "project.update", project_id: project.id, name: name.trim(), group_no: gno, scenario: scen.trim() }, "已保存题目、情景和组号", project.id, () => { dirty.current = false; });
                           setSaveNote(ok ? { ok: true, text: "✓ 已保存，全站同步更新" } : { ok: false, text: "✗ 没保存成功，原因见下方提示" });
                         }}>{busy ? "保存中…" : "保存"}</button>
-                      {saveNote ? <span className={saveNote.ok ? "ok" : "bad"}>{saveNote.text}</span> : why && why !== "内容没有改动" ? <span>{why}</span> : null}
+                      {saveNote ? <span className={saveNote.ok ? "ok" : "bad"}>{saveNote.text}</span> : why && why !== "内容没有改动" ? <span role="status" style={{ color: "#B45309", fontWeight: 700 }}>⚠ {why}{why === "请先选一个组号" ? "（点上面标“空”的组号）" : ""}</span> : null}
                     </div>
                   );
                 })()}

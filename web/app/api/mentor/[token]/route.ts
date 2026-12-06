@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { sqlite } from "@/lib/db";
-import { mentorLink, classProjects, ontologyGraph, checkup, briefOf, addExternalReview } from "@/lib/fde";
+import { mentorLink, classProjects, ontologyGraph, checkup, briefForView, addExternalReview } from "@/lib/fde";
 import { qualified, type ReviewRow } from "@/lib/points";
 import { SESSIONS } from "@/lib/curriculum";
 
@@ -20,8 +20,13 @@ export async function GET(_req: Request, { params }: { params: { token: string }
     const rs = (c.prepare("select * from work_reviews where project_id = ? and hidden = 0").all(p.id) as ReviewRow[]).filter(qualified);
     const basis: Record<string, number> = {};
     for (const r of rs) if (r.basis) basis[r.basis] = (basis[r.basis] || 0) + 1;
+    // 课堂同伴提问（作品没有链接时记在 session_answers，item_key = peer:项目id）也算进来，只取问题文字，不带提问人
+    const asks = (c.prepare("select answer from session_answers where item_key = ? order by created_at").all(`peer:${p.id}`) as { answer: string }[])
+      .map((r) => { try { return JSON.parse(r.answer) as { question?: string; basis?: string }; } catch { return {}; } }).filter((a) => String(a.question || "").trim());
+    for (const a of asks) if (a.basis) basis[a.basis] = (basis[a.basis] || 0) + 1;
+    const questions = [...rs.map((r) => r.question), ...asks.map((a) => String(a.question))];
     const mine = c.prepare("select strengths, issues, suggestion, acceptance, created_at from external_reviews where project_id = ? and link_id = ? order by created_at desc").all(p.id, l.id);
-    return { ...p, brief: briefOf(c, p.id), graph: ontologyGraph(c, p.id), checkup: checkup(c, p.id), peer: { count: rs.length, basis, questions: rs.map((r) => r.question).slice(-6) }, mine };
+    return { ...p, brief: briefForView(c, p.id), graph: ontologyGraph(c, p.id), checkup: checkup(c, p.id), peer: { count: questions.length, basis, questions: questions.slice(-6) }, mine };
   });
   return NextResponse.json({ alias: l.alias, session: l.session_no, title: s?.title || "", expires_at: l.expires_at, items });
 }

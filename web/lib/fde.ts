@@ -46,8 +46,8 @@ export function checkup(c: Sqlite, projectId: string) {
   const q = reviews.filter(qualified);
   const avg = q.length ? q.reduce((s, r) => s + Number(r.rating), 0) / q.length : null;
   const adopted = q.filter((r) => r.verdict === "adopted").length;
-  const brief = c.prepare("select status, acceptance from fde_briefs where project_id = ?").get(projectId) as { status: string; acceptance: string } | undefined;
-  const acc = (() => { try { return brief ? (JSON.parse(String(brief.acceptance)) as string[]) : []; } catch { return []; } })();
+  const brief = briefForView(c, projectId);
+  const acc = brief?.acceptance || [];
 
   const dims: Dim[] = [
     { key: "ontology", label: "本体完整度", score: Math.round((certTypes / TYPES.length) * 100), basis: `已认证 ${certTypes} / ${TYPES.length} 类对象` },
@@ -58,8 +58,8 @@ export function checkup(c: Sqlite, projectId: string) {
     { key: "adopt", label: "采纳改进", score: q.length ? Math.round((adopted / q.length) * 100) : null, basis: q.length ? `采纳 ${adopted} / ${q.length} 条有效点评` : "还没有可采纳的点评" },
   ];
   const warnings: string[] = [];
-  if (!brief) warnings.push("还没有填写 FDE 项目任务书（客户、场景、需求、验收标准）");
-  else if (!acc.length) warnings.push("任务书缺少验收标准");
+  if (!brief) warnings.push("还没有提交产品任务书（目标、功能清单、验证指标）");
+  else if (!acc.length) warnings.push("任务书缺少验证指标（验收标准）");
   const ethic = reviews.filter((r) => r.basis === "隐私与伦理").length;
   if (ethic) warnings.push(`${ethic} 位同学提出了隐私与伦理方面的问题`);
   const missing = one(c, "select count(*) n from evidence_items where project_id = ? and status = 'draft' and json_extract(source, '$.quote_removed') = 1", projectId);
@@ -122,4 +122,24 @@ export function addExternalReview(c: Sqlite, r: { project_id: string; session_no
       .run(r.acceptance === "pass" ? "accepted" : "revise", (r.issues || r.suggestion).slice(0, 400), r.alias.slice(0, 30), new Date().toISOString(), r.project_id);
   }
   return row.id;
+}
+
+/** 学生在项目本体里提交的产品任务书（提交即认证）。没有单独填 FDE 任务书时，导师页、大屏、体检都看这一份 */
+export function ontoBrief(c: Sqlite, projectId: string): Brief | null {
+  const r = c.prepare("select * from task_briefs where project_id = ? and status in ('certified','confirmed') order by coalesce(certified_at, created_at) desc limit 1").get(projectId) as Record<string, string> | undefined;
+  if (!r) return null;
+  const list = (v: unknown) => { try { const a = JSON.parse(String(v ?? "[]")); return Array.isArray(a) ? a.map(String).filter((x) => x.trim()) : []; } catch { return String(v || "").split(/\n/).map((x) => x.trim()).filter(Boolean); } };
+  const acc = list(r.metrics);
+  const ok = acc.length > 0 && String(r.goal || "").trim().length > 0;
+  return {
+    project_id: projectId, client: "", scene: String(r.title || ""), need: [String(r.goal || ""), ...list(r.features).map((f) => "· " + f)].filter(Boolean).join("\n"),
+    acceptance: acc, proof: "", status: r.status === "confirmed" ? "accepted" : "delivered",
+    review_note: ok ? `通过：目标已写明，验证指标 ${acc.length} 条（来自产品任务书，已备案），待导师复核` : "需补充：产品任务书缺少目标或验证指标",
+    reviewed_by: "AI 预验收", reviewed_at: r.certified_at || null,
+  };
+}
+/** 展示用：优先 FDE 任务书，没有则用本体产品任务书 */
+export function briefForView(c: Sqlite, projectId: string, withProof = false): Brief | null {
+  const b = briefOf(c, projectId, withProof);
+  return b && (b.acceptance.length || b.status !== "draft") ? b : ontoBrief(c, projectId) || b;
 }
