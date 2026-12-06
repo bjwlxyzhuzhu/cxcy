@@ -12,10 +12,10 @@ const GROUPS = 8;
 const COLORS = ["#38D6FF", "#A78BFA", "#FF8BD1", "#4ADE80", "#FFB86B", "#6FA8FF", "#F472B6", "#FACC15"];
 
 const ROUNDS = [
-  { key: "r1", name: "① 找对象", min: 8, color: "#22D3EE", task: "列出至少 5 个对象类型（如 客户、订单、机床），每个写 2 个属性。每个对象都要指着本组情景卡上的一句话说明“为什么需要它”。" },
-  { key: "r2", name: "② 连关系", min: 8, color: "#A78BFA", task: "画出至少 5 条关系，写清方向与基数（一对一 / 一对多 / 多对多），例如“机床 1—多 缺陷记录”。" },
-  { key: "r3", name: "③ 定动作", min: 7, color: "#FBBF24", task: "写 3 个动作（如 判定缺陷、发起退货、确认授权），每个标明哪一步“AI 执行”、哪一步“人判断”。" },
-  { key: "r4", name: "④ 交叉质询", min: 10, color: "#F472B6", task: "别组从问题卡选一题：本组沿着图上的关系一步步找到答案。走不通，说明图上缺对象或缺关系。" },
+  { key: "r1", name: "① 找对象", min: 8, color: "#0891B2", task: "列出至少 5 个对象类型（如 客户、订单、机床），每个写 2 个属性。每个对象都要指着本组情景卡上的一句话说明“为什么需要它”。" },
+  { key: "r2", name: "② 连关系", min: 8, color: "#7C3AED", task: "画出至少 5 条关系，写清方向与基数（一对一 / 一对多 / 多对多），例如“机床 1—多 缺陷记录”。" },
+  { key: "r3", name: "③ 定动作", min: 7, color: "#D97706", task: "写 3 个动作（如 判定缺陷、发起退货、确认授权），每个标明哪一步“AI 执行”、哪一步“人判断”。" },
+  { key: "r4", name: "④ 交叉质询", min: 10, color: "#DB2777", task: "别组从问题卡选一题：本组沿着图上的关系一步步找到答案。走不通，说明图上缺对象或缺关系。" },
 ];
 
 // 交叉质询问题卡：通用于任何情景
@@ -85,20 +85,20 @@ export default function OntologyGame() {
         )}
         <button onClick={start} style={btn("#0E7490")}>▶ 按小组情景开局</button>
         <span style={{ fontSize: 15, color: "var(--ink)" }}>
-          <b style={{ color: "#4ADE80" }}>{written}</b> 组用自己写的情景 · <b style={{ color: "#FFB86B" }}>{GROUPS - written}</b> 组用推荐情景
+          <b style={{ color: "#15803D" }}>{written}</b> 组用自己写的情景 · <b style={{ color: "#B45309" }}>{GROUPS - written}</b> 组用推荐情景
         </span>
-        <Link href="/learn/ontology" style={{ fontSize: 15, color: "#7FE3FF" }}>学生工具：本体实验室 →</Link>
+        <Link href="/learn/ontology" style={{ fontSize: 15, color: "#0E7490" }}>学生工具：本体实验室 →</Link>
         <span style={{ marginLeft: "auto", fontSize: 14, color: "var(--mut)" }}>计分板只存在这台电脑，不进入平台计分</span>
       </div>
-      {err && <div style={{ color: "#FF9B9B", fontSize: 15, marginBottom: 10 }}>{err}</div>}
+      {err && <div style={{ color: "#DC2626", fontSize: 15, marginBottom: 10 }}>{err}</div>}
 
-      {/* 轮次与计时：深色底上的色块 */}
+      {/* 轮次与计时：浅色卡片上的色块 */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "stretch", marginBottom: 12 }}>
         {ROUNDS.map((x, i) => {
           const on = i === round;
           return (
             <button key={x.key} onClick={() => goRound(i)} style={{ flex: "1 1 200px", textAlign: "left", cursor: "pointer", fontFamily: "inherit", borderRadius: 14, padding: "12px 14px", color: "var(--ink)",
-              background: on ? `${x.color}38` : `${x.color}14`, border: `${on ? 2 : 1}px solid ${on ? x.color : x.color + "55"}`, boxShadow: on ? `0 0 0 3px ${x.color}22` : "none" }}>
+              background: on ? `linear-gradient(${x.color}30, ${x.color}30), #fff` : `linear-gradient(${x.color}12, ${x.color}12), #F8FAFD`, border: `${on ? 2 : 1}px solid ${on ? x.color : x.color + "55"}`, boxShadow: on ? `0 0 0 3px ${x.color}22` : "none" }}>
               <div style={{ fontWeight: 900, fontSize: 16, color: x.color }}>{x.name} · {x.min} 分钟</div>
               <div style={{ fontSize: 14.5, lineHeight: 1.65, marginTop: 4, color: "var(--ink)" }}>{x.task}</div>
             </button>
@@ -107,10 +107,10 @@ export default function OntologyGame() {
       </div>
       <div style={{ ...box, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", borderColor: r.color, marginBottom: 12 }}>
         <span style={{ fontSize: 16, fontWeight: 900, color: r.color }}>{r.name}</span>
-        <span style={{ fontFamily: "Consolas,monospace", fontSize: 46, fontWeight: 900, color: left <= 60 ? "#FF6B6B" : "var(--ink)" }}>{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</span>
+        <span style={{ fontFamily: "Consolas,monospace", fontSize: 46, fontWeight: 900, color: left <= 60 ? "#DC2626" : "var(--ink)" }}>{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</span>
         <button onClick={() => setRunning((v) => !v)} style={btn(running ? "#B91C1C" : "#15803D")}>{running ? "暂停" : "开始计时"}</button>
         <button onClick={() => { setLeft(r.min * 60); setRunning(false); }} style={btn("#475569")}>重置</button>
-        {round < ROUNDS.length - 1 && <button onClick={() => goRound(round + 1)} style={btn("#6D28D9")}>下一轮 →</button>}
+        {round < ROUNDS.length - 1 && <button onClick={() => goRound(round + 1)} style={btn("#2F5FD0")}>下一轮 →</button>}
       </div>
 
       {/* 情景卡：每组一张，色块 + 浅色字 */}
@@ -118,7 +118,7 @@ export default function OntologyGame() {
         {cards.map((c, i) => {
           const col = COLORS[i];
           return (
-            <div key={c.group_no} style={{ borderRadius: 16, padding: "14px 16px", background: `linear-gradient(160deg, ${col}2E, ${col}10)`, border: `1px solid ${col}66`, borderLeft: `6px solid ${col}`, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div key={c.group_no} style={{ borderRadius: 16, padding: "14px 16px", background: `linear-gradient(160deg, ${col}2A, ${col}0D), #F8FAFD`, border: `1px solid ${col}66`, borderLeft: `6px solid ${col}`, display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ fontFamily: "Consolas,monospace", fontWeight: 900, fontSize: 15, padding: "2px 10px", borderRadius: 999, background: col, color: "#0B0B24" }}>第 {c.group_no} 组</span>
                 <b style={{ flex: 1, fontSize: 16.5, color: "var(--ink)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.title}</b>
@@ -126,7 +126,7 @@ export default function OntologyGame() {
               </div>
               <div style={{ fontSize: 15, lineHeight: 1.7, color: "var(--ink)" }}>{c.scenario}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: "auto" }}>
-                <span style={{ fontSize: 13, fontWeight: 700, padding: "2px 10px", borderRadius: 999, background: c.source === "student" ? "rgba(74,222,128,.18)" : "rgba(255,184,107,.18)", color: c.source === "student" ? "#86EFAC" : "#FFD18A" }}>
+                <span style={{ fontSize: 13, fontWeight: 700, padding: "2px 10px", borderRadius: 999, background: c.source === "student" ? "rgba(74,222,128,.18)" : "rgba(255,184,107,.18)", color: c.source === "student" ? "#15803D" : "#B45309" }}>
                   {c.source === "student" ? `组长填写 · ${c.members} 人` : `推荐 · 宝鸡${c.field}`}
                 </span>
                 <span style={{ flex: 1 }} />
@@ -145,7 +145,7 @@ export default function OntologyGame() {
           <b style={{ fontSize: 16 }}>计分规则（只认依据）</b>
           <div style={{ display: "grid", gap: 6, marginTop: 10 }}>
             {RUBRIC.map(([t, p, c]) => (
-              <div key={t} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15, padding: "6px 10px", borderRadius: 10, background: `${c}18`, border: `1px solid ${c}44` }}>
+              <div key={t} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 15, padding: "6px 10px", borderRadius: 10, background: `linear-gradient(${c}18, ${c}18), #F8FAFD`, border: `1px solid ${c}44` }}>
                 <span style={{ flex: 1, color: "var(--ink)" }}>{t}</span><b style={{ color: c }}>{p}</b>
               </div>
             ))}

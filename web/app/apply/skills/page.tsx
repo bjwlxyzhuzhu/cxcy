@@ -73,7 +73,7 @@ export default function SkillsPage() {
         </div>
 
         <div style={{ marginBottom: 12 }}><ProjectBar /></div>
-        <div style={{ fontSize: 14, color: "#9fb6e0", background: "rgba(120,200,255,.06)", border: "1px solid rgba(120,200,255,.18)", borderRadius: 10, padding: "9px 13px", marginBottom: 12 }}>技能保存在<b style={{ color: "#cfe0ff" }}>本机浏览器</b>（无需登录、无需配置）。换设备 / 清浏览器缓存会丢失，重要技能记得另存。</div>
+        <div style={{ fontSize: 14, color: "#475569", background: "rgba(120,200,255,.06)", border: "1px solid rgba(120,200,255,.18)", borderRadius: 10, padding: "9px 13px", marginBottom: 12 }}>技能保存在<b style={{ color: "#1E3A8A" }}>本机浏览器</b>（无需登录、无需配置）。换设备 / 清浏览器缓存会丢失，重要技能记得另存。</div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {TABS.map((t) => (
@@ -101,7 +101,7 @@ export default function SkillsPage() {
               {(toolbox?.mine || []).map((s) => card(s, true, (
                 <>
                   <span style={{ fontSize: 14.5, color: "#15803D" }}>● 已启用</span>
-                  <button onClick={() => del(s.id)} disabled={busy === s.id} style={{ marginLeft: "auto", padding: "6px 12px", borderRadius: 9, border: `1px solid ${T.line}`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, color: "#ff9aa8", background: "transparent" }}>{busy === s.id ? "…" : "删除"}</button>
+                  <button onClick={() => del(s.id)} disabled={busy === s.id} style={{ marginLeft: "auto", padding: "6px 12px", borderRadius: 9, border: `1px solid ${T.line}`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, color: "#DC2626", background: "transparent" }}>{busy === s.id ? "…" : "删除"}</button>
                 </>
               )))}
               {!(toolbox?.mine || []).length && <div style={{ color: T.mut, fontSize: 14.5 }}>还没有自有技能——用上面的表单沉淀第一个。</div>}

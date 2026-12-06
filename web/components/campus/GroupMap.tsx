@@ -84,7 +84,7 @@ export default function GroupMap({ teams, seats, selected, onPick }: { teams: Ca
         .gm-sum>div{position:relative;padding:10px 14px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
         .gm-sum span{display:block;font-size:12.5px;color:var(--mut)}
         .gm-sum b{font-family:Consolas,monospace;font-size:24px;color:var(--ink)}.gm-sum small{font-size:14px;color:var(--mut)}
-        .gm-sum em{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:linear-gradient(90deg,#8B7BFF,#38D6FF)}
+        .gm-sum em{position:absolute;left:0;bottom:0;height:4px;width:var(--w);background:linear-gradient(90deg,#4F6BED,#38D6FF)}
         .gm-sum .warn{border-color:rgba(255,178,122,.5)}.gm-sum .warn b{color:#FFB27A}.gm-sum p{margin:0;font-size:12px;color:var(--mut)}
         .gm-front{margin:0 auto 14px;width:46%;text-align:center;padding:8px 0;border-radius:10px;font-size:14px;letter-spacing:.5em;color:var(--mut);border:1px dashed var(--line)}
         .gm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}

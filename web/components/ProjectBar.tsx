@@ -55,7 +55,7 @@ export default function ProjectBar({ dark = true }: { dark?: boolean }) {
   );
   return (
     <div style={wrap}>
-      <span>{st.group ? <b style={{ fontFamily: "Consolas,monospace", color: "#7FE3FF", marginRight: 8 }}>第 {st.group} 组</b> : null}<b>{st.name}</b>{st.lead && <span style={{ marginLeft: 8, fontSize: 13, padding: "2px 8px", borderRadius: 999, color: "#FFD18A", border: "1px solid rgba(255,209,138,.5)" }}>团队负责人</span>}</span>
+      <span>{st.group ? <b style={{ fontFamily: "Consolas,monospace", color: "#0E7490", marginRight: 8 }}>第 {st.group} 组</b> : null}<b>{st.name}</b>{st.lead && <span style={{ marginLeft: 8, fontSize: 13, padding: "2px 8px", borderRadius: 999, color: "#B45309", border: "1px solid rgba(255,209,138,.5)" }}>团队负责人</span>}</span>
       {step && <span style={{ color: mut }}>本页对应第 {step} 步「{STEP_GUIDE[step - 1].label}」</span>}
       <span style={{ color: mut }}>进度 {st.done}/8 · 当前在第 {st.current} 步</span>
       <Link href="/studio" style={link}>回到工作台 →</Link>

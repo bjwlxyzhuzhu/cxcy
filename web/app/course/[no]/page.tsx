@@ -58,9 +58,9 @@ export default function SessionPage() {
   ];
   if (s.test === "pre") parts.push({ k: "pre", label: "前测", done: !!tests.pre, node: <Block n="P" title="前测 · 证据意识（记下你的起点）" color={st.color}><EvidenceTest sessionNo={no} kind="pre" done={tests.pre} onDone={load} /></Block> });
   if (quizOf(no).length > 0) parts.push({ k: "qpre", label: "前测", done: !!got("quiz_pre"), node: <Block n="P" title="前测" color={st.color}><Quiz no={no} kind="pre" done={got("quiz_pre")} onSaved={load} /></Block> });
-  parts.push({ k: "p", label: s.type === "lab" ? "PDCA 闯关" : "课堂任务", done: ct.tasks.length > 0 && ct.tasks.every((t) => got(`task:${t.key}`)), node: (
+  parts.push({ k: "p", label: s.type === "lab" ? "PDCA 闯关" : ct.pdca ? "路演 · 质询 · 改进" : "课堂任务", done: ct.tasks.length > 0 && ct.tasks.every((t) => got(`task:${t.key}`)), node: (
     <>
-      <Block n="P" title={s.type === "lab" ? "参与 · PDCA 闯关" : "参与 · 课堂任务"} color={st.color}>
+      <Block n="P" title={s.type === "lab" ? "参与 · PDCA 闯关" : ct.pdca ? "参与 · 闪电路演、质询与改进" : "参与 · 课堂任务"} color={st.color}>
         {no === 5 && (
           <div style={{ marginBottom: 12 }}>
             <div style={{ fontSize: 16, fontWeight: 800, marginBottom: 6 }}>本学期 8 个 FDE 真实项目需求单（8 个小组各领一个；队长到“我的项目”领取）</div>
@@ -160,7 +160,7 @@ export default function SessionPage() {
         .cs-hero{border-radius:24px;padding:30px 36px}
         .cs-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
         .cs-h{font-size:32px;margin:8px 0 10px;line-height:1.3;color:var(--ink)}
-        .cs-core{font-size:17px;font-weight:700;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(139,123,255,.22),rgba(56,214,255,.08));border-left:4px solid #38D6FF}
+        .cs-core{font-size:17px;font-weight:700;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(8,145,178,.12),rgba(79,107,237,.06));border-left:4px solid #0891B2}
         .cs-goals{margin:14px 0 0;padding-left:22px;color:var(--mut);font-size:15.5px;line-height:1.8}
         .cs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
         .cs-seg{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
@@ -174,10 +174,10 @@ export default function SessionPage() {
         .cs-fold section{background:none!important;border:0!important;box-shadow:none!important;padding:12px 0 0!important}
         .cs-steps{display:flex;gap:8px;flex-wrap:wrap}
         .cs-steps button{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 18px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-        .cs-steps button b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#0c0f2a;border:2px solid var(--line);font-family:Consolas,monospace;font-size:14px}
-        .cs-steps button.ok{color:var(--ink)}.cs-steps button.ok b{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
+        .cs-steps button b{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid var(--line);font-family:Consolas,monospace;font-size:14px}
+        .cs-steps button.ok{color:var(--ink)}.cs-steps button.ok b{background:#4F6BED;border-color:#4F6BED;color:#fff}
         .cs-steps button.on{color:#fff;background:var(--pill);border-color:transparent}
-        .cs-steps button.on b{border-color:#38D6FF}
+        .cs-steps button.on b{border-color:#fff;color:#2F5FD0}
       ` }} />
     </LearnChrome>
   );
@@ -280,7 +280,7 @@ function Reflect({ no, saved, onSaved }: { no: number; saved?: string; onSaved: 
 }
 // ───────────── 上机课：PDCA 闯关 ─────────────
 const PH = ["p", "d", "c", "a"] as const;
-const PH_COLOR = { p: "#1D4ED8", d: "#6D28D9", c: "#B45309", a: "#15803D" };
+const PH_COLOR = { p: "#1D4ED8", d: "#2F5FD0", c: "#B45309", a: "#15803D" };
 
 function PdcaBoard({ no, ct, color }: { no: number; ct: SessionContent; color: string }) {
   const spec = ct.pdca!;
@@ -393,9 +393,9 @@ function JudgePanel({ no, roundId, judge, onDone }: { no: number; roundId: strin
   if (judge) return <JudgeList judge={judge} />;
   const ask = async () => { setBusy(true); setMsg(""); try { await api("/api/me/judge", { body: { session_no: no, round_id: roundId } }); onDone(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } };
   return (
-    <div style={{ padding: 12, borderRadius: 10, border: "1px dashed #6D28D9", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+    <div style={{ padding: 12, borderRadius: 10, border: "1px dashed #2F5FD0", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
       <span style={{ fontSize: 15.5 }}>⚖️ 请评委团（投资人、比赛评委、产业导师、用户代表、政策专家）来质询你们这一轮的计划。</span>
-      <Btn color="#6D28D9" disabled={busy} onClick={ask}>{busy ? "评委团思考中…" : "请评委团质询"}</Btn>
+      <Btn color="#2F5FD0" disabled={busy} onClick={ask}>{busy ? "评委团思考中…" : "请评委团质询"}</Btn>
       {msg && <span style={{ color: lift(C.danger), fontSize: 14.5 }}>{msg}</span>}
     </div>
   );
@@ -452,7 +452,7 @@ function PeerBox({ no, peer, chips, onSaved }: { no: number; peer: Peer; chips: 
         </select>
         {pid && (work
           ? <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", margin: "8px 0" }}>
-              <a href={work.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14.5, fontWeight: 700, color: "#22D3EE" }}>打开「{work.title} {work.version}」试用 ↗</a>
+              <a href={work.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14.5, fontWeight: 700, color: "#0891B2" }}>打开「{work.title} {work.version}」试用 ↗</a>
               <label style={{ fontSize: 14.5, display: "flex", gap: 6, alignItems: "center" }}><input type="checkbox" checked={tried} onChange={(e) => setTried(e.target.checked)} />我亲手试用过</label>
               <span style={{ fontSize: 14.5 }}>有用程度 {[1, 2, 3, 4, 5].map((k) => <button key={k} onClick={() => setRating(k)} aria-label={`${k} 分`} style={{ fontSize: 17, background: "none", border: "none", cursor: "pointer", color: k <= rating ? "#FACC15" : "var(--mut)", padding: 0 }}>★</button>)}</span>
             </div>
@@ -533,7 +533,7 @@ function Feedback({ stamp }: { stamp: number }) {
       <div style={{ display: "grid", gap: 6 }}>
         {items.map((t, i) => (
           <div key={i} style={{ padding: "8px 12px", borderRadius: 8, borderLeft: `4px solid ${col(t.level)}`, background: "var(--card2)", fontSize: 15 }}>
-            <b>{t.title}</b>　{t.text} {t.href && <Link href={t.href} style={{ color: "#22D3EE" }}>去看看 →</Link>}
+            <b>{t.title}</b>　{t.text} {t.href && <Link href={t.href} style={{ color: "#0891B2" }}>去看看 →</Link>}
           </div>
         ))}
       </div>

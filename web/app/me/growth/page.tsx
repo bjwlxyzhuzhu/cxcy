@@ -23,7 +23,7 @@ type ICard = {
 const CARD_STATUS: Record<string, { label: string; color: string }> = {
   accepted: { label: "已接受", color: "#15803D" },
   improved: { label: "已改进", color: "#0E7490" },
-  disputed: { label: "申诉中 · 待教师裁决", color: "#f5a623" },
+  disputed: { label: "申诉中 · 待教师裁决", color: "#B45309" },
 };
 
 /** 猫头鹰督导卡：四段式（一针见血→证据→怎么改→去哪练）+ 学生三按钮 */
@@ -64,7 +64,7 @@ function OwlCards({ cards, readOnly, onRespond }: {
           <p style={{ fontSize: 14, color: "var(--mut)", lineHeight: 1.7, marginBottom: 6 }}><b style={{ color: "var(--ink)" }}>📌 证据：</b>{c.evidence}</p>
           <p style={{ fontSize: 14.5, lineHeight: 1.75, marginBottom: 10 }}><b>🔧 怎么改：</b>{c.advice}</p>
           {c.link_href && (
-            <Link href={c.link_href} style={{ display: "inline-block", fontSize: 14.5, fontWeight: 800, color: "#f5a623", textDecoration: "none", border: "1px solid rgba(245,166,35,.5)", borderRadius: 999, padding: "8px 16px", marginBottom: readOnly ? 0 : 12 }}>
+            <Link href={c.link_href} style={{ display: "inline-block", fontSize: 14.5, fontWeight: 800, color: "#B45309", textDecoration: "none", border: "1px solid rgba(245,166,35,.5)", borderRadius: 999, padding: "8px 16px", marginBottom: readOnly ? 0 : 12 }}>
               🚀 {c.link_label || "去练一练"} →
             </Link>
           )}
@@ -104,17 +104,17 @@ function OwlCards({ cards, readOnly, onRespond }: {
 
 const KIND_META: Record<string, { icon: string; label: string; color: string }> = {
   topic_match: { icon: "🧭", label: "选题结论", color: "#0369A1" },
-  bp_draft: { icon: "📄", label: "BP 成稿", color: "#f5a623" },
-  expert_review: { icon: "🦉", label: "专家打磨", color: "#6D28D9" },
+  bp_draft: { icon: "📄", label: "BP 成稿", color: "#B45309" },
+  expert_review: { icon: "🦉", label: "专家打磨", color: "#2F5FD0" },
   defense_radar: { icon: "🎤", label: "答辩雷达", color: "#C2410C" },
   crew_final: { icon: "🐼", label: "驾驶舱成稿", color: "#15803D" },
   export_doc: { icon: "⬇️", label: "成果导出", color: "#0E7490" },
-  skill_use: { icon: "🧩", label: "技能启用", color: "#eab308" },
+  skill_use: { icon: "🧩", label: "技能启用", color: "#A16207" },
   intervention_response: { icon: "💬", label: "干预回应", color: "#BE185D" },
 };
 const kindMeta = (k: string) => KIND_META[k] || { icon: "⭐", label: k, color: "#9aa6c8" };
 
-const LINE_COLORS = ["#C2410C", "#0E7490", "#6D28D9", "#15803D", "#f5a623", "#BE185D", "#0369A1"];
+const LINE_COLORS = ["#C2410C", "#0E7490", "#2F5FD0", "#15803D", "#f5a623", "#BE185D", "#0369A1"];
 
 const fmtTime = (iso: string) => new Date(iso).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
@@ -226,8 +226,8 @@ export default function GrowthPage() {
     return [
       { label: "点亮星星", v: ev.length, unit: "颗", color: "#0E7490" },
       { label: "模拟答辩", v: defenses.length, unit: "场", color: "#C2410C", extra: defenses.length > 1 && firstT != null && lastT != null ? `总分 ${firstT} → ${lastT}` : "" },
-      { label: "成稿/导出", v: cnt("bp_draft") + cnt("crew_final") + cnt("export_doc"), unit: "份", color: "#f5a623" },
-      { label: "启用技能", v: cnt("skill_use"), unit: "个", color: "#6D28D9" },
+      { label: "成稿/导出", v: cnt("bp_draft") + cnt("crew_final") + cnt("export_doc"), unit: "份", color: "#B45309" },
+      { label: "启用技能", v: cnt("skill_use"), unit: "个", color: "#2F5FD0" },
     ];
   }, [events, defenses]);
 
@@ -236,7 +236,7 @@ export default function GrowthPage() {
   return (
     <LearnChrome emoji="🌌" title="成长星图" subtitle="人的故事 · 项目作证 —— 每一颗星都是服务端盖章的真实产出">
       {viewUser && (
-        <div style={{ ...card, marginBottom: 14, padding: "10px 16px", fontSize: 14.5, color: "#f5a623" }}>
+        <div style={{ ...card, marginBottom: 14, padding: "10px 16px", fontSize: 14.5, color: "#B45309" }}>
           👩‍🏫 教师视角：正在查看指定学生的成长星图
         </div>
       )}

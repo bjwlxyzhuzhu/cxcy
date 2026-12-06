@@ -100,7 +100,7 @@ function Detail({ t, onClose }: { t: Tpl; onClose: () => void }) {
           <span style={{ fontSize: 14.5, padding: "3px 10px", borderRadius: 999, border: "1px solid var(--line)", color: "var(--mut)" }}>{t.ext.toUpperCase()} · {t.size_kb} KB</span>
           <a href={t.file} download style={{ marginLeft: "auto", fontSize: 14, color: "#fff", textDecoration: "none", fontWeight: 700, borderRadius: 999, padding: "6px 14px", background: "linear-gradient(120deg,var(--cyan),var(--violet))" }}>⬇ 下载原始文件</a>
         </div>
-        <CoachSession key={t.id} system={system} greeting={greeting} accent="#6D28D9" multiline
+        <CoachSession key={t.id} system={system} greeting={greeting} accent="#2F5FD0" multiline
           exportTitle={`模板问答 · ${t.name}`}
           promptTags={["这个模板每部分该写什么？", "按我的项目带我填一遍", "评委看这部分最看重什么？"]}
           placeholder="问这个模板怎么用，或说说你的项目让我带你填…（📎 可传草稿）"

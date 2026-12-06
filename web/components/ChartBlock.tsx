@@ -9,7 +9,7 @@ export type ChartSpec = {
   series: { name?: string; data: number[] }[];
 };
 
-const COLORS = ["#0E7490", "#C2410C", "#6D28D9", "#15803D", "#f5a623", "#BE185D", "#0369A1"];
+const COLORS = ["#0E7490", "#C2410C", "#2F5FD0", "#15803D", "#f5a623", "#BE185D", "#0369A1"];
 
 function parseSpec(raw: string): ChartSpec | null {
   try {
@@ -117,7 +117,7 @@ export function ChartSVG({ spec }: { spec: ChartSpec }) {
 
   return (
     <div style={{ border: "1px solid #E2E8F0", borderRadius: 12, background: "rgba(6,10,26,.55)", padding: "8px 6px", margin: "8px 0" }}>
-      {spec.title && <div style={{ fontSize: 14, fontWeight: 700, textAlign: "center", color: "#dce6ff", marginBottom: 2 }}>📈 {spec.title}</div>}
+      {spec.title && <div style={{ fontSize: 14, fontWeight: 700, textAlign: "center", color: "#1E3A8A", marginBottom: 2 }}>📈 {spec.title}</div>}
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }}>{body}</svg>
     </div>
   );

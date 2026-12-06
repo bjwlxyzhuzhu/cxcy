@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 export type LItem = { id: string; name: string; work: { title: string; url: string } | null; peer: { total: number; tried: number; basis: Record<string, number>; highlights: string[]; questions: { q: string; basis: string }[] } };
 type Run = { idx: number; phase: "idle" | "talk" | "gap" | "done"; until: number; paused: number };
 const KEY = "lightning-run-v1";
-const HUES = ["#38D6FF", "#8B7BFF", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
+const HUES = ["#38D6FF", "#4F6BED", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
 const mono: React.CSSProperties = { fontFamily: "ui-monospace,Menlo,Consolas,monospace" };
 
 function beep(times = 1) {
@@ -82,7 +82,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
   if (!n) return <div style={{ fontSize: 17, color: "var(--mut)", padding: 30 }}>这个班级还没有项目。</div>;
 
   const box: React.CSSProperties = { borderRadius: 18, padding: 18, background: "var(--glass)", backdropFilter: "blur(18px)", border: "1px solid var(--line)" };
-  const b = (bg: string, extra?: React.CSSProperties): React.CSSProperties => ({ fontSize: 15, fontWeight: 800, padding: "9px 16px", borderRadius: 12, border: bg === "none" ? "1px solid var(--line)" : "none", background: bg === "none" ? "var(--card2)" : bg, color: "#fff", cursor: "pointer", fontFamily: "inherit", ...extra });
+  const b = (bg: string, extra?: React.CSSProperties): React.CSSProperties => ({ fontSize: 15, fontWeight: 800, padding: "9px 16px", borderRadius: 12, border: bg === "none" ? "1px solid var(--line)" : "none", background: bg === "none" ? "var(--card2)" : bg, color: bg === "none" ? "var(--ink)" : "#fff", cursor: "pointer", fontFamily: "inherit", ...extra });
 
   return (
     <div style={{ display: "grid", gap: 14 }}>
@@ -103,7 +103,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
               <button type="button" style={b("none")} onClick={pause}>{run.paused ? "▶ 继续" : "⏸ 暂停"}</button>
               <button type="button" style={b("none")} onClick={next}>{run.idx >= n - 1 ? "结束路演" : "下一组 ⏭"}</button>
             </>}
-        <button type="button" style={b(reveal ? "#B45309" : "#6D28D9")} onClick={() => setReveal(!reveal)}>{reveal ? "回到路演" : "📊 数据揭晓"}</button>
+        <button type="button" style={b(reveal ? "#B45309" : "#2F5FD0")} onClick={() => setReveal(!reveal)}>{reveal ? "回到路演" : "📊 数据揭晓"}</button>
       </div>
 
       {!reveal && (
@@ -126,16 +126,16 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
                   <span style={{ ...mono, fontSize: 18, color: HUES[run.idx % 8], fontWeight: 900 }}>{run.idx + 1} / {n}</span>
                   <b style={{ fontSize: 34 }}>{cur.name}</b>
                 </div>
-                {cur.work ? <div style={{ fontSize: 18 }}>🤖 {cur.work.title}{cur.work.url && <a href={cur.work.url} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 10, color: "#7FE3FF", fontWeight: 700 }}>打开作品 ↗</a>}</div> : <div style={{ color: "var(--mut)" }}>还没有提交作品链接</div>}
+                {cur.work ? <div style={{ fontSize: 18 }}>🤖 {cur.work.title}{cur.work.url && <a href={cur.work.url} target="_blank" rel="noopener noreferrer" style={{ marginLeft: 10, color: "#0E7490", fontWeight: 700 }}>打开作品 ↗</a>}</div> : <div style={{ color: "var(--mut)" }}>还没有提交作品链接</div>}
                 <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-                  <div style={{ ...mono, fontSize: 120, lineHeight: 1, fontWeight: 900, color: run.phase === "gap" ? "#94A3B8" : sec <= 10 ? "#F87171" : sec <= 30 ? "#FBBF24" : "#EEF1FF" }}>
+                  <div style={{ ...mono, fontSize: 120, lineHeight: 1, fontWeight: 900, color: run.phase === "gap" ? "#64748B" : sec <= 10 ? "#DC2626" : sec <= 30 ? "#D97706" : "#14213D" }}>
                     {Math.floor(sec / 60)}:{String(sec % 60).padStart(2, "0")}
                   </div>
                   <div style={{ fontSize: 20, fontWeight: 800, color: run.phase === "gap" ? "#94A3B8" : HUES[run.idx % 8] }}>
                     {run.paused ? "已暂停" : run.phase === "gap" ? `换场 · 下一组：${items[run.idx + 1]?.name || ""}` : "汇报中"}
                   </div>
                 </div>
-                <div style={{ height: 10, borderRadius: 6, background: "rgba(255,255,255,.1)", overflow: "hidden" }}>
+                <div style={{ height: 10, borderRadius: 6, background: "var(--track)", overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${Math.min(100, (1 - left / ((run.phase === "gap" ? gap : talk) * 1000)) * 100)}%`, background: run.phase === "gap" ? "#64748B" : HUES[run.idx % 8], transition: "width .25s linear" }} />
                 </div>
                 <div style={{ display: "flex", gap: 28 }}>
@@ -172,7 +172,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
               {all.length === 0 ? <div style={{ color: "var(--mut)" }}>还没有同伴提问</div> : all.slice(0, 4).map(([k, v], i) => (
                 <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, margin: "3px 0", fontSize: 15 }}>
                   <span style={{ width: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k}</span>
-                  <div style={{ flex: 1, height: 12, background: "rgba(255,255,255,.1)", borderRadius: 6 }}><div style={{ width: `${(v / all[0][1]) * 100}%`, height: "100%", borderRadius: 6, background: HUES[i] }} /></div>
+                  <div style={{ flex: 1, height: 12, background: "var(--track)", borderRadius: 6 }}><div style={{ width: `${(v / all[0][1]) * 100}%`, height: "100%", borderRadius: 6, background: HUES[i] }} /></div>
                   <span style={{ ...mono, width: 28, textAlign: "right" }}>{v}</span>
                 </div>
               ))}
@@ -184,7 +184,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
               return (
                 <button key={it.id} type="button" onClick={() => setPick(on ? pick.filter((x) => x !== it.id) : [...pick, it.id].slice(-3))}
                   style={{ textAlign: "left", padding: 14, borderRadius: 16, cursor: "pointer", fontFamily: "inherit", color: "var(--ink)", display: "grid", gap: 6,
-                    border: `2px solid ${on ? "#FACC15" : HUES[i % 8] + "66"}`, background: `color-mix(in srgb, ${HUES[i % 8]} 12%, rgba(18,16,48,.85))` }}>
+                    border: `2px solid ${on ? "#FACC15" : HUES[i % 8] + "66"}`, background: `color-mix(in srgb, ${HUES[i % 8]} 10%, #fff)` }}>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", minHeight: 22 }}>
                     {mostAsked?.id === it.id && it.peer.total > 0 && <span style={tag("#38D6FF")}>被问最多</span>}
                     {focused?.id === it.id && <span style={tag("#FFB547")}>问题最集中</span>}
@@ -204,7 +204,7 @@ export default function Lightning({ items, klass, onDeepDive }: { items: LItem[]
           <div style={{ ...box, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", padding: 12 }}>
             <span style={{ fontSize: 15 }}>点上面的卡片选 2–3 组，进入深度质询（并排上屏 · 评委团质询 · 导师点评）。建议选“被问最多”和“问题最集中”的组。</span>
             <span style={{ flex: 1 }} />
-            <button type="button" disabled={!pick.length} style={b("linear-gradient(120deg,#8B7BFF,#38D6FF)", { opacity: pick.length ? 1 : 0.45 })} onClick={() => onDeepDive(pick)}>进入深度质询（{pick.length} 组）→</button>
+            <button type="button" disabled={!pick.length} style={b("linear-gradient(120deg,#4F6BED,#38D6FF)", { opacity: pick.length ? 1 : 0.45 })} onClick={() => onDeepDive(pick)}>进入深度质询（{pick.length} 组）→</button>
           </div>
         </div>
       )}

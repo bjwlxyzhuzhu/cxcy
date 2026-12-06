@@ -152,13 +152,13 @@ export default function GuidePage() {
           </div>
           <p className="gd-p">每次课的“总结”里都有 <K>AI 使用申报</K>：勾选这次用 AI 做了什么、哪些判断是你自己做的；没用就选“没有使用 AI”。</p>
         </Topic>
-        <Topic id="open" no="11" title="公开课当天（第 20 次课）" gist="FDE 交付评审会：演示 → 试用 → 质询 → 用证据回应">
+        <Topic id="open" no="11" title="公开课当天（第 20 次课）" gist="FDE 交付评审会：闪电路演 → 数据揭晓 → 导师质询 → 当堂改进">
           <Steps items={[
-            { t: "课前", d: "核对任务书的验收标准，整理本体图与证据；每组准备 2 分钟演示。" },
-            { t: "看演示、亲手试用", d: "在本次课页面选正在演示的作品，在自己的设备上试用。" },
-            { t: "挑问题、写亮点", d: "问题匿名汇总给对方，并实时出现在老师的作品展台大屏上。" },
-            { t: "分组诊断", d: "8 组各自讨论，选出最关键的 1 个问题交给产业导师（屏幕上只显示“产业导师”）。" },
-            { t: "改进与反思", d: "完成 C 检查与 A 处理，提交 V1.0；做后测，写反思。" },
+            { t: "课前", d: "组长准备 90 秒汇报，按四步讲：用户问题证据、本体一张图、一次证伪与修正、现场演示；组员确认自己的分工已填好。" },
+            { t: "闪电路演", d: "8 组按组号上台，每组 90 秒，大屏自动计时。没上台的同学在本次课页面选正在讲的组，能试用就先试用，再挑一个带依据的问题。" },
+            { t: "数据揭晓", d: "大屏亮出全班共性问题和每组被问最多的问题类型；老师选 2 组接受产业导师与 AI 评委团深度质询（屏幕上只显示“产业导师”）。" },
+            { t: "当堂改进", d: "每组写一条“改什么 + 凭哪条证据”，组员按分工各认领一项；没被选中的组对照导师课前写好的书面点评来改。" },
+            { t: "收尾", d: "做后测、写反思、完成 AI 使用申报；课后到成长档案提交 V1.0。" },
           ]} />
         </Topic>
         <Topic id="award" no="12" title="参赛获奖登记" gist="附证书或公示链接，老师审核后进档案">
@@ -175,19 +175,19 @@ export default function GuidePage() {
             { t: "我还没有小组", d: "等组长把你加进去，或者自己当组长（见第 05 节）。" },
             { t: "评委团提示“使用题库质询”", d: "当时没有可用的模型，题目来自内置题库，照常回应。" },
           ]} />
-          <p className="gd-p">还有问题：看 <Link href="/agents" style={{ color: "#7FE3FF" }}>智能体与数据治理说明</Link>，或直接问任课老师。</p>
+          <p className="gd-p">还有问题：看 <Link href="/agents" style={{ color: "#0E7490" }}>智能体与数据治理说明</Link>，或直接问任课老师。</p>
         </Topic>
       </div>
       <style dangerouslySetInnerHTML={{ __html: `
         .guide{display:grid;gap:12px;max-width:1080px}
         .gd-hero{border-radius:24px;padding:24px 28px;display:grid;gap:16px;position:relative}
         .gd-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative}
-        .gd-flow:before{content:"";position:absolute;left:8%;right:8%;top:26px;height:2px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);opacity:.6}
+        .gd-flow:before{content:"";position:absolute;left:8%;right:8%;top:26px;height:2px;background:linear-gradient(90deg,#4F6BED,#38D6FF);opacity:.6}
         .gd-node{position:relative;display:grid;justify-items:center;text-align:center;gap:4px}
-        .gd-node b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:17px;background:#0c0f2a;border:2px solid #38D6FF;color:#7FE3FF;box-shadow:0 0 18px rgba(56,214,255,.35)}
+        .gd-node b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:17px;background:#0c0f2a;border:2px solid #38D6FF;color:#0E7490;box-shadow:0 0 18px rgba(56,214,255,.35)}
         .gd-nt{font-weight:800;font-size:16px;color:var(--ink)}.gd-nd{font-size:13.5px;color:var(--mut);line-height:1.5}
         .gd-rule{font-size:15px;color:var(--ink);padding:12px 16px;border-radius:14px;background:rgba(124,107,255,.14);border:1px solid rgba(124,107,255,.35)}
-        .gd-rule span{color:#7FE3FF;font-weight:800;margin-right:10px}
+        .gd-rule span{color:#0E7490;font-weight:800;margin-right:10px}
         .gd-print{position:absolute;top:18px;right:20px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:13.5px;padding:6px 12px;border-radius:10px;cursor:pointer;display:none}
         .gd-hero:hover .gd-print{display:block}
         .gd-topic{border-radius:18px;padding:0;scroll-margin-top:90px}
@@ -196,20 +196,20 @@ export default function GuidePage() {
         .gd-topic summary:after{content:"+";margin-left:auto;font-size:22px;color:var(--mut);transition:transform .2s}
         .gd-topic[open] summary:after{transform:rotate(45deg)}
         .gd-topic[open]{border-color:rgba(56,214,255,.4)}
-        .gd-no{font-family:Consolas,monospace;font-size:18px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
+        .gd-no{font-family:Consolas,monospace;font-size:18px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent;flex:none}
         .gd-tt{font-weight:800;font-size:17px;flex:none}.gd-gist{font-size:14.5px;color:var(--mut);min-width:0}
         .gd-body{padding:0 20px 18px 56px;display:grid;gap:12px}
         .gd-steps{margin:0;padding:0;list-style:none;display:grid;gap:8px}
         .gd-steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.75}
-        .gd-steps li>span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:13px;border:1.5px solid #38D6FF;color:#7FE3FF;margin-top:2px}
-        .gd-k{color:#7FE3FF}.gd-p{font-size:15px;line-height:1.75;margin:0}
+        .gd-steps li>span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:13px;border:1.5px solid #38D6FF;color:#0E7490;margin-top:2px}
+        .gd-k{color:#0E7490}.gd-p{font-size:15px;line-height:1.75;margin:0}
         .gd-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
         .gd-chain div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:14px}
         .gd-chain div:not(:last-child):after{content:"→";margin-left:6px;color:var(--cyan)}
-        .gd-chain b{font-family:Consolas,monospace;color:#7FE3FF}
+        .gd-chain b{font-family:Consolas,monospace;color:#0E7490}
         .gd-pdca{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
         .gd-pdca div{display:grid;gap:2px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
-        .gd-pdca b{font-family:Consolas,monospace;font-size:26px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .gd-pdca b{font-family:Consolas,monospace;font-size:26px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
         .gd-team{display:flex;gap:16px;align-items:center;font-size:14.5px;color:var(--mut)}
         .gd-team svg{width:150px;flex:none}
         .gd-team line{stroke:rgba(139,123,255,.6);stroke-width:9;stroke-linecap:round}

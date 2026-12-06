@@ -15,7 +15,7 @@ const STATUS: Record<string, { label: string; color: string }> = {
   open: { label: "待学生回应", color: "#9aa6c8" },
   accepted: { label: "已接受", color: `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` },
   improved: { label: "已改进", color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))` },
-  disputed: { label: "申诉中", color: "#f5a623" },
+  disputed: { label: "申诉中", color: "#B45309" },
   retracted: { label: "已撤回", color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` },
 };
 
@@ -71,7 +71,7 @@ export default function InterventionAdmin() {
         </div>
         <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>“{c.sharp}”</p>
         <p style={{ fontSize: 15, color: "var(--mut)", lineHeight: 1.7 }}>📌 {c.evidence}</p>
-        {c.student_note && <p style={{ fontSize: 14, color: "#f5a623", lineHeight: 1.7, marginTop: 4 }}>✋ 学生申诉：{c.student_note}</p>}
+        {c.student_note && <p style={{ fontSize: 14, color: "#B45309", lineHeight: 1.7, marginTop: 4 }}>✋ 学生申诉：{c.student_note}</p>}
         {c.teacher_note && <p style={{ fontSize: 14, color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))`, lineHeight: 1.7, marginTop: 4 }}>👩‍🏫 教师裁决：{c.teacher_note}</p>}
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 8 }}>
           <button style={btn("#B91C1C")} disabled={busy} onClick={() => act(c.id, "retract", note || "教师复核后撤回本卡")}>撤回卡片</button>
@@ -95,7 +95,7 @@ export default function InterventionAdmin() {
       </p>
       {disputed.length > 0 && (
         <>
-          <h3 style={{ fontSize: 14, fontWeight: 800, color: "#f5a623", marginBottom: 8 }}>✋ 待裁决申诉（{disputed.length}）</h3>
+          <h3 style={{ fontSize: 14, fontWeight: 800, color: "#B45309", marginBottom: 8 }}>✋ 待裁决申诉（{disputed.length}）</h3>
           {disputed.map((c) => renderCard(c, true))}
         </>
       )}

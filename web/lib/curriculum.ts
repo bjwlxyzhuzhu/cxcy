@@ -1,5 +1,5 @@
 // 课程与生命线（前后端共用的纯数据，不含服务端代码）
-// 《创新创业基础》44 课时 = 理论 28 + 上机 16；每次 2 课时，共 22 次课（理论 14、上机 8）。
+// 《创新创业基础》44 课时 = 理论 30 + 上机 14；每次 2 课时，共 22 次课（理论 15、上机 7）。
 // 22 次课把学生带过“智能体作品生命线”的 9 个阶段；课程结束后档案不关闭，学生继续补应用与参赛获奖。
 // 理论课用 BOPPPS 六环节，上机课用 PDCA 闯关（研、演、评、改）。
 
@@ -50,7 +50,7 @@ export const SESSIONS: Session[] = [
   { no: 17, type: "theory", stage: "apply", title: "真实验证与证据", outputs: "验证计划", link: { label: "项目本体", href: "/apply/ontology" } },
   { no: 18, type: "lab", stage: "apply", title: "虚实融合验证：数字用户群交锋 + 现实验证", outputs: "假设、交锋、证据、修正", link: { label: "虚实对局", href: "/apply/arena" } },
   { no: 19, type: "theory", stage: "evaluate", title: "迭代决策与商业模式修正", outputs: "画布 v2、迭代决策记录", link: { label: "专家打磨", href: "/apply/expert" } },
-  { no: 20, type: "lab", stage: "evaluate", title: "FDE 交付评审会：演示、分组诊断与产业导师点评", outputs: "前后测、作品点评、体检诊断、导师点评、改进承诺、作品 V1.0", link: { label: "作品广场", href: "/works" }, open: true },
+  { no: 20, type: "theory", stage: "evaluate", title: "FDE 交付评审会：闪电路演、数据揭晓与产业导师质询", outputs: "前后测、同伴提问、全班共性问题、导师点评、当堂改进、作品 V1.0", link: { label: "作品广场", href: "/works" }, open: true },
   { no: 21, type: "theory", stage: "compete", title: "路演表达与答辩", outputs: "路演页、答辩记录", link: { label: "模拟答辩", href: "/apply/defense" } },
   { no: 22, type: "theory", stage: "compete", title: "复盘成长与参赛规划", outputs: "证据意识后测、五力终评、复盘、参赛计划", test: "post" },
 ];

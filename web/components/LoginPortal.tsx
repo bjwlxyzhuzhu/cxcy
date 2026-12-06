@@ -33,7 +33,7 @@ export default function LoginPortal() {
   return (
     <div className="lp">
       {/* 左侧：星环上智能体自动工作的动效，只留品牌名和一句话 */}
-      <div className="lp-brand">
+      <div className="lp-brand on-dark">
         <LoginOrbit />
         <div className="lp-title">
           <div className="lp-logo">创</div>

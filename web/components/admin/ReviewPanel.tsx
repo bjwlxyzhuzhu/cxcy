@@ -8,7 +8,7 @@ import { ReviewTag } from "@/components/archive/shared";
 import { WORK_STAGE_LABEL, AWARD_LEVEL_LABEL, stageOf } from "@/lib/curriculum";
 
 type Item = { kind: "work" | "award" | "milestone"; id: string; account: string; name: string; class: string; title: string; detail: string; url: string; image: string; status: string; created_at: string };
-const KIND = { work: { label: "作品版本", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))` }, award: { label: "参赛获奖", color: `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` }, milestone: { label: "阶段记录", color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` } };
+const KIND = { work: { label: "作品版本", color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))` }, award: { label: "参赛获奖", color: `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` }, milestone: { label: "阶段记录", color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` } };
 
 function describe(it: Item) {
   if (it.kind === "work") { const [stage, ...note] = it.detail.split("|"); return { title: it.title, sub: WORK_STAGE_LABEL[stage] || stage, note: note.join("|") }; }

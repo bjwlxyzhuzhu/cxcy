@@ -56,10 +56,10 @@ export default function ShowcasePage() {
 
   return (
     <div className="theme-hud" style={{ position: "fixed", inset: 0, overflowY: "auto", background: "transparent", color: "var(--ink)", fontFamily: "inherit", padding: "12px 16px 24px", ...HUDVARS }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+      <div className="on-dark" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <Link href="/teacher/live" style={{ color: "var(--mut)", textDecoration: "none", fontSize: 14.5 }}>← 课堂大屏</Link>
         <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 800, letterSpacing: 2 }}>AI</span>
-        <b style={{ color: "#7FE3FF", fontSize: 20 }}>作品展台</b>
+        <b style={{ color: "#0E7490", fontSize: 20 }}>作品展台</b>
         <span style={{ fontSize: 14.5, color: "var(--mut)" }}>第 {d?.session || no} 次课 · {d?.title}</span>
         <span role="tablist" style={{ display: "inline-flex", gap: 4, padding: 3, borderRadius: 999, border: "1px solid var(--line)", background: "var(--card)" }}>
           {([["lightning", "⚡ 闪电路演"], ["deep", "🔍 深度质询"]] as const).map(([k, l]) => (
@@ -72,12 +72,12 @@ export default function ShowcasePage() {
           <button onClick={() => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }} style={btn("#475569")}>全屏</button>
         </span>
       </div>
-      {err && <div style={{ color: "#FF9B9B", margin: "6px 0" }}>{err}</div>}
+      {err && <div style={{ color: "#DC2626", margin: "6px 0" }}>{err}</div>}
       {mode === "lightning" ? (
         <div style={{ marginTop: 12 }}><Lightning items={items} klass={klass} onDeepDive={(ids) => { savePins(ids); setMode("deep"); }} /></div>
       ) : (
       <>
-      <div style={{ margin: "10px 0 12px", fontSize: 15, color: "var(--ink)" }}>台下同学：打开本次课页面 →“给同伴作品挑一个问题”→ 选作品 → 打开试用 → 勾选“我亲手试用过”→ 写下问题与最打动你的一点。</div>
+      <div className="on-dark" style={{ margin: "10px 0 12px", fontSize: 15, color: "var(--ink)" }}>台下同学：打开本次课页面 →“给同伴作品挑一个问题”→ 选作品 → 打开试用 → 勾选“我亲手试用过”→ 写下问题与最打动你的一点。</div>
 
       {!items.length && <div style={{ fontSize: 17, color: "var(--mut)", padding: 30 }}>这个班级还没有项目。组长在“我的项目”建小组、在成长档案提交作品后会出现在这里。</div>}
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.max(1, Math.min(3, shown.length))}, minmax(0,1fr))`, gap: 14 }} className="sc-grid">
@@ -95,7 +95,7 @@ export default function ShowcasePage() {
                 <div style={{ fontSize: 16 }}>
                   🤖 <b>{it.work.title}</b> {it.work.version}　<span style={{ fontSize: 13.5, border: `1px solid ${col}`, color: col, padding: "1px 8px", borderRadius: 10 }}>{STAGE[it.work.stage] || it.work.stage}{it.work.status === "confirmed" ? " · 教师已确认" : ""}</span>
                   <div style={{ fontSize: 14, color: "var(--mut)", marginTop: 2 }}>共 {it.versions} 个版本{it.work.note ? ` · 最新改动：${it.work.note.slice(0, 40)}` : ""}</div>
-                  {it.work.url && <a href={it.work.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 6, color: "#7FE3FF", fontWeight: 700 }}>打开作品 ↗</a>}
+                  {it.work.url && <a href={it.work.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 6, color: "#0E7490", fontWeight: 700 }}>打开作品 ↗</a>}
                 </div>
               ) : <div style={{ fontSize: 15, color: "var(--mut)" }}>还没有提交作品链接</div>}
               <div style={{ display: "flex", gap: 18 }}>
@@ -111,7 +111,7 @@ export default function ShowcasePage() {
                   {Object.entries(it.peer.basis).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
                     <div key={k} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, margin: "2px 0" }}>
                       <span style={{ width: 120, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k}</span>
-                      <div style={{ flex: 1, height: 10, background: "rgba(255,255,255,.1)", borderRadius: 5 }}><div style={{ width: `${(v / maxB) * 100}%`, height: "100%", borderRadius: 5, background: col }} /></div>
+                      <div style={{ flex: 1, height: 10, background: "var(--track)", borderRadius: 5 }}><div style={{ width: `${(v / maxB) * 100}%`, height: "100%", borderRadius: 5, background: col }} /></div>
                       <span style={{ width: 24, textAlign: "right" }}>{v}</span>
                     </div>
                   ))}
@@ -130,7 +130,7 @@ export default function ShowcasePage() {
                     <div style={{ fontSize: 13.5, color: "var(--mut)" }}>⚖️ 评委团当众质询（{it.judge.source === "ai" ? "模型生成" : "题库"}；只提问，不打分）<button onClick={() => judge(it.id, true)} disabled={busy === it.id} style={{ ...btn("transparent"), border: "1px solid var(--line)", padding: "2px 8px", fontSize: 12.5, marginLeft: 6 }}>换一组</button></div>
                     {it.judge.items.map((q) => <div key={q.role} style={{ fontSize: 16, lineHeight: 1.6, padding: "6px 10px", background: "var(--card2)", borderLeft: `3px solid ${col}` }}><b>{q.icon} {q.label}：</b>{q.q}</div>)}
                   </div>
-                ) : <button onClick={() => judge(it.id)} disabled={busy === it.id} style={{ ...btn("#6D28D9"), width: "100%", padding: "10px 0", fontSize: 16 }}>{busy === it.id ? "评委团思考中…" : "⚖️ 评委团当众质询"}</button>}
+                ) : <button onClick={() => judge(it.id)} disabled={busy === it.id} style={{ ...btn("#2F5FD0"), width: "100%", padding: "10px 0", fontSize: 16 }}>{busy === it.id ? "评委团思考中…" : "⚖️ 评委团当众质询"}</button>}
               </div>
             </div>
           );
@@ -211,8 +211,8 @@ function MentorLinks({ klass, no }: { klass: string; no: number }) {
           return (
             <div key={x.id} style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 14, opacity: dead ? 0.5 : 1 }}>
               <b>{x.alias}</b><span style={{ color: "var(--mut)" }}>{x.org || "未填单位"} · 第 {x.session_no} 次课 · 点评 {x.reviews} 条 · {dead ? "已失效" : `有效至 ${new Date(x.expires_at).toLocaleString("zh-CN", { hour12: false })}`}</span>
-              {!dead && <><button onClick={() => copy(x.token)} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#7FE3FF", cursor: "pointer", fontFamily: "inherit" }}>复制链接</button>
-                <button onClick={async () => { await api("/api/teacher/mentor-links", { body: { action: "disable", id: x.id } }); load(); }} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#FF9B9B", cursor: "pointer", fontFamily: "inherit" }}>停用</button></>}
+              {!dead && <><button onClick={() => copy(x.token)} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#0E7490", cursor: "pointer", fontFamily: "inherit" }}>复制链接</button>
+                <button onClick={async () => { await api("/api/teacher/mentor-links", { body: { action: "disable", id: x.id } }); load(); }} style={{ fontSize: 13, padding: "2px 8px", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "#DC2626", cursor: "pointer", fontFamily: "inherit" }}>停用</button></>}
             </div>
           );
         })}

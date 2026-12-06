@@ -84,7 +84,7 @@ export default function AdminConsole({ me }: { me: { id: string; name: string | 
           </nav>
           <div style={{ display: "grid", gap: 30 }}>
             {parts.map((p) => (
-              <section key={p.key} id={"part-" + p.key} style={{ scrollMarginTop: 80 }}>
+              <section key={p.key} id={"part-" + p.key} style={{ scrollMarginTop: 80, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 18, padding: 18 }}>
                 <h2 style={{ fontSize: 19, fontWeight: 900, margin: "0 0 12px" }}>{p.label}</h2>
                 {body(p.key)}
               </section>

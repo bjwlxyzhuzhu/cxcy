@@ -100,8 +100,8 @@ export default function AgentsPage() {
               <li>现实验证、作品部署、参赛获奖由教师确认，教师随时可以插入干预卡（人在环中）。</li>
               <li>不支持 3D 或断网时自动降级：平面视图、题库质询，课堂照常进行。</li>
             </ul>
-            {SMARTEDU_URL && <div style={{ marginTop: 10 }}><a href={SMARTEDU_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#22D3EE", fontWeight: 700 }}>国家高等教育智慧教育平台 · 本课程资源 ↗</a></div>}
-            <div style={{ marginTop: 8, fontSize: 14, color: "var(--mut)" }}>更多说明见 <Link href="/compliance" style={{ color: "#22D3EE" }}>合规与隐私说明</Link></div>
+            {SMARTEDU_URL && <div style={{ marginTop: 10 }}><a href={SMARTEDU_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#0891B2", fontWeight: 700 }}>国家高等教育智慧教育平台 · 本课程资源 ↗</a></div>}
+            <div style={{ marginTop: 8, fontSize: 14, color: "var(--mut)" }}>更多说明见 <Link href="/compliance" style={{ color: "#0891B2" }}>合规与隐私说明</Link></div>
           </Section>
         </div>
       </div>

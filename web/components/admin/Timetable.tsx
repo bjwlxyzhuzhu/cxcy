@@ -10,7 +10,7 @@ const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadiu
 const inp: React.CSSProperties = { padding: "7px 10px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", fontSize: 14.5, outline: "none", fontFamily: "inherit", minWidth: 0 };
 const btn: React.CSSProperties = { padding: "8px 16px", borderRadius: 10, border: "none", fontWeight: 800, fontSize: 14.5, color: "#fff", cursor: "pointer", fontFamily: "inherit", background: "linear-gradient(120deg,var(--cyan),var(--violet))" };
 const ghost: React.CSSProperties = { padding: "6px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--card2)", color: "var(--ink)", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5 };
-const HUES = ["#38D6FF", "#8B7BFF", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
+const HUES = ["#38D6FF", "#4F6BED", "#3AD07A", "#FFB547", "#FF7AA8", "#5B8CFF", "#2DD4BF", "#F97316"];
 
 /** 把截图压到长边 1800 像素以内的 JPEG，减小上传体积 */
 async function shrink(file: File): Promise<string> {
@@ -125,7 +125,7 @@ export default function Timetable() {
       <div style={{ ...card, display: "grid", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <b style={{ fontSize: 16 }}>课表明细（{rows.length} 条）</b>
-          {dirty && <span style={{ fontSize: 13, padding: "2px 10px", borderRadius: 999, background: "rgba(255,181,71,.18)", color: "#FFD08A" }}>有改动未保存</span>}
+          {dirty && <span style={{ fontSize: 13, padding: "2px 10px", borderRadius: 999, background: "rgba(255,181,71,.18)", color: "#B45309" }}>有改动未保存</span>}
           <span style={{ flex: 1 }} />
           <button type="button" style={{ ...btn, opacity: busy || !dirty ? 0.5 : 1 }} disabled={!!busy || !dirty} onClick={save}>{busy === "save" ? "保存中…" : "保存为我的课表"}</button>
         </div>
@@ -151,7 +151,7 @@ export default function Timetable() {
                         </td>
                         <td style={{ padding: 6 }}><input value={r.weeks} onChange={(e) => set(i, "weeks", e.target.value)} title="如 1-16、1-8,10-16、2-16双" style={{ ...inp, width: 110, border: "1px solid " + (bad ? "#F87171" : "var(--line)") }} /></td>
                         <td style={{ padding: 6 }}><input value={r.room} onChange={(e) => set(i, "room", e.target.value)} style={{ ...inp, width: 110 }} /></td>
-                        <td style={{ padding: 6 }}><button type="button" style={{ ...ghost, color: "#FCA5A5" }} onClick={() => del(i)} aria-label="删除这一行">删除</button></td>
+                        <td style={{ padding: 6 }}><button type="button" style={{ ...ghost, color: "#DC2626" }} onClick={() => del(i)} aria-label="删除这一行">删除</button></td>
                       </tr>
                     );
                   })}
@@ -173,7 +173,7 @@ export default function Timetable() {
               {Array.from({ length: maxP * days }, (_, k) => <div key={"c" + k} style={{ gridColumn: (k % days) + 2, gridRow: Math.floor(k / days) + 2, borderRadius: 8, background: "rgba(255,255,255,.03)" }} />)}
               {rows.filter((r) => r.weekday <= days).map((r, i) => (
                 <div key={"r" + i} style={{ gridColumn: r.weekday + 1, gridRow: `${r.period_start + 1} / ${r.period_end + 2}`, borderRadius: 10, padding: "5px 8px", overflow: "hidden", fontSize: 12.5, lineHeight: 1.35,
-                  background: `color-mix(in srgb, ${hue(r.course)} 26%, #121030)`, borderLeft: `4px solid ${hue(r.course)}`, color: "#EEF1FF" }}>
+                  background: `color-mix(in srgb, ${hue(r.course)} 18%, #fff)`, borderLeft: `4px solid ${hue(r.course)}`, color: "#14213D" }}>
                   <b style={{ display: "block", fontSize: 13 }}>{r.course || "（未命名）"}</b>
                   {r.class}{r.room ? ` · ${r.room}` : ""}<br /><span style={{ opacity: 0.75 }}>{r.weeks} 周</span>
                 </div>

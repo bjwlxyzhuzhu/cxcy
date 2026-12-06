@@ -108,9 +108,9 @@ export default function TeacherTwin() {
         .tt-av{position:relative;width:76px;height:76px;border-radius:50%;padding:0;border:3px solid #fff;background:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(139,123,255,.18);transition:transform .2s}
         .tt-av:hover{transform:scale(1.06)}
         .tt-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;display:block}
-        .tt-fb{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#8B7BFF,#38D6FF);color:#fff;font-size:28px;font-weight:900}.tt-fb.sm{width:44px;height:44px;flex:none;font-size:18px}
+        .tt-fb{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#4F6BED,#38D6FF);color:#fff;font-size:28px;font-weight:900}.tt-fb.sm{width:44px;height:44px;flex:none;font-size:18px}
         .tt-dot{position:absolute;right:2px;bottom:6px;width:15px;height:15px;border-radius:50%;background:#3ad07a;border:3px solid #fff}
-        .tt-tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill,linear-gradient(90deg,#8B7BFF,#38D6FF));color:#fff}
+        .tt-tag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pill,linear-gradient(90deg,#4F6BED,#38D6FF));color:#fff}
         .tt.talking .tt-av{animation:ttPulse 1.2s ease-in-out infinite}
         @keyframes ttPulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(56,214,255,.25)}50%{box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 14px rgba(56,214,255,.05)}}
         .tt.open .tt-av{display:none}
@@ -132,7 +132,7 @@ export default function TeacherTwin() {
         @keyframes ttDot{0%,100%{opacity:.3}50%{opacity:1}}
         .tt-form{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.1)}
         .tt-form textarea{flex:1;resize:none;max-height:110px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#EEF1FF;padding:10px 12px;font:inherit;font-size:14.5px;outline:none}
-        .tt-form button{width:44px;border-radius:14px;border:0;background:linear-gradient(120deg,#8B7BFF,#38D6FF);color:#fff;font-size:17px;cursor:pointer}
+        .tt-form button{width:44px;border-radius:14px;border:0;background:linear-gradient(120deg,#4F6BED,#38D6FF);color:#fff;font-size:17px;cursor:pointer}
         .tt-form button:disabled{opacity:.45;cursor:not-allowed}
         @media (prefers-reduced-motion:reduce){.tt.talking .tt-av{animation:none}}
         @media print{.tt{display:none}}

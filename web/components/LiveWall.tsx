@@ -55,7 +55,7 @@ export default function LiveWall() {
         style={{ display: "flex", alignItems: "center", gap: 7, width: "100%", padding: "9px 13px", background: "transparent", border: "none", cursor: "pointer", fontFamily: "inherit", color: "var(--ink)", fontSize: 12.5, fontWeight: 800 }}>
         <span style={{ width: 7, height: 7, borderRadius: 99, background: "#34d399", boxShadow: "0 0 8px #34d399", display: "inline-block" }} />
         实验室实时动态
-        {wall.demo && <span style={{ fontSize: 9.5, color: "#f5a623", border: "1px solid rgba(245,166,35,.45)", borderRadius: 999, padding: "1px 7px", fontWeight: 700 }}>演示数据</span>}
+        {wall.demo && <span style={{ fontSize: 9.5, color: "#B45309", border: "1px solid rgba(245,166,35,.45)", borderRadius: 999, padding: "1px 7px", fontWeight: 700 }}>演示数据</span>}
         <span style={{ marginLeft: "auto", color: "var(--mut)", fontSize: 11 }}>{fold ? "展开 ▸" : "收起 ▾"}</span>
       </button>
 

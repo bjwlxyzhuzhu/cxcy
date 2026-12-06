@@ -27,7 +27,7 @@ export async function GET(req: Request) {
   if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
   const no = Math.round(Number(new URL(req.url).searchParams.get("session")));
   const ct = contentOf(no);
-  if (!ct?.pdca) return NextResponse.json({ error: "这次课不是上机闯关" }, { status: 400 });
+  if (!ct?.pdca) return NextResponse.json({ error: "这次课没有 PDCA 闯关" }, { status: 400 });
   const c = sqlite();
   const o = owner(c, user.id);
   const list = rounds(c, user.id, no);
@@ -39,9 +39,10 @@ export async function GET(req: Request) {
   let peer = null;
   if (ct.pdca.peer) {
     const klass = (c.prepare("select class from profiles where id = ?").get(user.id) as { class: string | null } | undefined)?.class || "";
-    const projects = (klass ? c.prepare(
-      `select p.id, p.name from projects p where exists (select 1 from project_members m join profiles pf on pf.id = m.user_id where m.project_id = p.id and pf.class = ?) order by p.created_at`,
-    ).all(klass) : []) as { id: string; name: string }[];
+    const projects = ((klass ? c.prepare(
+      // 与作品展台“闪电路演”同一顺序：按组号排，名字前带“第 N 组”
+      `select p.id, p.name, p.group_no from projects p where exists (select 1 from project_members m join profiles pf on pf.id = m.user_id where m.project_id = p.id and pf.class = ?) order by coalesce(p.group_no, 99), p.created_at`,
+    ).all(klass) : []) as { id: string; name: string; group_no: number | null }[]).map((p) => ({ id: p.id, name: (p.group_no ? `第 ${p.group_no} 组 · ` : "") + p.name }));
     const mine = (c.prepare("select answer from session_answers where user_id = ? and session_no = ? and item_key like 'peer:%'").all(user.id, no) as { answer: string }[]).map((r) => JSON.parse(r.answer));
     const toUs = o.project ? (c.prepare("select answer from session_answers where session_no = ? and item_key = ? order by created_at").all(no, `peer:${o.project.id}`) as { answer: string }[]).map((r) => { const a = JSON.parse(r.answer); return { question: a.question, basis: a.basis, tried: !!a.tried, highlight: a.highlight || "" }; }) : [];
     // 每个项目最新的一个可访问作品版本：同伴可以直接打开试用
@@ -62,7 +63,7 @@ export async function POST(req: Request) {
   try { b = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误" }, { status: 400 }); }
   const no = Math.round(Number(b.session_no));
   const ct = contentOf(no);
-  if (!ct?.pdca) return NextResponse.json({ error: "这次课不是上机闯关" }, { status: 400 });
+  if (!ct?.pdca) return NextResponse.json({ error: "这次课没有 PDCA 闯关" }, { status: 400 });
   const c = sqlite();
   const o = owner(c, user.id);
   const list = rounds(c, user.id, no);

@@ -2,7 +2,7 @@
 // 课程教学记录（管理端）：八项成果数据（可导出）、22 次课教学设计、授课打点时间轴、教学成效统计。全部来自课程表与数据库真实记录。
 import { useEffect, useState } from "react";
 import { LESSON_MARKS } from "@/lib/course";
-import { SESSIONS, STAGES, stageOf, AWARD_LEVEL_LABEL } from "@/lib/curriculum";
+import { SESSIONS, HOURS, STAGES, stageOf, AWARD_LEVEL_LABEL } from "@/lib/curriculum";
 import { contentOf } from "@/lib/session-content";
 import { extraOf, AI_SCENES } from "@/lib/session-extra";
 import { Bars, Insight, C } from "@/components/ui/kit";
@@ -59,7 +59,7 @@ export default function TeachingRecord() {
 
       <div style={{ ...card, padding: 0, overflowX: "auto" }}>
         <div style={{ padding: "14px 16px 4px", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <b style={{ fontSize: 15 }}>教学设计 · 44 课时 22 次课（理论 28 + 上机 16）贯穿一件智能体作品的生命线</b>
+          <b style={{ fontSize: 15 }}>教学设计 · {HOURS.theory + HOURS.lab} 课时 {SESSIONS.length} 次课（理论 {HOURS.theory} + 上机 {HOURS.lab}）贯穿一件智能体作品的生命线</b>
           <button style={exportBtn} onClick={() => downloadCsv("22次课教学设计", [["次", "课型", "生命线阶段", "课题", "教学方法", "课前", "本次目标", "课后", "课程思政", "核心观点", "留下的学习数据", "完成人数"],
             ...SESSIONS.map((x) => { const ct = contentOf(x.no), ex = extraOf(x.no); return [x.no, x.type === "lab" ? "上机" : "理论", stageOf(x.stage)?.label, x.title + (x.open ? "（公开课）" : ""), x.type === "lab" ? "PDCA 闯关" : "BOPPPS", ex?.pre, ct?.goals.join("；"), ex?.post, ex?.values, ct?.core, x.outputs, d?.outcomes.participation.perSession.find((p) => p.no === x.no)?.done ?? ""]; })])}>导出 CSV</button>
           <button style={{ ...exportBtn, marginLeft: 0 }} onClick={() => downloadCsv("课程思政融入图谱（演知思政格式）", [["课程思政目标", IDEOLOGY_GOAL], [], ["编号", "课次", "知识点（专业知识关联）", "思政元素", "关联 FDE 项目", "案例 / 决策情境", "融入方式", "检测题 / 思考题", "来源"],
@@ -148,7 +148,7 @@ function OutcomePanel({ o, scope }: { o: Outcomes; scope: string }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,360px),1fr))", gap: 14, marginTop: 14 }}>
         <div>
           <Insight>证据意识：前测 {v(o.test.pre)} → 后测 {v(o.test.post)}（配对 {o.test.paired} 人）</Insight>
-          <Bars data={[{ label: "第 1 次课前测", value: o.test.pre || 0, color: "#94A3B8" }, { label: "第 22 次课后测", value: o.test.post || 0, color: `color-mix(in srgb, #5B4BDB, #fff var(--lift, 0%))` }, { label: "课堂小测·前", value: o.test.quizPre || 0, color: "#A5B4FC" }, { label: "课堂小测·后", value: o.test.quizPost || 0, color: `color-mix(in srgb, #4338CA, #fff var(--lift, 0%))` }]} height={150} />
+          <Bars data={[{ label: "第 1 次课前测", value: o.test.pre || 0, color: "#94A3B8" }, { label: "第 22 次课后测", value: o.test.post || 0, color: `color-mix(in srgb, #5B4BDB, #fff var(--lift, 0%))` }, { label: "课堂小测·前", value: o.test.quizPre || 0, color: "#4338CA" }, { label: "课堂小测·后", value: o.test.quizPost || 0, color: `color-mix(in srgb, #4338CA, #fff var(--lift, 0%))` }]} height={150} />
         </div>
         <div>
           <Insight color={C.accent}>生命线：完成 k 个阶段的学生人数</Insight>
@@ -178,7 +178,7 @@ function ModelCard() {
             <div style={{ flex: 1, alignSelf: "stretch", borderRadius: 10, padding: 10, background: "var(--card2)", border: "1px solid var(--line)" }}>
               <div style={{ fontWeight: 800, fontSize: 14.5 }}>{k}</div><div style={{ fontSize: 13.5, color: "var(--mut)", lineHeight: 1.6 }}>{t}</div>
             </div>
-            {i < MODEL.flow.length - 1 && <span style={{ color: "#22D3EE", fontWeight: 900 }}>➜</span>}
+            {i < MODEL.flow.length - 1 && <span style={{ color: "#0891B2", fontWeight: 900 }}>➜</span>}
           </div>
         ))}
       </div>

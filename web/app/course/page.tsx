@@ -1,5 +1,5 @@
 "use client";
-// 我的课程：《创新创业基础》44 课时 = 理论 28 + 上机 16，共 22 次课，按“智能体作品生命线”的 9 个阶段排列。
+// 我的课程：《创新创业基础》44 课时 = 理论 30 + 上机 14，共 22 次课，按“智能体作品生命线”的 9 个阶段排列。
 // 阶段状态取自成长档案（由真实记录与教师确认判定）；第 1 次课做证据意识前测，第 2 次课选方向，第 22 次课做后测。
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -93,23 +93,23 @@ export default function CoursePage() {
         .co-hero{border-radius:24px;padding:30px 36px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
         .co-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
         .co-h{font-size:32px;margin:8px 0 6px;line-height:1.3;color:var(--ink)}
-        .co-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .co-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
         .co-p{color:var(--mut);font-size:15.5px}
         .co-go{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:14px;background:var(--pill);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)}
         .co-stage{border-radius:18px;overflow:hidden}
         .co-stage.on{border-color:rgba(56,214,255,.45)}
         .co-sh{width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;background:none;border:0;cursor:pointer;font:inherit;text-align:left;color:var(--ink)}
-        .co-dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:Consolas,monospace;font-size:15px;background:#0c0f2a;border:2px solid var(--line)}
-        .co-dot.done{background:#7C6BFF;border-color:#7C6BFF;color:#fff}.co-dot.doing{border-color:#38D6FF;color:#38D6FF}
+        .co-dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:Consolas,monospace;font-size:15px;background:#fff;border:2px solid var(--line)}
+        .co-dot.done{background:#4F6BED;border-color:#4F6BED;color:#fff}.co-dot.doing{border-color:#38D6FF;color:#0891B2}
         .co-sl{font-size:17px;font-weight:800;margin-right:12px}.co-sg{font-size:14.5px;color:var(--mut)}
         .co-tag{font-size:13px;color:var(--mut);padding:3px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
-        .co-tag.hot{color:#FFB86B;border-color:rgba(255,184,107,.45)}
+        .co-tag.hot{color:#B45309;border-color:rgba(255,184,107,.45)}
         .co-list{padding:0 18px 16px 72px;display:grid;gap:6px}
         .co-when{font-size:14px;color:var(--mut);margin-bottom:4px}
         .co-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;background:var(--card2);border:1px solid transparent;color:var(--ink);text-decoration:none;font-size:15.5px;transition:border-color .2s,transform .2s}
         .co-row:hover{border-color:var(--cyan);transform:translateX(3px)}
         .co-row b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-family:Consolas,monospace;font-size:13px;border:1.5px solid var(--line)}
-        .co-row b.ok{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
+        .co-row b.ok{background:#4F6BED;border-color:#4F6BED;color:#fff}
         .co-arrow{color:var(--cyan)}
         .co-fold{border-radius:20px;padding:16px 22px}.co-fold summary{cursor:pointer;font-weight:700}
       ` }} />

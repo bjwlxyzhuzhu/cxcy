@@ -134,7 +134,7 @@ export default function OntologyPage() {
             {view && !projects.some((p) => p.id === view.project.id) && <option value={view.project.id}>{view.project.name}（查看中）</option>}
           </select>
         </div>
-        <a href="/studio" style={{ alignSelf: "center", fontSize: 14.5, color: "#7FE3FF", textDecoration: "none" }}>{view?.role === "owner" ? "管理小组 / 加组员 →" : "去“我的项目”建小组 →"}</a>
+        <a href="/studio" style={{ alignSelf: "center", fontSize: 14.5, color: "#0E7490", textDecoration: "none" }}>{view?.role === "owner" ? "管理小组 / 加组员 →" : "去“我的项目”建小组 →"}</a>
         {view && (() => {
           const ks = Object.keys(counts) as ObjectStatus[];
           const total = Math.max(1, ks.reduce((x, k) => x + counts[k], 0));
@@ -192,7 +192,7 @@ export default function OntologyPage() {
               <Btn key={k} small ghost={tab !== k} onClick={() => setTab(k)}>{l}</Btn>
             ))}
             {tab === "objects" && <span style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
-              {([["all", "全部"], ["draft", "待认证"], ["done", "已认证"]] as const).map(([k, l]) => <Btn key={k} small ghost={filter !== k} color="#6D28D9" onClick={() => setFilter(k)}>{l}</Btn>)}
+              {([["all", "全部"], ["draft", "待认证"], ["done", "已认证"]] as const).map(([k, l]) => <Btn key={k} small ghost={filter !== k} color="#2F5FD0" onClick={() => setFilter(k)}>{l}</Btn>)}
             </span>}
           </div>
 
@@ -222,7 +222,7 @@ export default function OntologyPage() {
               {view.materials.map((m) => (
                 <details key={m.id} style={box}>
                   <summary style={{ cursor: "pointer", fontSize: 15 }}>
-                    <b>{m.name}</b> <Tag color="#6D28D9">{kindLabel(m.kind)}</Tag> <span style={{ color: "var(--mut)", fontSize: 15 }}>{m.ref_note} · {m.chars} 字 · {new Date(m.created_at).toLocaleString("zh-CN", { hour12: false })}</span>
+                    <b>{m.name}</b> <Tag color="#2F5FD0">{kindLabel(m.kind)}</Tag> <span style={{ color: "var(--mut)", fontSize: 15 }}>{m.ref_note} · {m.chars} 字 · {new Date(m.created_at).toLocaleString("zh-CN", { hour12: false })}</span>
                     {canEdit && <span style={{ marginLeft: 10 }}><Btn small ghost disabled={busy} onClick={async () => {
                       setBusy(true); setMsg("AI 正在重新抽取…");
                       try { const r = await api<{ created: Record<string, number>; warnings: string[]; pii: Record<string, number> }>("/api/ontology/extract", { body: { project_id: pid, material_id: m.id } }); setResult(r); setMsg(""); setTab("objects"); setFilter("draft"); await loadView(); }
@@ -276,7 +276,7 @@ export default function OntologyPage() {
               {audit.map((a) => (
                 <div key={a.id} style={{ display: "flex", gap: 10, fontSize: 14, padding: "6px 0", borderBottom: "1px solid var(--line)", alignItems: "center" }}>
                   <span style={{ color: "var(--mut)", width: 150 }}>{new Date(a.created_at).toLocaleString("zh-CN", { hour12: false })}</span>
-                  <Tag color={a.actor_kind === "ai" ? "#6D28D9" : "#0E7490"}>{a.actor_kind === "ai" ? "AI" : a.mine ? "我" : "队友 / 教师"}</Tag>
+                  <Tag color={a.actor_kind === "ai" ? "#2F5FD0" : "#0E7490"}>{a.actor_kind === "ai" ? "AI" : a.mine ? "我" : "队友 / 教师"}</Tag>
                   <span>{ACTION_LABEL[a.action] || a.action}{a.target_type ? ` · ${TYPE_BY_KEY[a.target_type]?.label || (a.target_type === "material" ? "资料" : a.target_type)}` : ""}</span>
                   {!a.ok && <span style={{ color: "#B91C1C" }}>未通过：{a.error}</span>}
                 </div>
@@ -326,7 +326,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
     <div style={{ ...box, borderColor: STATUS_COLOR[o.status] + "66", opacity: o.status === "rejected" ? 0.55 : 1 }}>
       <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 8, flexWrap: "wrap" }}>
         <Tag color={STATUS_COLOR[o.status]}>{STATUS_LABEL[o.status]}</Tag>
-        <Tag color={o.origin === "ai" ? "#6D28D9" : "#475569"}>{o.origin === "ai" ? "AI 起草" : "人工填写"}</Tag>
+        <Tag color={o.origin === "ai" ? "#2F5FD0" : "#475569"}>{o.origin === "ai" ? "AI 起草" : "人工填写"}</Tag>
         {o.source?.material_name ? <span style={{ fontSize: 14.5, color: "var(--mut)" }}>出自《{String(o.source.material_name)}》</span> : null}
       </div>
       {Array.isArray(o.conflicts) && (o.conflicts as Conflict[]).length > 0 ? (
@@ -355,7 +355,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
             return (
               <div key={fd.key}>
                 <span style={{ color: "var(--mut)" }}>{fd.label}：</span>
-                {isQuote ? <span style={{ color: "#fde68a" }}>“{shown}”{o.source?.verbatim ? <span style={{ color: "#15803D", fontSize: 14.5 }}> ✓原文可查</span> : null}</span> : shown}
+                {isQuote ? <span style={{ color: "#A16207" }}>“{shown}”{o.source?.verbatim ? <span style={{ color: "#15803D", fontSize: 14.5 }}> ✓原文可查</span> : null}</span> : shown}
               </div>
             );
           })}
@@ -407,7 +407,7 @@ function ObjCard({ type, o, links, objects, titleOf, canEdit, isTeacher, busy, a
         )}
         {certifying && <><Btn small color="#15803D" disabled={busy} onClick={certify}>确认认证</Btn><Btn small ghost color="#475569" onClick={() => setCertifying(false)}>取消</Btn></>}
         {canEdit && !editing && !certifying && o.status !== "confirmed" && <Btn small ghost disabled={busy} onClick={startEdit}>修改</Btn>}
-        {canEdit && !editing && !certifying && LINK_TYPES.some((l) => l.src.includes(type)) && <Btn small ghost color="#6D28D9" disabled={busy} onClick={() => setLinking((v) => !v)}>建立关系</Btn>}
+        {canEdit && !editing && !certifying && LINK_TYPES.some((l) => l.src.includes(type)) && <Btn small ghost color="#2F5FD0" disabled={busy} onClick={() => setLinking((v) => !v)}>建立关系</Btn>}
         {editing && <><Btn small disabled={busy} onClick={save}>保存</Btn><Btn small ghost color="#475569" onClick={() => setEditing(false)}>取消</Btn></>}
         {!editing && !certifying && o.status === "draft" && canEdit && (
           <Btn small ghost color="#B91C1C" disabled={busy} onClick={() => act({ action: "object.reject", type, id: o.id }, "已驳回")}>驳回</Btn>
@@ -472,7 +472,7 @@ function LinkForm({ type, id, objects, busy, onDone, act }: {
         ))}
       </select>
       <div style={{ display: "flex", gap: 6 }}>
-        <Btn small color="#6D28D9" disabled={busy || !dst} onClick={async () => {
+        <Btn small color="#2F5FD0" disabled={busy || !dst} onClick={async () => {
           const [dt, did] = dst.split("|");
           if (await act({ action: "link.create", link: lk, src: { type, id }, dst: { type: dt, id: did } }, "已建立关系")) onDone();
         }}>确定</Btn>

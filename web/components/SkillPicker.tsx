@@ -76,7 +76,7 @@ export default function SkillPicker({
 
       {open && (
         <div style={{ ...panelPos, maxHeight: 440, overflowY: "auto", padding: 12, borderRadius: 14, border: "1px solid rgba(120,200,255,.32)", background: "rgba(10,14,32,.98)", backdropFilter: "blur(14px)", boxShadow: "0 18px 50px rgba(0,0,0,.6)" }}>
-          <div style={{ fontSize: 14.5, color: "#aebbe0" }}>点亮技能 = 本次启用（注入对应专家）。选好直接开始协作即可。</div>
+          <div style={{ fontSize: 14.5, color: "#475569" }}>点亮技能 = 本次启用（注入对应专家）。选好直接开始协作即可。</div>
           {skillGroup("内置技能", BUILTIN_SKILLS)}
           {skillGroup("更多技能", STORE_SKILLS)}
           {skillGroup("我的技能", mine)}

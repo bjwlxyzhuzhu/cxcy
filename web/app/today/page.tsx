@@ -91,7 +91,7 @@ export default function TodayPage() {
           {pr && (
             <div className="td-ring" aria-label={`已完成 ${doneN} / 8 步`}>
               <svg viewBox="0 0 120 120">
-                <defs><linearGradient id="tdg" x1="0" x2="1"><stop offset="0" stopColor="#8B7BFF" /><stop offset="1" stopColor="#38D6FF" /></linearGradient></defs>
+                <defs><linearGradient id="tdg" x1="0" x2="1"><stop offset="0" stopColor="#4F6BED" /><stop offset="1" stopColor="#38D6FF" /></linearGradient></defs>
                 <circle cx="60" cy="60" r={R} stroke="var(--line)" strokeWidth="10" fill="none" />
                 <circle cx="60" cy="60" r={R} stroke="url(#tdg)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={LEN}
                   strokeDashoffset={go ? LEN * (1 - doneN / 8) : LEN} style={{ transition: "stroke-dashoffset 1.6s cubic-bezier(.2,.9,.2,1)" }} />
@@ -150,10 +150,10 @@ export default function TodayPage() {
         .td-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
         .td-think{display:grid;gap:4px;margin-top:14px;padding:12px 14px;border-radius:14px;text-decoration:none;color:var(--ink);background:rgba(255,184,107,.08);border:1px solid rgba(255,184,107,.35);transition:transform .2s}
         .td-think:hover{transform:translateX(3px)}
-        .td-think small{font-size:12.5px;color:#FFD18A;letter-spacing:.06em;font-weight:700}.td-think span{font-size:14.5px;line-height:1.6}
-        .td-lead{margin-left:10px;font-size:12.5px;letter-spacing:0;padding:2px 9px;border-radius:999px;color:#FFD18A;border:1px solid rgba(255,209,138,.5);background:rgba(255,184,107,.12)}
+        .td-think small{font-size:12.5px;color:#B45309;letter-spacing:.06em;font-weight:700}.td-think span{font-size:14.5px;line-height:1.6}
+        .td-lead{margin-left:10px;font-size:12.5px;letter-spacing:0;padding:2px 9px;border-radius:999px;color:#B45309;border:1px solid rgba(255,209,138,.5);background:rgba(255,184,107,.12)}
         .td-h{font-size:42px;margin:12px 0 10px;line-height:1.15;letter-spacing:.02em;color:var(--ink)}
-        .td-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .td-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
         .td-p{color:var(--mut);font-size:17px;line-height:1.75;max-width:620px}
         .td-btns{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
         .td-btn{height:52px;padding:0 26px;border-radius:14px;display:inline-flex;align-items:center;font-size:16px;font-weight:700;text-decoration:none;transition:transform .2s}
@@ -175,7 +175,7 @@ export default function TodayPage() {
         .td-tl::before{content:"";position:absolute;left:79px;top:14px;bottom:14px;width:2px;background:var(--line)}
         .td-tl div{position:relative;display:flex;align-items:center;gap:12px;padding:7px 4px;font-size:15px}
         .td-tl time{width:62px;flex:none;font-family:Consolas,monospace;color:var(--mut);font-size:13px}
-        .td-tl i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);background:#0c0f2a;flex:none;z-index:1}
+        .td-tl i{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);background:#fff;flex:none;z-index:1}
         .td-tl span{min-width:0}
         .td-todo{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:10px}
         .td-todo h4{font-size:14px;color:var(--mut);font-weight:400}
@@ -187,12 +187,12 @@ export default function TodayPage() {
         .td-steps{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin-top:6px}
         .td-steps::before,.td-steps::after{content:"";position:absolute;left:6.25%;top:22px;height:4px;border-radius:4px}
         .td-steps::before{right:6.25%;background:var(--line)}
-        .td-steps::after{width:calc(87.5% * var(--p,0));background:linear-gradient(90deg,#8B7BFF,#38D6FF);transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
+        .td-steps::after{width:calc(87.5% * var(--p,0));background:linear-gradient(90deg,#4F6BED,#38D6FF);transition:width 1.4s cubic-bezier(.2,.9,.2,1)}
         .td-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;color:var(--mut);text-align:center}
-        .td-st b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:16px;background:#0c0f2a;border:2px solid var(--line)}
-        .td-st.ok{color:var(--ink)}.td-st.ok b{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
+        .td-st b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:16px;background:#fff;border:2px solid var(--line)}
+        .td-st.ok{color:var(--ink)}.td-st.ok b{background:#4F6BED;border-color:#4F6BED;color:#fff}
         .td-st.cur{color:var(--ink);font-weight:700}
-        .td-st.cur b{border:3px solid #38D6FF;color:#38D6FF;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.6)}
+        .td-st.cur b{border:3px solid #38D6FF;color:#0891B2;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.6)}
         .td-st small{font-size:13px;color:var(--mut);font-weight:400}
         .td-rise{opacity:0;transform:translateY(18px);animation:tdRise .8s cubic-bezier(.2,.9,.2,1) forwards}
         @keyframes tdRise{to{opacity:1;transform:none}}

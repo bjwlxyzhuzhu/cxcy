@@ -46,7 +46,7 @@ export default function ArchivePage() {
         {/* 主角：生命线进度 + 还没完成的最早一步；其他数字收成一行小字 */}
         <section className="glass ar-hero">
           <div className="ar-ring" aria-label={`生命线已完成 ${reached} / 9 个阶段`}>
-            <svg viewBox="0 0 120 120"><defs><linearGradient id="arg" x1="0" x2="1"><stop offset="0" stopColor="#8B7BFF" /><stop offset="1" stopColor="#38D6FF" /></linearGradient></defs>
+            <svg viewBox="0 0 120 120"><defs><linearGradient id="arg" x1="0" x2="1"><stop offset="0" stopColor="#4F6BED" /><stop offset="1" stopColor="#38D6FF" /></linearGradient></defs>
               <circle cx="60" cy="60" r="50" stroke="var(--line)" strokeWidth="10" fill="none" />
               <circle cx="60" cy="60" r="50" stroke="url(#arg)" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={LEN} strokeDashoffset={LEN * (1 - reached / 9)} /></svg>
             <div><b>{reached}/9</b><small>生命线阶段</small></div>
@@ -124,17 +124,17 @@ export default function ArchivePage() {
         .ar-ev:last-child{border-right:0;padding-right:0}
         .ar-evk{font-size:13.5px;color:var(--cyan);letter-spacing:.08em;font-weight:700}
         .ar-evbig{font-family:Consolas,monospace;font-size:40px;font-weight:800;line-height:1}.ar-evbig small{font-size:15px;color:var(--mut);margin-left:6px;font-family:inherit}
-        .ar-seg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.ar-seg i{height:10px;border-radius:3px;background:var(--card2);border:1px solid var(--line)}.ar-seg i.on{background:linear-gradient(90deg,#8B7BFF,#38D6FF);border-color:transparent}
-        .ar-evn{font-size:13.5px;color:var(--mut)}.ar-evn b.up{color:#7EE2A8}.ar-evn b.down{color:#FFB27A}
+        .ar-seg{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.ar-seg i{height:10px;border-radius:3px;background:var(--card2);border:1px solid var(--line)}.ar-seg i.on{background:linear-gradient(90deg,#4F6BED,#38D6FF);border-color:transparent}
+        .ar-evn{font-size:13.5px;color:var(--mut)}.ar-evn b.up{color:#15803D}.ar-evn b.down{color:#C2410C}
         .ar-bar{display:grid;grid-template-columns:40px 1fr 48px;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
         .ar-bar>div{height:14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
-        .ar-bar i{display:block;height:100%;background:#8B7BFF;border-radius:999px}.ar-bar i.post{background:#38D6FF}
+        .ar-bar i{display:block;height:100%;background:#4F6BED;border-radius:999px}.ar-bar i.post{background:#38D6FF}
         .ar-bar b{font-family:Consolas,monospace;color:var(--ink);text-align:right}.ar-bar small{grid-column:2/4;font-size:12.5px;margin-top:-6px}
         .ar-evrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
         .ar-evrow div{padding:8px 0;border-radius:12px;background:var(--card2)}.ar-evrow b{display:block;font-family:Consolas,monospace;font-size:24px}.ar-evrow span{font-size:12.5px;color:var(--mut)}
         @media (max-width:900px){.ar-eval{grid-template-columns:1fr}.ar-ev{border-right:0;padding-right:0}}
-        .ar-duty{margin-left:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(255,184,107,.14);border:1px solid rgba(255,184,107,.4);color:#FFD18A}
-        .ar-duty a{color:#FFD18A}
+        .ar-duty{margin-left:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(255,184,107,.14);border:1px solid rgba(255,184,107,.4);color:#B45309}
+        .ar-duty a{color:#B45309}
         .ar-hero{border-radius:24px;padding:32px 40px;display:flex;gap:36px;align-items:center}
         .ar-ring{flex:none;width:170px;height:170px;position:relative}
         .ar-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -143,7 +143,7 @@ export default function ArchivePage() {
         .ar-ring small{font-size:13.5px;color:var(--mut);margin-top:6px}
         .ar-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
         .ar-h{font-size:34px;margin:8px 0 6px;line-height:1.25;color:var(--ink)}
-        .ar-h em{font-style:normal;font-family:Consolas,monospace;margin:0 10px 0 4px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .ar-h em{font-style:normal;font-family:Consolas,monospace;margin:0 10px 0 4px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
         .ar-p{color:var(--mut);font-size:16px;line-height:1.7}
         .ar-nums{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14.5px;color:var(--mut)}
         .ar-nums b{color:var(--ink);font-size:16px;margin:0 2px}
@@ -151,13 +151,13 @@ export default function ArchivePage() {
         .ar-steps{position:relative;display:grid;grid-template-columns:repeat(9,1fr)}
         .ar-steps::before,.ar-steps::after{content:"";position:absolute;left:5.55%;top:22px;height:4px;border-radius:4px}
         .ar-steps::before{right:5.55%;background:var(--line)}
-        .ar-steps::after{width:calc(88.9% * var(--p,0));background:linear-gradient(90deg,#8B7BFF,#38D6FF)}
+        .ar-steps::after{width:calc(88.9% * var(--p,0));background:linear-gradient(90deg,#4F6BED,#38D6FF)}
         .ar-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;color:var(--mut);text-align:center;cursor:default}
-        .ar-st b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:15px;background:#0c0f2a;border:2px solid var(--line)}
-        .ar-st.ok{color:var(--ink)}.ar-st.ok b{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
-        .ar-st.doing b{border-color:#7C6BFF}
+        .ar-st b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:15px;background:#fff;border:2px solid var(--line)}
+        .ar-st.ok{color:var(--ink)}.ar-st.ok b{background:#4F6BED;border-color:#4F6BED;color:#fff}
+        .ar-st.doing b{border-color:#4F6BED}
         .ar-st.cur{color:var(--ink);font-weight:700}
-        .ar-st.cur b{border:3px solid #38D6FF;color:#38D6FF;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.55)}
+        .ar-st.cur b{border:3px solid #38D6FF;color:#0891B2;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.55)}
         .ar-st small{font-size:12.5px;color:var(--mut);font-weight:400}
         .ar-tabs{display:inline-flex;gap:4px;padding:5px;border-radius:16px;background:var(--glass);border:1px solid var(--line);margin-bottom:12px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
         .ar-tabs button{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:12px;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -225,7 +225,7 @@ function WorksSection({ groups, onSaved }: { groups: { title: string; versions: 
                   <div style={{ minWidth: 220, maxWidth: 280, borderRadius: 10, padding: 10, background: v.status === "rejected" ? "color-mix(in srgb, #B91C1C 16%, transparent)" : "var(--card2)", border: "1px solid var(--line)" }}>
                     <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
                       <b style={{ fontSize: 16, color: lift(C.primary) }}>{v.version}</b>
-                      <Tag color="#6D28D9">{WORK_STAGE_LABEL[v.stage] || v.stage}</Tag>
+                      <Tag color="#2F5FD0">{WORK_STAGE_LABEL[v.stage] || v.stage}</Tag>
                     </div>
                     <div style={{ fontSize: 13.5, color: "var(--mut)", margin: "4px 0" }}>{d10(v.created_at)}</div>
                     {v.url && <a href={v.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: lift(C.accent), wordBreak: "break-all" }}>打开作品 ↗</a>}
@@ -358,7 +358,7 @@ function Tips() {
       <div style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))", gap: 8 }}>
         {items.map((t, i) => (
           <div key={i} style={{ padding: "10px 12px", borderRadius: 8, borderLeft: `4px solid ${col(t.level)}`, background: "var(--card2)", fontSize: 15, lineHeight: 1.6 }}>
-            <b>{t.title}</b><div>{t.text}</div>{t.href && <Link href={t.href} style={{ color: "#22D3EE", fontSize: 14.5 }}>去看看 →</Link>}
+            <b>{t.title}</b><div>{t.text}</div>{t.href && <Link href={t.href} style={{ color: "#0891B2", fontSize: 14.5 }}>去看看 →</Link>}
           </div>
         ))}
       </div>

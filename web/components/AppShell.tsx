@@ -110,16 +110,16 @@ export default function AppShell({ title, subtitle, children, actions }: { title
         <div className="app-content">
           {role === "student" && path !== "/today" && <div style={{ marginBottom: 14 }}><ProjectBar dark /></div>}
           {children}
-          <div className="app-foot">AI 生成内容仅供参考，最终判断由师生作出 · 数据最小化采集 · <Link href="/guide">学生操作指南</Link> · <Link href="/agents">智能体与数据治理说明</Link> · <Link href="/compliance">合规与隐私说明</Link></div>
+          <div className="app-foot on-dark">AI 生成内容仅供参考，最终判断由师生作出 · 数据最小化采集 · <Link href="/guide">学生操作指南</Link> · <Link href="/agents">智能体与数据治理说明</Link> · <Link href="/compliance">合规与隐私说明</Link></div>
         </div>
       </div>
       <style dangerouslySetInnerHTML={{ __html: `
         .app-shell{--rail:84px;--open:256px;min-height:100vh;color:var(--ink)}
         .app-side{position:fixed;left:16px;top:16px;bottom:16px;width:var(--rail);z-index:40;display:flex;flex-direction:column;padding:14px 12px;overflow:hidden;
-          border-radius:24px;background:var(--glass);border:1px solid var(--line);box-shadow:var(--shadow);
+          border-radius:24px;background:#151D2A;border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.35);
           -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
           transition:width .55s cubic-bezier(.2,.9,.2,1),background .4s}
-        .app-side:hover,.app-side:focus-within,.pinned .app-side{width:var(--open);background:rgba(22,20,58,.72)}
+        .app-side:hover,.app-side:focus-within,.pinned .app-side{width:var(--open);background:#151D2A}
         .side-spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.16),transparent 60%)}
         .app-side:hover .side-spot{opacity:1}
         .app-brand{position:relative;display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);height:58px;padding-left:2px;margin-bottom:16px;white-space:nowrap}

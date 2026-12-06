@@ -79,7 +79,7 @@ export default function MicButton({ onText, accent = "#0E7490", size = 42, title
       style={{ ...base, animation: listening ? "micpulse 1.1s ease-in-out infinite" : "none" }}>
       {listening ? "■" : "🎤"}
       {interim && (
-        <span style={{ position: "absolute", bottom: "calc(100% + 8px)", right: 0, whiteSpace: "nowrap", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", padding: "5px 9px", borderRadius: 9, background: "rgba(8,12,30,.94)", border: `1px solid ${accent}66`, color: "#dce6ff", fontSize: 15, fontWeight: 500, boxShadow: "0 6px 18px #0008", pointerEvents: "none" }}>
+        <span style={{ position: "absolute", bottom: "calc(100% + 8px)", right: 0, whiteSpace: "nowrap", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", padding: "5px 9px", borderRadius: 9, background: "rgba(8,12,30,.94)", border: `1px solid ${accent}66`, color: "#1E3A8A", fontSize: 15, fontWeight: 500, boxShadow: "0 6px 18px #0008", pointerEvents: "none" }}>
           {interim}
         </span>
       )}

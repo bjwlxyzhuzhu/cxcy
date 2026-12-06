@@ -63,7 +63,7 @@ export default function Tour({ steps, seenKey, active, helpTitle = "新手引导
   let spot: React.CSSProperties | null = null;
   if (rect) {
     const pad = 10;
-    spot = { position: "fixed", left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, borderRadius: 18, border: "2px solid #8b7bff", zIndex: 1001, pointerEvents: "none", transition: "all .3s ease", animation: "tourPulse 1.6s ease-in-out infinite" };
+    spot = { position: "fixed", left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, borderRadius: 18, border: "2px solid #4F6BED", zIndex: 1001, pointerEvents: "none", transition: "all .3s ease", animation: "tourPulse 1.6s ease-in-out infinite" };
     const placeBelow = rect.bottom + 230 < window.innerHeight;
     const top = placeBelow ? rect.bottom + 16 : Math.max(16, rect.top - 230);
     const left = Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), window.innerWidth - cardW - 12);
@@ -88,7 +88,7 @@ export default function Tour({ steps, seenKey, active, helpTitle = "新手引导
           </label>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12 }}>
             <div style={{ display: "flex", gap: 5, marginRight: "auto" }}>
-              {steps.map((_, k) => <span key={k} style={{ width: 7, height: 7, borderRadius: "50%", background: k === i ? "#8b7bff" : "rgba(160,180,230,.3)", transition: "background .2s" }} />)}
+              {steps.map((_, k) => <span key={k} style={{ width: 7, height: 7, borderRadius: "50%", background: k === i ? "#4F6BED" : "rgba(160,180,230,.3)", transition: "background .2s" }} />)}
             </div>
             <button onClick={close} style={btnGhost}>跳过</button>
             {i > 0 && <button onClick={prev} style={btnGhost}>上一步</button>}
@@ -96,7 +96,7 @@ export default function Tour({ steps, seenKey, active, helpTitle = "新手引导
           </div>
         </div>
       </div>
-      <style>{`@keyframes tourPulse{0%,100%{box-shadow:0 0 0 9999px rgba(3,5,16,.8),0 0 0 2px #8b7bff}50%{box-shadow:0 0 0 9999px rgba(3,5,16,.8),0 0 24px 5px rgba(139,123,255,.6)}}`}</style>
+      <style>{`@keyframes tourPulse{0%,100%{box-shadow:0 0 0 9999px rgba(3,5,16,.8),0 0 0 2px #4F6BED}50%{box-shadow:0 0 0 9999px rgba(3,5,16,.8),0 0 24px 5px rgba(139,123,255,.6)}}`}</style>
     </div>
   );
 }

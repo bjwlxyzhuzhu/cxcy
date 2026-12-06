@@ -238,7 +238,7 @@ export default function TwinPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <Avatar src={avatarOf(p.role_type)} size={44} /><b>{p.label}</b>
               <Tag color={t?.stance === "challenge" ? "#B91C1C" : "#15803D"}>{t?.stance === "challenge" ? "对抗方" : "协作方"}</Tag>
-              {p.kind === "twin" && p.team_code && <Tag color="#6D28D9">{p.team_code}</Tag>}
+              {p.kind === "twin" && p.team_code && <Tag color="#2F5FD0">{p.team_code}</Tag>}
               {showOwner && <Tag color="#475569">{p.kind === "role" ? "教师角色" : "学生分身"}</Tag>}
             </div>
             {editing === p.id ? <div style={{ marginTop: 10 }}><Editor p={p} onSaved={() => { setEditing(null); load(); }} onCancel={() => setEditing(null)} /></div> : <CardView p={p} />}

@@ -22,7 +22,7 @@ const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadiu
 const th: React.CSSProperties = { textAlign: "left", padding: "8px 10px", fontSize: 15, color: "var(--mut)", borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
 const td: React.CSSProperties = { padding: "8px 10px", fontSize: 14.5, borderBottom: "1px solid var(--line)" };
 const SERIES = [
-  { key: "evidence", label: "学习证据", color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))` }, { key: "ai", label: "AI 使用", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))` },
+  { key: "evidence", label: "学习证据", color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))` }, { key: "ai", label: "AI 使用", color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))` },
   { key: "certified", label: "项目认证", color: `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` }, { key: "arena", label: "对局带证据回应", color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))` },
 ] as const;
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("zh-CN") : "—");
@@ -156,14 +156,14 @@ function ReportView({ rep, onBack }: { rep: Report; onBack: () => void }) {
 
       {/* 增值性评价 */}
       <div style={card}>
-        <Head n="二" t="增值性评价" d={`和自己比：基线（开课第 2 周末，${day(rep.window.baseline)}）→ 现在`} c="#6D28D9" />
+        <Head n="二" t="增值性评价" d={`和自己比：基线（开课第 2 周末，${day(rep.window.baseline)}）→ 现在`} c="#2F5FD0" />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,320px),1fr))", gap: 14, marginTop: 8 }}>
           <div>
             {rep.valueAdded.abilities.map((a) => (
               <div key={a.key} style={{ marginBottom: 8 }} title={a.basis.map((b) => `${b.label} ${b.n}`).join(" · ")}>
                 <div style={{ display: "flex", fontSize: 14.5 }}><span>{a.label}</span><span style={{ marginLeft: "auto" }}>{a.base} → <b>{a.now}</b> <span style={{ color: a.gain > 0 ? `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` : "var(--mut)" }}>（{a.gain > 0 ? "+" : ""}{a.gain}）</span></span></div>
                 <div style={{ position: "relative", height: 10, borderRadius: 5, background: "var(--card2)", marginTop: 3 }}>
-                  <div style={{ position: "absolute", inset: 0, width: `${(a.now / gainMax) * 100}%`, borderRadius: 5, background: "#6D28D9" }} />
+                  <div style={{ position: "absolute", inset: 0, width: `${(a.now / gainMax) * 100}%`, borderRadius: 5, background: "#2F5FD0" }} />
                   <div style={{ position: "absolute", inset: 0, width: `${(a.base / gainMax) * 100}%`, borderRadius: 5, background: "#64748b" }} />
                 </div>
               </div>
@@ -192,7 +192,7 @@ function ReportView({ rep, onBack }: { rep: Report; onBack: () => void }) {
             <div style={{ fontSize: 15 }}>智能体作品 <b>{rep.summative.works}</b> 个 · 教师确认已部署 <b>{rep.summative.deployed}</b> 个 · 参赛 {rep.longTerm.entries} 项 · 获奖 <b>{rep.longTerm.awards}</b> 项<span style={{ color: "var(--mut)" }}>（{rep.longTerm.note}）</span></div>
             <div style={{ fontSize: 14.5, fontWeight: 700, marginTop: 6 }}>产品线 8 步（自动判定依据）</div>
             <div style={{ display: "flex", gap: 4 }}>
-              {rep.summative.steps.map((s) => <span key={s.step} title={`${s.step} ${s.label}`} style={{ flex: 1, textAlign: "center", fontSize: 14.5, padding: "6px 0", borderRadius: 6, background: s.status === "done" ? "#15803D" : s.status === "doing" ? "#6D28D955" : "var(--card2)", color: s.status === "done" ? "#fff" : "var(--mut)" }}>{s.step}</span>)}
+              {rep.summative.steps.map((s) => <span key={s.step} title={`${s.step} ${s.label}`} style={{ flex: 1, textAlign: "center", fontSize: 14.5, padding: "6px 0", borderRadius: 6, background: s.status === "done" ? "#15803D" : s.status === "doing" ? "#2F5FD055" : "var(--card2)", color: s.status === "done" ? "#fff" : "var(--mut)" }}>{s.step}</span>)}
             </div>
             <div style={{ fontSize: 15, lineHeight: 1.9 }}>
               <div>产品线完成 <b>{rep.summative.stepsDone} / 8</b> 步</div>
@@ -230,7 +230,7 @@ function Stat({ label, a, b, note }: { label: string; a: string; b: string; note
   return (
     <div style={{ borderRadius: 12, padding: 12, border: "1px solid var(--line)" }}>
       <div style={{ fontSize: 14, color: "var(--mut)" }}>{label}</div>
-      <div style={{ fontSize: 20, fontWeight: 900 }}>{a} <span style={{ color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))` }}>→</span> {b}</div>
+      <div style={{ fontSize: 20, fontWeight: 900 }}>{a} <span style={{ color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))` }}>→</span> {b}</div>
       {note && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>{note}</div>}
     </div>
   );

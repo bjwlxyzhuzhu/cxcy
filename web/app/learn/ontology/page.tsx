@@ -9,7 +9,7 @@ import { box, Tag } from "@/components/arena/ui";
 const VIEWS = [
   { key: "catalogue", label: "① 看样例：咖啡连锁", hash: "#/catalogue/official/cosmic-coffee", tip: "先看别人画好的本体：点任意节点看它有哪些属性、和谁相连。", color: "#0E7490" },
   { key: "manufacturing", label: "② 看样例：制造业", hash: "#/catalogue/official/manufacturing", tip: "和钛材加工、质检最接近的样例：工厂、产线、工单、缺陷是怎么连起来的？", color: "#B45309" },
-  { key: "designer", label: "③ 自己画：设计器", hash: "#/designer", tip: "新建对象类型（Entity Type）→ 加属性 → 拖出关系并写清“一对多 / 多对多”。", color: "#6D28D9" },
+  { key: "designer", label: "③ 自己画：设计器", hash: "#/designer", tip: "新建对象类型（Entity Type）→ 加属性 → 拖出关系并写清“一对多 / 多对多”。", color: "#2F5FD0" },
   { key: "learn", label: "④ 本体学校", hash: "#/learn/ontology-fundamentals", tip: "英文短课：什么是本体、怎么设计；可开演示模式投屏。", color: "#15803D" },
 ];
 
@@ -34,7 +34,7 @@ export default function OntologyLab() {
           <b style={{ fontSize: 15 }}>一句话</b>
           <div style={{ fontSize: 15, lineHeight: 1.75, marginTop: 4 }}>本体就是给一个业务画一张“说明书式的地图”：有哪些<b>对象</b>，它们之间有什么<b>关系</b>，人能对它们做什么<b>动作</b>。地图画清楚了，AI 才知道每个词指的是什么，回答才不会乱编。</div>
         </div>
-        <div style={{ ...box, borderColor: "#6D28D955" }}>
+        <div style={{ ...box, borderColor: "#2F5FD055" }}>
           <b style={{ fontSize: 15 }}>和我们的项目有什么关系</b>
           <div style={{ fontSize: 15, lineHeight: 1.75, marginTop: 4 }}>你的创业项目也是一张本体：用户原话（证据）→ HMW 问题 → 任务书 → V0.1 → 测试报告 → 决策 → V0.2。在 <Link href="/apply/ontology" style={{ color: "var(--cyan)" }}>项目本体</Link> 里，AI 起草的对象都要经过你认证才算数。</div>
         </div>

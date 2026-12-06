@@ -78,9 +78,9 @@ export default function LivePage() {
         </select>
         {d?.lesson
           ? <button disabled={busy} onClick={() => act({ action: "end", id: d.lesson!.id })} style={{ ...btn, background: "#B91C1C" }}>下课</button>
-          : <button disabled={busy || !klass} onClick={() => act({ action: "start", class: klass, unit_no: unit })} style={{ ...btn, background: "linear-gradient(120deg,#0E7490,#6D28D9)", color: "#fff" }}>开始上课</button>}
-        <span style={{ marginLeft: "auto", fontFamily: "monospace", fontSize: 22, fontWeight: 900, color: "#7FE3FF" }}>{now ? new Date(now).toLocaleTimeString("zh-CN", { hour12: false }) : "--:--:--"}</span>
-        {d?.lesson && now > 0 && <span style={{ fontSize: 14.5, color: "#FFB27A" }}>已上课 {mmss(now - started)}</span>}
+          : <button disabled={busy || !klass} onClick={() => act({ action: "start", class: klass, unit_no: unit })} style={{ ...btn, background: "linear-gradient(120deg,#0E7490,#2F5FD0)", color: "#fff" }}>开始上课</button>}
+        <span style={{ marginLeft: "auto", fontFamily: "monospace", fontSize: 22, fontWeight: 900, color: "#0E7490" }}>{now ? new Date(now).toLocaleTimeString("zh-CN", { hour12: false }) : "--:--:--"}</span>
+        {d?.lesson && now > 0 && <span style={{ fontSize: 14.5, color: "#C2410C" }}>已上课 {mmss(now - started)}</span>}
       </div>
       {err && <div style={{ color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))`, margin: "8px 4px" }}>{err}</div>}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(200px,250px) minmax(0,1fr) minmax(230px,290px)", gap: 12, marginTop: 12 }} className="live-grid">
@@ -109,7 +109,7 @@ export default function LivePage() {
                 const max = Math.max(1, ...(d?.stepDist || [1]));
                 return <div key={k} title={`完成 ${k} 步：${n} 个小组`} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", height: "100%" }}>
                   <span style={{ fontSize: 11, color: "var(--ink)" }}>{n || ""}</span>
-                  <div style={{ width: "100%", height: `${(n / max) * 70}%`, minHeight: n ? 4 : 1, borderRadius: 4, background: n ? "linear-gradient(180deg,#38D6FF,#7C6BFF)" : "var(--line)" }} />
+                  <div style={{ width: "100%", height: `${(n / max) * 70}%`, minHeight: n ? 4 : 1, borderRadius: 4, background: n ? "linear-gradient(180deg,#38D6FF,#4F6BED)" : "var(--line)" }} />
                   <span style={{ fontSize: 11, color: "var(--mut)" }}>{k}</span>
                 </div>;
               })}
@@ -146,7 +146,7 @@ export default function LivePage() {
             return tm ? <TeamCard tm={tm} onClose={() => setTeam(null)} /> : null;
           })()}
           {(view === "seats" || (no3d && view === "campus")) && <>
-          {no3d && view === "campus" && <div style={{ position: "absolute", top: 12, right: 12, zIndex: 5, fontSize: 13.5, color: "#FFB27A", background: "var(--card)", padding: "4px 10px", borderRadius: 8 }}>这台电脑不支持 3D，已显示席位图</div>}
+          {no3d && view === "campus" && <div style={{ position: "absolute", top: 12, right: 12, zIndex: 5, fontSize: 13.5, color: "#C2410C", background: "var(--card)", padding: "4px 10px", borderRadius: 8 }}>这台电脑不支持 3D，已显示席位图</div>}
           <div style={{ margin: "18px auto 0", width: "72%", borderRadius: 14, background: "rgba(124,107,255,.16)", border: "1px solid rgba(124,107,255,.45)", padding: "14px 18px", color: "var(--ink)" }}>
             <div style={{ fontSize: 13.5, opacity: 0.8 }}>第 {ss.no} 次课 · {sst.icon} {sst.label} · {ss.type === "lab" ? "上机 · PDCA" : "理论 · BOPPPS"}</div>
             <div style={{ fontSize: 24, fontWeight: 900, margin: "2px 0" }}>{ss.title}</div>
@@ -189,7 +189,7 @@ export default function LivePage() {
             <div style={{ marginTop: 8, display: "grid", gap: 3, maxHeight: 150, overflowY: "auto" }}>
               {marks.map((m, i) => (
                 <div key={i} style={{ fontSize: 13.5, display: "flex", gap: 8 }}>
-                  <span style={{ fontFamily: "monospace", color: "#7FE3FF" }}>{mmss(new Date(m.at).getTime() - started)}</span>
+                  <span style={{ fontFamily: "monospace", color: "#0E7490" }}>{mmss(new Date(m.at).getTime() - started)}</span>
                   <span style={{ color: LESSON_MARKS.find((x) => x.key === m.key)?.color }}>■</span>{m.label}
                 </div>
               ))}
@@ -200,11 +200,11 @@ export default function LivePage() {
             {d?.arena ? (
               <div style={{ fontSize: 14.5, lineHeight: 1.8 }}>
                 <div><b>{d.arena.title}</b> · 第 {d.arena.round}/{d.arena.rounds} 轮</div>
-                <div>对局码 <b style={{ fontFamily: "monospace", fontSize: 18, color: "#FFB27A" }}>{d.arena.code}</b></div>
+                <div>对局码 <b style={{ fontFamily: "monospace", fontSize: 18, color: "#C2410C" }}>{d.arena.code}</b></div>
                 <div>交锋 {d.arena.turns} · 带证据回应 {d.arena.evidence} · 待确认 {d.arena.verifying}</div>
-                <Link href={`/arena/screen?id=${d.arena.id}`} style={{ color: "#7FE3FF" }}>打开对局大屏 →</Link>
+                <Link href={`/arena/screen?id=${d.arena.id}`} style={{ color: "#0E7490" }}>打开对局大屏 →</Link>
               </div>
-            ) : <div style={{ fontSize: 14, color: "var(--mut)" }}>本节课还没开局。<Link href="/arena/screen" style={{ color: "#7FE3FF" }}>去开局 →</Link></div>}
+            ) : <div style={{ fontSize: 14, color: "var(--mut)" }}>本节课还没开局。<Link href="/arena/screen" style={{ color: "#0E7490" }}>去开局 →</Link></div>}
           </div>
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function LivePage() {
             </div>
             <div style={{ fontSize: 13.5, color: "var(--mut)", marginTop: 10 }}>计分只认证据：请在对局里确认现实验证，或在引导师面板给项目发干预卡。</div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12 }}>
-              <Link href="/teacher#panel" style={{ ...btn, textDecoration: "none", background: "#6D28D9", color: "#fff" }}>引导师面板</Link>
+              <Link href="/teacher#panel" style={{ ...btn, textDecoration: "none", background: "#2F5FD0", color: "#fff" }}>引导师面板</Link>
               <button onClick={() => setPickSeat(null)} style={{ ...btn, background: "#334155" }}>关闭</button>
             </div>
           </div>
@@ -248,7 +248,7 @@ export default function LivePage() {
   );
 }
 
-const PH: [string, string, string][] = [["p", "P 计划", "#1D4ED8"], ["d", "D 执行", "#6D28D9"], ["c", "C 检查", "#B45309"], ["a", "A 处理", "#15803D"], ["done", "本轮完成", "#0E7490"], ["none", "未开始", "#94A3B8"]];
+const PH: [string, string, string][] = [["p", "P 计划", "#1D4ED8"], ["d", "D 执行", "#2F5FD0"], ["c", "C 检查", "#B45309"], ["a", "A 处理", "#15803D"], ["done", "本轮完成", "#0E7490"], ["none", "未开始", "#94A3B8"]];
 
 /** 本节课实时：导入选择分布、前测 vs 后测、PDCA 各步队伍数、同伴提问 / 评委质询 / 反思条数（只统计，不显示姓名） */
 function ClassroomPanel({ cr, size, teams }: { cr: Live["classroom"]; size: number; teams: number }) {
@@ -289,7 +289,7 @@ function ClassroomPanel({ cr, size, teams }: { cr: Live["classroom"]; size: numb
         </div>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 4, textAlign: "center" }}>
-        {[["同伴提问", cr.peer], ["评委质询", cr.judge], ["反思", cr.reflect]].map(([l, v]) => <div key={l as string}><div style={{ fontSize: 20, fontWeight: 900, color: "#7FE3FF" }}>{v as number}</div><div style={{ fontSize: 12.5, color: "var(--mut)" }}>{l as string}</div></div>)}
+        {[["同伴提问", cr.peer], ["评委质询", cr.judge], ["反思", cr.reflect]].map(([l, v]) => <div key={l as string}><div style={{ fontSize: 20, fontWeight: 900, color: "#0E7490" }}>{v as number}</div><div style={{ fontSize: 12.5, color: "var(--mut)" }}>{l as string}</div></div>)}
       </div>
     </div>
   );
@@ -314,7 +314,7 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
   return (
     <div style={{ position: "absolute", left: 14, bottom: 14, zIndex: 6, width: "min(380px, calc(100% - 28px))", ...panel, background: "rgba(16,14,48,.9)", boxShadow: "0 20px 50px rgba(0,0,0,.45)" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-        <span style={{ fontFamily: "Consolas,monospace", color: "#7FE3FF", fontWeight: 800 }}>{tm.group_no ? `第 ${tm.group_no} 组` : "未定组号"}</span>
+        <span style={{ fontFamily: "Consolas,monospace", color: "#0E7490", fontWeight: 800 }}>{tm.group_no ? `第 ${tm.group_no} 组` : "未定组号"}</span>
         <b style={{ fontSize: 18, color: "var(--ink)" }}>{tm.name}</b>
         <button onClick={onClose} style={{ marginLeft: "auto", border: "none", background: "none", fontSize: 22, cursor: "pointer", color: "var(--mut)" }} aria-label="关闭">×</button>
       </div>
@@ -322,10 +322,10 @@ function TeamCard({ tm, onClose }: { tm: CampusTeam; onClose: () => void }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(8,1fr)", gap: 4 }}>
         {UNITS.map((x, i) => {
           const on = tm.steps[i] === "done", cur = i + 1 === tm.current;
-          return <div key={x.no} title={x.title} style={{ textAlign: "center", fontSize: 13, padding: "5px 0", borderRadius: 8, fontWeight: 700, background: on ? "#7C6BFF" : "var(--card2)", border: cur ? "1.5px solid #38D6FF" : "1px solid transparent", color: on ? "#fff" : cur ? "#7FE3FF" : "var(--mut)" }}>{x.no}</div>;
+          return <div key={x.no} title={x.title} style={{ textAlign: "center", fontSize: 13, padding: "5px 0", borderRadius: 8, fontWeight: 700, background: on ? "#4F6BED" : "var(--card2)", border: cur ? "1.5px solid #38D6FF" : "1px solid transparent", color: on ? "#fff" : cur ? "#7FE3FF" : "var(--mut)" }}>{x.no}</div>;
         })}
       </div>
-      {tm.pdca && <div style={{ fontSize: 14.5, marginTop: 10, fontWeight: 700, color: "#C9BFFF" }}>本节 PDCA：第 {tm.pdca.round} 轮 · {tm.pdca.phase === "done" ? "已完成" : `正在 ${tm.pdca.phase.toUpperCase()}`}</div>}
+      {tm.pdca && <div style={{ fontSize: 14.5, marginTop: 10, fontWeight: 700, color: "#4338CA" }}>本节 PDCA：第 {tm.pdca.round} 轮 · {tm.pdca.phase === "done" ? "已完成" : `正在 ${tm.pdca.phase.toUpperCase()}`}</div>}
       <div style={{ fontSize: 14.5, margin: "10px 0", color: tm.blockers ? "#FFB27A" : "#7EE2A8" }}>{tm.blockers ? `有 ${tm.blockers} 个卡点，需要引导` : tm.done >= 8 ? "已完成全部 8 步" : `正在第 ${tm.current} 步：${UNITS[tm.current - 1]?.title || ""}`}</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Link href={`/apply/ontology?project=${tm.id}`} style={{ ...btn, background: "var(--pill)", textDecoration: "none" }}>看项目本体</Link>

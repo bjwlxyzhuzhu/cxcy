@@ -146,7 +146,7 @@ export default function TeacherPage() {
                       {it.blockers.length ? it.blockers.map((b) => `${b.n} ${b.text}`).join("；") : it.done === 8 ? "已完成 8 步" : "暂无卡点"}
                       {" "}<Link href={`/apply/ontology?project=${it.id}`} style={{ color: "var(--cyan)" }}>看本体</Link>
                       {it.drafts.length > 0 && <>{" · "}<button onClick={() => { setCardFor(cardFor === it.id ? "" : it.id); setCard(it.drafts[0]); }}
-                        style={{ background: "none", border: "none", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>起草干预卡</button></>}
+                        style={{ background: "none", border: "none", color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>起草干预卡</button></>}
                     </span>
                   </div>
                   {cardFor === it.id && card && (
@@ -163,7 +163,7 @@ export default function TeacherPage() {
                       <div><span style={lab}>③ 怎么改</span><textarea rows={2} value={card.advice} onChange={(e) => setCard({ ...card, advice: e.target.value })} style={{ ...field, resize: "vertical" }} /></div>
                       <div style={{ fontSize: 15, color: "var(--mut)" }}>④ 去哪练：<Link href={card.link_href} style={{ color: "var(--cyan)" }}>{card.link_label}</Link> · 发给该项目全部 {it.members} 名成员，学生在成长星图里回应</div>
                       <div style={{ display: "flex", gap: 6 }}>
-                        <Btn small color="#6D28D9" disabled={busy} onClick={() => sendCard(it.id)}>发送</Btn>
+                        <Btn small color="#2F5FD0" disabled={busy} onClick={() => sendCard(it.id)}>发送</Btn>
                         <Btn small ghost color="#475569" onClick={() => { setCardFor(""); setCard(null); }}>取消</Btn>
                       </div>
                     </div>

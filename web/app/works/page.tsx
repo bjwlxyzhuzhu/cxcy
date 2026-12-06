@@ -28,7 +28,7 @@ export default function WorksPage() {
       <div style={{ display: "grid", gap: 16 }}>
         {/* 贡献值：一个大数 + 三段来源条 */}
         {!d.teacher && (() => {
-          const parts = [["点评他人", d.points.given, "#38D6FF"], ["作品被点评", d.points.received, "#8B7BFF"], ["采纳与回应", d.points.adopted, "#7EE2A8"]] as const;
+          const parts = [["点评他人", d.points.given, "#38D6FF"], ["作品被点评", d.points.received, "#4F6BED"], ["采纳与回应", d.points.adopted, "#7EE2A8"]] as const;
           const sum = Math.max(1, parts.reduce((x, p) => x + p[1], 0));
           return (
             <section className="glass wk-hero">
@@ -66,7 +66,7 @@ export default function WorksPage() {
       <style dangerouslySetInnerHTML={{ __html: `
         .wk-hero{border-radius:24px;padding:26px 32px;display:flex;align-items:center;gap:36px;flex-wrap:wrap}
         .wk-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
-        .wk-big{font-family:Consolas,monospace;font-size:64px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .wk-big{font-family:Consolas,monospace;font-size:64px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
         .wk-note{font-size:13.5px;color:var(--mut)}
         .wk-bar{height:16px;border-radius:999px;background:var(--card2);overflow:hidden;display:flex;border:1px solid var(--line)}
         .wk-bar span{height:100%}
@@ -74,8 +74,8 @@ export default function WorksPage() {
         .wk-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.wk-legend b{color:var(--ink);font-family:Consolas,monospace}
         .wk-flow{border-radius:22px;padding:20px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
         .wk-step{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
-        .wk-step>b{font-family:Consolas,monospace;font-size:22px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-        .wk-t{font-weight:800;font-size:16px}.wk-s{font-size:14px;color:var(--mut);margin-top:2px}.wk-p{font-size:13.5px;color:#7EE2A8;margin-top:6px}
+        .wk-step>b{font-family:Consolas,monospace;font-size:22px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .wk-t{font-weight:800;font-size:16px}.wk-s{font-size:14px;color:var(--mut);margin-top:2px}.wk-p{font-size:13.5px;color:#15803D;margin-top:6px}
         .wk-arrow{position:absolute;right:-14px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:18px;z-index:1}
         .wk-rule{grid-column:1/-1;font-size:13.5px;color:var(--mut)}
         .wk-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--card2);border:1px solid var(--line);justify-self:start;width:fit-content}
@@ -102,13 +102,13 @@ function WorkCard({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
   return (
     <div className="glass" style={{ borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <b style={{ fontSize: 18 }}>🤖 {it.title}</b><Tag color={C.accent}>{it.version}</Tag><Tag color="#6D28D9">{WORK_STAGE_LABEL[it.stage] || it.stage}</Tag>
+        <b style={{ fontSize: 18 }}>🤖 {it.title}</b><Tag color={C.accent}>{it.version}</Tag><Tag color="#2F5FD0">{WORK_STAGE_LABEL[it.stage] || it.stage}</Tag>
         {it.mine && <Tag color={C.orange}>我的团队</Tag>}
       </div>
       <div style={{ fontSize: 14.5, color: "var(--mut)" }}>项目：{it.project}{it.note ? ` · 最新改动：${it.note.slice(0, 60)}` : ""}</div>
       {it.screenshot && <img src={it.screenshot} alt={`${it.title} 截图`} style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 8, border: "1px solid var(--line)" }} />}
       <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", fontSize: 15 }}>
-        <a href={it.url} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800, color: "#22D3EE" }}>打开试用 ↗</a>
+        <a href={it.url} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800, color: "#0891B2" }}>打开试用 ↗</a>
         <span>有效点评 <b>{it.stats.reviews}</b></span><span>亲手试用 <b>{it.stats.tried}</b></span>
         <span>有用程度 <b>{it.stats.avg ?? "—"}</b>{it.stats.avg ? " / 5" : ""}</span><span>被采纳 <b>{it.stats.adopted}</b></span>
       </div>
@@ -148,7 +148,7 @@ function Received({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
       {it.reviews.map((x) => (
         <div key={x.id} style={{ padding: "8px 10px", borderRadius: 8, background: "var(--card2)", fontSize: 14.5, lineHeight: 1.6, opacity: x.hidden ? 0.5 : 1 }}>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <b>同学 #{x.n}</b>{x.tried && <Tag color={C.ok}>亲手试用</Tag>}{x.rating ? <span style={{ color: "#FACC15" }}>{"★".repeat(x.rating)}</span> : null}{x.basis && <Tag color="#1D4ED8">{x.basis}</Tag>}
+            <b>同学 #{x.n}</b>{x.tried && <Tag color={C.ok}>亲手试用</Tag>}{x.rating ? <span style={{ color: "#A16207" }}>{"★".repeat(x.rating)}</span> : null}{x.basis && <Tag color="#1D4ED8">{x.basis}</Tag>}
             {!x.valid && <Tag color={C.warn}>未达有效标准</Tag>}{x.verdict === "adopted" && <Tag color={C.ok}>已采纳</Tag>}{x.hidden && <Tag color={C.danger}>已隐藏</Tag>}
             {teacher && <button onClick={() => act({ action: "hide", review_id: x.id, hidden: !x.hidden })} style={{ marginLeft: "auto", fontSize: 13, background: "none", border: "1px solid var(--line)", borderRadius: 6, color: "var(--ink)", cursor: "pointer", padding: "1px 8px", fontFamily: "inherit" }}>{x.hidden ? "恢复" : "隐藏"}</button>}
           </div>

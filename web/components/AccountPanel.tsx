@@ -161,7 +161,7 @@ export default function AccountPanel({
         </div>
 
         <div style={{ padding: 18, overflowY: "auto" }}>
-          {msg && <div style={{ marginBottom: 12, fontSize: 14, color: "#7ee0a0", background: "rgba(94,224,160,.1)", border: "1px solid rgba(94,224,160,.3)", borderRadius: 10, padding: "9px 12px" }}>{msg}</div>}
+          {msg && <div style={{ marginBottom: 12, fontSize: 14, color: "#15803D", background: "rgba(94,224,160,.1)", border: "1px solid rgba(94,224,160,.3)", borderRadius: 10, padding: "9px 12px" }}>{msg}</div>}
 
           {/* 账号 */}
           {tab === "account" && (
@@ -280,7 +280,7 @@ export default function AccountPanel({
                       <span style={{ flex: 1, color: "var(--mut)", fontSize: 14.5 }}>
                         {new Date(u.created_at).toLocaleString("zh-CN", { hour12: false })}
                       </span>
-                      <span style={{ color: "#ff9f8a" }}>-{u.cost}</span>
+                      <span style={{ color: "#DC2626" }}>-{u.cost}</span>
                     </div>
                   ))}
                 </div>

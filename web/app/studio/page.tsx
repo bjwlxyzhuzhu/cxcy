@@ -19,14 +19,14 @@ type Ability = { key: string; label: string; count: number; score: number; basis
 const PHASES = [
   { name: "发现问题", color: `color-mix(in srgb, #0E7490, #fff var(--lift, 0%))`, steps: [1, 2] },
   { name: "定义方案", color: `color-mix(in srgb, #1D4ED8, #fff var(--lift, 0%))`, steps: [3] },
-  { name: "做出 MVP", color: `color-mix(in srgb, #6D28D9, #fff var(--lift, 0%))`, steps: [4] },
+  { name: "做出 MVP", color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))`, steps: [4] },
   { name: "真实验证", color: `color-mix(in srgb, #B45309, #fff var(--lift, 0%))`, steps: [5] },
   { name: "迭代决策", color: `color-mix(in srgb, #C2410C, #fff var(--lift, 0%))`, steps: [6] },
   { name: "展示沉淀", color: `color-mix(in srgb, #BE185D, #fff var(--lift, 0%))`, steps: [7, 8] },
 ];
 
 const phaseOf = (no: number) => PHASES.find((p) => p.steps.includes(no)) || PHASES[0];
-const ABILITY_COLOR = ["#0E7490", "#BE185D", "#6D28D9", "#B45309", "#15803D"];
+const ABILITY_COLOR = ["#0E7490", "#BE185D", "#2F5FD0", "#B45309", "#15803D"];
 
 export default function StudioPage() {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -207,19 +207,19 @@ export default function StudioPage() {
             .st-steps{position:relative;display:grid;grid-template-columns:repeat(8,1fr)}
             .st-steps::before,.st-steps::after{content:"";position:absolute;left:6.25%;top:24px;height:4px;border-radius:4px}
             .st-steps::before{right:6.25%;background:var(--line)}
-            .st-steps::after{width:calc(87.5% * var(--p,0));background:linear-gradient(90deg,#8B7BFF,#38D6FF)}
+            .st-steps::after{width:calc(87.5% * var(--p,0));background:linear-gradient(90deg,#4F6BED,#38D6FF)}
             .st-st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 4px 6px;background:none;border:0;border-radius:14px;font:inherit;font-size:15px;color:var(--mut);cursor:pointer;text-align:center}
-            .st-st b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:16px;background:#0c0f2a;border:2px solid var(--line);transition:transform .25s}
+            .st-st b{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:Consolas,monospace;font-size:16px;background:#fff;border:2px solid var(--line);transition:transform .25s}
             .st-st:hover b{transform:scale(1.08)}
-            .st-st.ok{color:var(--ink)}.st-st.ok b{background:#7C6BFF;border-color:#7C6BFF;color:#fff}
+            .st-st.ok{color:var(--ink)}.st-st.ok b{background:#4F6BED;border-color:#4F6BED;color:#fff}
             .st-st.cur{color:var(--ink);font-weight:700}
-            .st-st.cur b{border:3px solid #38D6FF;color:#38D6FF;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.55)}
+            .st-st.cur b{border:3px solid #38D6FF;color:#0891B2;box-shadow:0 0 0 8px rgba(56,214,255,.18),0 0 30px rgba(56,214,255,.55)}
             .st-st.sel{background:var(--glass2);outline:1px solid var(--line)}
             .st-st small{font-size:12.5px;color:var(--mut);font-weight:400}
             .st-focus{border-radius:24px;padding:32px 36px}
             .st-k{font-size:14px;color:var(--cyan);letter-spacing:.1em;font-weight:700}
             .st-h{font-size:38px;margin:10px 0 6px;line-height:1.2;color:var(--ink)}
-            .st-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#8B7BFF,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+            .st-h em{font-style:normal;font-family:Consolas,monospace;margin-right:12px;background:linear-gradient(90deg,#4F6BED,#38D6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
             .st-flow{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 22px;counter-reset:f}
             .st-flow li{counter-increment:f;padding:14px 16px;border-radius:16px;background:var(--card2);border:1px solid var(--line);font-size:14.5px;line-height:1.65}
             .st-flow li span{display:block;font-weight:800;color:var(--ink);margin-bottom:4px}

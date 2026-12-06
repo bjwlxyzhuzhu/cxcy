@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 // 每个智能体是一颗星球（程序绘制的天体表面），星球正面是对应角色的头像
 type Kind = "gas" | "rock" | "ice" | "lava" | "ring" | "terra";
 const AGENTS: { name: string; sub: string; c: string; img: string; kind: Kind; base: [string, string, string] }[] = [
-  { name: "小创", sub: "课程助手", c: "#8B7BFF", img: "/crew/boss.png", kind: "ring", base: ["#2B1F6B", "#6A57D8", "#B9A8FF"] },
+  { name: "小创", sub: "课程助手", c: "#4F6BED", img: "/crew/boss.png", kind: "ring", base: ["#2B1F6B", "#6A57D8", "#B9A8FF"] },
   { name: "数字用户", sub: "模拟访谈", c: "#38D6FF", img: "/avatars/customer.jpg", kind: "terra", base: ["#0B3B66", "#1E7FB8", "#4FD1A5"] },
   { name: "评委团", sub: "质询", c: "#FF8BD1", img: "/avatars/judge.jpg", kind: "gas", base: ["#5A1840", "#B2457E", "#F2A5C8"] },
   { name: "本体引擎", sub: "起草本体", c: "#7EE2A8", img: "/crew/strategy.png", kind: "ice", base: ["#1C4E4A", "#58B8A0", "#D8FFF1"] },

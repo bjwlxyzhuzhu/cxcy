@@ -50,7 +50,7 @@ export default function ChaoxingAdmin() {
 
   return (
     <div>
-      <div style={{ fontSize: 14.5, color: "#ffd9b0", background: "rgba(255,180,80,.1)", border: "1px solid rgba(255,180,80,.3)", borderRadius: 10, padding: "10px 13px" }}>
+      <div style={{ fontSize: 14.5, color: "#9A3412", background: "rgba(255,180,80,.1)", border: "1px solid rgba(255,180,80,.3)", borderRadius: 10, padding: "10px 13px" }}>
         🔗 超星（学习通）对接：填好机构与接口凭据即可对接学校超星平台。<b>「测试连接 / 同步名册」当前为演示</b>——真实对接需学校在超星开放平台开通并提供 AppKey/密钥，再按其接口联调。
       </div>
 
