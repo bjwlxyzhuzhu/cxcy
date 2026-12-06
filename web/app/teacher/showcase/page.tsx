@@ -1,12 +1,14 @@
 "use client";
 // AI 作品展台（教师投屏，全屏深色，背后是共享 3D 世界的夜景）：
-//   选 3 个展示作品并排上屏 → 点“开始演示”计时 4 分钟 → 台下同学在本次课页面打开作品试用、挑问题（匿名实时汇总到这里）
+//   两种模式：① 闪电路演——全部小组按组号轮讲、自动计时，讲完“数据揭晓”后挑 2–3 组深挖（components/showcase/Lightning.tsx）；
+//   ② 深度质询——选 3 个展示作品并排上屏 → 点“开始演示”计时 4 分钟 → 台下同学在本次课页面打开作品试用、挑问题（匿名实时汇总到这里）
 //   → 演示结束点“评委团当众质询”，5 位角色的问题大字上屏，供全班讨论 → 下一个作品。
 // 只显示项目名与作品信息，不显示学生姓名；所有数字来自真实记录，每 8 秒刷新。
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { api } from "@/components/arena/ui";
 import { SESSIONS } from "@/lib/curriculum";
+import Lightning from "@/components/showcase/Lightning";
 import { OntologyGraph, Checkup, EvalBoard, BriefView, ReviewForm, type GraphT, type CheckupT, type EvalT, type BriefT } from "@/components/fde/FdeParts";
 
 type Item = {
@@ -29,6 +31,9 @@ export default function ShowcasePage() {
   const [now, setNow] = useState(0);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [mode, setModeS] = useState<"lightning" | "deep">("lightning");
+  useEffect(() => { try { const m = localStorage.getItem("showcase-mode"); if (m === "deep" || m === "lightning") setModeS(m); } catch { /* 忽略 */ } }, []);
+  const setMode = (m: "lightning" | "deep") => { setModeS(m); try { localStorage.setItem("showcase-mode", m); } catch { /* 忽略 */ } };
 
   useEffect(() => { try { setPins(JSON.parse(localStorage.getItem("showcase-pins") || "[]")); } catch { /* 忽略 */ } }, []);
   const savePins = (p: string[]) => { setPins(p); try { localStorage.setItem("showcase-pins", JSON.stringify(p)); } catch { /* 忽略 */ } };
@@ -56,6 +61,11 @@ export default function ShowcasePage() {
         <span style={{ fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontWeight: 800, letterSpacing: 2 }}>AI</span>
         <b style={{ color: "#7FE3FF", fontSize: 20 }}>作品展台</b>
         <span style={{ fontSize: 14.5, color: "var(--mut)" }}>第 {d?.session || no} 次课 · {d?.title}</span>
+        <span role="tablist" style={{ display: "inline-flex", gap: 4, padding: 3, borderRadius: 999, border: "1px solid var(--line)", background: "var(--card)" }}>
+          {([["lightning", "⚡ 闪电路演"], ["deep", "🔍 深度质询"]] as const).map(([k, l]) => (
+            <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)} style={{ fontSize: 14, fontWeight: mode === k ? 800 : 600, padding: "5px 14px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "inherit", background: mode === k ? "linear-gradient(120deg,var(--cyan),var(--violet))" : "transparent", color: mode === k ? "#fff" : "var(--ink)" }}>{l}</button>
+          ))}
+        </span>
         <span style={{ marginLeft: "auto", display: "flex", gap: 6, flexWrap: "wrap" }}>
           <select value={klass} onChange={(e) => setKlass(e.target.value)} style={sel}>{(d?.classes || []).map((k) => <option key={k} value={k}>{k}</option>)}</select>
           <select value={no} onChange={(e) => setNo(Number(e.target.value))} style={sel}>{SESSIONS.map((x) => <option key={x.no} value={x.no}>第 {x.no} 次 · {x.title}</option>)}</select>
@@ -63,6 +73,10 @@ export default function ShowcasePage() {
         </span>
       </div>
       {err && <div style={{ color: "#FF9B9B", margin: "6px 0" }}>{err}</div>}
+      {mode === "lightning" ? (
+        <div style={{ marginTop: 12 }}><Lightning items={items} klass={klass} onDeepDive={(ids) => { savePins(ids); setMode("deep"); }} /></div>
+      ) : (
+      <>
       <div style={{ margin: "10px 0 12px", fontSize: 15, color: "var(--ink)" }}>台下同学：打开本次课页面 →“给同伴作品挑一个问题”→ 选作品 → 打开试用 → 勾选“我亲手试用过”→ 写下问题与最打动你的一点。</div>
 
       {!items.length && <div style={{ fontSize: 17, color: "var(--mut)", padding: 30 }}>这个班级还没有项目。组长在“我的项目”建小组、在成长档案提交作品后会出现在这里。</div>}
@@ -129,8 +143,10 @@ export default function ShowcasePage() {
           {shown.map((it, i) => <div key={it.id} style={{ marginTop: 10 }}><div style={{ fontWeight: 800, color: COLORS[i % 3], marginBottom: 4 }}>{String(i + 1).padStart(2, "0")} {it.name}</div><EvalBoard e={it.eval} /></div>)}
         </div>
       )}
+      </>
+      )}
       {d && <MentorLinks klass={klass} no={no} />}
-      {items.length > 0 && (
+      {mode === "deep" && items.length > 0 && (
         <div style={{ marginTop: 16, padding: 12, background: "var(--glass)", backdropFilter: "blur(18px)", border: "1px solid rgba(148,163,184,.25)", borderRadius: 18 }}>
           <div style={{ fontSize: 14.5, color: "var(--mut)", marginBottom: 6 }}>选择上屏的作品（最多 3 个，点一下切换）</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
