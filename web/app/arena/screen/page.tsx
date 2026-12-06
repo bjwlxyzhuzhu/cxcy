@@ -5,6 +5,7 @@ import RadarChart from "../../apply/RadarChart";
 import { box, field, lab, Btn, Tag, api } from "@/components/arena/ui";
 import { Avatar, Fighter, Speech, Bar, Banner, Stage, C, ARCADE, MONO } from "@/components/arena/battle";
 import { HYP_COLOR, SEATS, TYPE_BY_KEY, avatarOf, seatAvatar } from "@/lib/arenaShared";
+import ReplayView from "@/components/arena/Replay";
 
 type Match = { id: string; title: string; scenario: string; status: string; round_no: number; rounds: number; round_minutes: number; round_ends_at: string | null; join_code?: string; created_at: string };
 type Row = {
@@ -21,7 +22,7 @@ type Board = {
   focus: null | { team: { id: string; name: string; venture: string }; persona: null | { label: string; role_type: string; kind: string }; seat: number; round: number; turns: { id: number; speaker: string; content: string; cites: boolean; demands: boolean }[] };
   loops: { l1: { turns: number; demand: number; cite: number }; l2: { pre: number | null; post: number | null; round: number }; l3: { pending: number; falsified: number; verifying: number; verified: number; iterations: number }; l4: { personas: number; skills: number } };
 };
-type Mode = "board" | "focus" | "loops" | "mvp";
+type Mode = "board" | "focus" | "replay" | "loops" | "mvp";
 
 /** 战况播报里的轮次事件：写清楚第几轮开始 / 结束 */
 function roundText(p: Record<string, string>): string {
@@ -129,8 +130,8 @@ export default function ScreenPage() {
   if (!id || !b) return shell(
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-        <Link href="/" style={{ fontSize: 13, color: "var(--ink)" }}>← 返回星图</Link>
-        <h1 style={{ ...ARCADE, fontSize: 26 }}>虚实对局 · 教师大屏</h1>
+        <Link href="/" style={{ fontSize: 13, color: C.mut }}>← 返回星图</Link>
+        <h1 style={{ ...ARCADE, fontSize: 26, color: C.ink }}>虚实对局 · 教师大屏</h1>
         {err && <span style={{ color: "#f87171", fontSize: 13 }}>{err}</span>}
       </div>
       {teacher !== null && <Setup matches={matches} onPick={pick} reload={loadList} />}
@@ -272,10 +273,10 @@ export default function ScreenPage() {
     <div style={{ marginTop: 14 }}>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         {b.board.map((r) => (
-          <button key={r.id} onClick={() => setFocusId(r.id)} aria-pressed={fTeam === r.id} style={{ fontFamily: "inherit", fontSize: 15, minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer", color: "var(--ink)", border: `2px solid ${fTeam === r.id ? C.cyan : "var(--line)"}`, background: fTeam === r.id ? "rgba(56,214,238,.14)" : "transparent" }}>{r.name}</button>
+          <button key={r.id} onClick={() => setFocusId(r.id)} aria-pressed={fTeam === r.id} style={{ fontFamily: "inherit", fontSize: 15, minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer", color: C.ink, border: `2px solid ${fTeam === r.id ? C.cyan : C.line}`, background: fTeam === r.id ? "rgba(56,214,238,.14)" : "transparent" }}>{r.name}</button>
         ))}
       </div>
-      <Stage tint={fSupport ? "#0E4A3C" : "#1B2B6B"} floorBottom={40} floorH={260} style={{ padding: "18px 28px", minHeight: 760 }}>
+      <Stage tint={fSupport ? "#0E4A3C" : "#1B2B6B"} floorBottom={40} floorH={260} style={{ padding: "18px 28px", minHeight: 760, color: C.ink }}>
         {!F || !fp ? (
           <div style={{ ...ARCADE, fontSize: 30, padding: 60, textAlign: "center" }}>{F ? `${F.team.name} 还没有开始交锋` : "选择一支队伍"}</div>
         ) : (
@@ -396,10 +397,10 @@ export default function ScreenPage() {
   return shell(
     <>
       <div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}>
-        <button onClick={() => { setId(""); setB(null); window.history.replaceState(null, "", "?"); loadList(); }} style={{ background: "none", border: "none", color: "var(--mut)", cursor: "pointer", fontSize: 13, minHeight: 44 }}>← 对局列表</button>
+        <button onClick={() => { setId(""); setB(null); window.history.replaceState(null, "", "?"); loadList(); }} style={{ background: "none", border: "none", color: C.mut, cursor: "pointer", fontSize: 13, minHeight: 44 }}>← 对局列表</button>
         <div>
-          <div style={{ ...ARCADE, fontSize: 32 }}>{m.title}</div>
-          <div style={{ fontSize: 15, color: "var(--mut)" }}>{m.scenario} · 第 {m.round_no || 0}/{m.rounds} 轮 · {T.members} 人在场</div>
+          <div style={{ ...ARCADE, fontSize: 32, color: C.ink }}>{m.title}</div>
+          <div style={{ fontSize: 15, color: C.mut }}>{m.scenario} · 第 {m.round_no || 0}/{m.rounds} 轮 · {T.members} 人在场</div>
         </div>
         <div style={{ ...MONO, fontSize: 50, color: C.amber, marginLeft: 12 }}>{m.status === "running" ? <Countdown end={m.round_ends_at} /> : m.status === "ended" ? "已结束" : "待开始"}</div>
         {b.owner && m.join_code && (
@@ -408,7 +409,7 @@ export default function ScreenPage() {
             <div style={{ ...MONO, fontSize: 34, letterSpacing: 6, color: C.amber }}>{m.join_code}</div>
           </div>
         )}
-        <div style={{ display: "flex", gap: 10 }}>{tab("board", "对战看板")}{tab("focus", "焦点对战")}{tab("loops", "四层闭环")}{tab("mvp", "MVP 迭代")}</div>
+        <div style={{ display: "flex", gap: 10 }}>{tab("board", "对战看板")}{tab("focus", "焦点对战")}{tab("replay", "假设回放")}{tab("loops", "四层闭环")}{tab("mvp", "MVP 迭代")}</div>
         {b.owner && (
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             {m.status === "lobby" && <Btn onClick={() => ctl("start")}>开始第 1 轮</Btn>}
@@ -419,7 +420,7 @@ export default function ScreenPage() {
         )}
       </div>
       {err && <div style={{ color: "#f87171", fontSize: 13, marginTop: 6 }}>{err}</div>}
-      {mode === "board" ? boardView : mode === "focus" ? focusView : mode === "mvp" ? mvpView : loopsView}
+      {mode === "board" ? boardView : mode === "focus" ? focusView : mode === "replay" ? <ReplayView matchId={id} /> : mode === "mvp" ? mvpView : loopsView}
     </>
   );
 }

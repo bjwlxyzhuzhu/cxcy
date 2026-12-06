@@ -22,7 +22,7 @@ export function Speech({ color, name, children, fs = 16, extra }: { color: strin
   return (
     <div className="bt-cap" style={{ position: "relative", boxSizing: "border-box", width: "100%", border: `3px solid ${color}`, borderRadius: 14, background: C.panel, padding: `${Math.round(fs * 0.45)}px ${Math.round(fs * 0.7)}px`, marginBottom: Math.round(fs * 0.6) }}>
       <div style={{ fontSize: Math.max(11, Math.round(fs * 0.62)), color, fontWeight: 900 }}>{name}</div>
-      <div style={{ fontSize: fs, lineHeight: 1.45, fontWeight: 500, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{children}</div>
+      <div style={{ fontSize: fs, lineHeight: 1.45, fontWeight: 500, whiteSpace: "pre-wrap", wordBreak: "break-word", color: C.ink }}>{children}</div>
       {extra}
       <div aria-hidden="true" style={{ position: "absolute", left: "50%", bottom: -Math.round(fs * 0.36), width: a, height: a, marginLeft: -a / 2, background: C.panel, borderRight: `3px solid ${color}`, borderBottom: `3px solid ${color}`, transform: "rotate(45deg)" }} />
     </div>
@@ -53,7 +53,7 @@ export function Fighter({ src, size, color, side, talking, lunge, title, sub, to
       </div>
       <div aria-hidden="true" style={{ width: Math.round(H * 1.25), maxWidth: "100%", height: Math.round(H * 0.14), borderRadius: "50%", background: `radial-gradient(ellipse at center, ${color}99 0%, transparent 70%)`, marginTop: Math.round(H * 0.05) }} />
       <div style={{ marginTop: -Math.round(H * 0.05), textAlign: "center", border: `2px solid ${color}`, borderRadius: 10, background: C.panel, padding: `${Math.max(3, Math.round(H * 0.02))}px ${Math.max(10, Math.round(H * 0.07))}px`, maxWidth: "100%" }}>
-        <div style={{ fontSize: Math.max(14, Math.round(H * 0.095)), lineHeight: 1.25, fontWeight: 900 }}>{title}</div>
+        <div style={{ fontSize: Math.max(14, Math.round(H * 0.095)), lineHeight: 1.25, fontWeight: 900, color: C.ink }}>{title}</div>
         <div style={{ fontSize: Math.max(11, Math.round(H * 0.062)), color }}>{sub}</div>
       </div>
     </div>
