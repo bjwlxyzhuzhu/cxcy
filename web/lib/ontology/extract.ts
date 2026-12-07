@@ -40,8 +40,10 @@ const s = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0
 
 /** 从模型输出里取 JSON（容忍前后多余文字与代码块） */
 export function pickJson(raw: string): Record<string, unknown> | null {
-  try { return JSON.parse(raw); } catch { /* 继续 */ }
-  const m = raw.match(/\{[\s\S]*\}/);
+  // 推理模型会先输出 <think>…</think>，部分模型把 JSON 包在 ```json 代码块里：先去掉再解析
+  const t = String(raw || "").replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/```(?:json)?/gi, "").trim();
+  try { return JSON.parse(t); } catch { /* 继续 */ }
+  const m = t.match(/\{[\s\S]*\}/);
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch { return null; }
 }

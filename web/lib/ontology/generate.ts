@@ -161,7 +161,7 @@ export function verifyPlan(step: GenStep, raw: string, ctx: GenContext): { plan:
     const r = o("report");
     const byKey = Object.fromEntries(ctx.materials.map((m) => [m.key, m]));
     const all = ctx.materials.map((m) => m.text).join("\n");
-    if (r && (s(r.title, 80) || s(r.summary, 2000))) {
+    if (r && (s(r.title, 80) || s(r.summary, 2000) || arr(r.findings).length || (Array.isArray(r.metrics) && r.metrics.length))) {
       const metrics: { name: string; value: string; unit: string }[] = [];
       for (const m of (Array.isArray(r.metrics) ? r.metrics : []).slice(0, 10) as Record<string, unknown>[]) {
         const name = s(m?.name, 60), value = s(m?.value, 30), unit = s(m?.unit, 20);

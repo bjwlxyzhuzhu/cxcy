@@ -138,7 +138,7 @@ export default function StudioPage() {
                     {STEP_ARTIFACT[g.step] && <button type="button" className="st-pri" disabled={busy} onClick={() => artifactAct({ action: "artifact.generate", project_id: pid, kind: STEP_ARTIFACT[g.step] }, g.step === 7 ? "已生成路演页，请预览审阅" : "已生成项目档案")}>{g.step === 7 ? "生成路演页" : "生成项目档案"}</button>}
                     {g.tools.map((t) => <Link key={t.href + t.label} href={t.href} className="st-ghost">{t.label}</Link>)}
                   </div>
-                  {STEP_GEN[g.step] && <div className="st-mut" style={{ fontSize: 13.5, marginTop: 10 }}>AI 只依据本项目已认证的内容起草，结果都是草稿；按“文本生成”扣积分，用自己的密钥不扣。</div>}
+                  {STEP_GEN[g.step] && <div className="st-mut" style={{ fontSize: 13.5, marginTop: 10 }}>AI 只依据本项目已认证的内容起草，结果都是草稿。默认使用老师在后台统一配置的模型，不需要自己填密钥；按“文本生成”扣积分（自己绑定了密钥的不扣）。</div>}
                   {note && (
                     <div style={{ marginTop: 12, fontSize: 14.5, lineHeight: 1.7, color: note.ok ? `color-mix(in srgb, #15803D, #fff var(--lift, 0%))` : `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }}>
                       {note.text}

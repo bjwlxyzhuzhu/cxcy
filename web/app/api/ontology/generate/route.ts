@@ -7,6 +7,7 @@ import { COST } from "@/lib/ai/models";
 import { runAction, ActionError } from "@/lib/ontology";
 import { projectRole } from "@/lib/ontology/engine";
 import { GEN_STEPS, buildContext, genMessages, precheck, verifyPlan, type GenStep } from "@/lib/ontology/generate";
+import { pickJson } from "@/lib/ontology/extract";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -32,21 +33,36 @@ export async function POST(req: Request) {
   if (!usingOwnKey && (await getCredits(user.id).catch(() => 0)) < COST.text) return NextResponse.json({ error: "积分不足，请联系老师" }, { status: 402 });
 
   const ctx = buildContext(c, projectId, step);
+  // 有的模型（或中转站）不支持 json_object 模式、或推理模型把额度耗在思考上返回空内容：第一次拿不到 JSON 时去掉该参数再试一次
+  const ask = async (json: boolean) => {
+    const r = await client.chat.completions.create({
+      model, max_tokens: 4000, temperature: 0.4, messages: genMessages(step, ctx), ...(json ? { response_format: { type: "json_object" } } : {}),
+    } as never) as unknown as { choices: { message: { content: string } }[] };
+    return r.choices?.[0]?.message?.content || "";
+  };
   let raw = "";
   try {
-    const r = await client.chat.completions.create({
-      model, max_tokens: 2500, temperature: 0.4, messages: genMessages(step, ctx), response_format: { type: "json_object" },
-    } as never) as unknown as { choices: { message: { content: string } }[] };
-    raw = r.choices?.[0]?.message?.content || "";
+    raw = await ask(true).catch(() => "");
+    if (!pickJson(raw)) raw = await ask(false);
   } catch (e) {
     return NextResponse.json({ error: "AI 起草失败：" + (e instanceof Error ? e.message : "未知错误") }, { status: 502 });
+  }
+  if (!raw.trim()) return NextResponse.json({ error: `AI 没有返回内容（模型 ${model}）。请稍后重试；若一直如此，请老师在后台“模型配置”里换一个非推理模型。` }, { status: 502 });
+  if (!pickJson(raw)) {
+    console.warn("[ontology/generate] 模型返回的不是 JSON", { step, model, head: raw.slice(0, 300) });
+    return NextResponse.json({ error: `AI 返回的不是规定格式（模型 ${model}），请重试一次。` }, { status: 502 });
   }
   const { plan, warnings } = verifyPlan(step, raw, ctx);
   let created: Record<string, number>;
   try {
     created = runAction<{ created: Record<string, number> }>("draft.generate", { userId: user.id, kind: "ai" }, { project_id: projectId, step, plan }).created;
   } catch (e) {
-    if (e instanceof ActionError) return NextResponse.json({ error: e.message, warnings }, { status: e.status });
+    if (e instanceof ActionError) {
+      if (e.status === 422) console.warn("[ontology/generate] 起草内容全部未通过校验", { step, model, warnings, head: raw.slice(0, 300) });
+      // 把被剔除的原因一并告诉学生，便于判断是资料不够还是数值对不上
+      const why = warnings.length ? `原因：${warnings.slice(0, 3).join("；")}` : "";
+      return NextResponse.json({ error: [e.message, why].filter(Boolean).join("。"), warnings }, { status: e.status });
+    }
     throw e;
   }
   let remaining: number | null = null;
