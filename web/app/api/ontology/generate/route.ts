@@ -37,17 +37,19 @@ export async function POST(req: Request) {
   const ask = async (json: boolean) => {
     const r = await client.chat.completions.create({
       model, max_tokens: 4000, temperature: 0.4, messages: genMessages(step, ctx), ...(json ? { response_format: { type: "json_object" } } : {}),
-    } as never) as unknown as { choices: { message: { content: string } }[] };
-    return r.choices?.[0]?.message?.content || "";
+    } as never) as unknown as { choices: { message: { content: string; reasoning_content?: string }; finish_reason?: string }[] };
+    const ch = r.choices?.[0];
+    finish = ch?.finish_reason || "";
+    return ch?.message?.content || ch?.message?.reasoning_content || "";
   };
-  let raw = "";
+  let raw = "", finish = "";
   try {
     raw = await ask(true).catch(() => "");
     if (!pickJson(raw)) raw = await ask(false);
   } catch (e) {
     return NextResponse.json({ error: "AI 起草失败：" + (e instanceof Error ? e.message : "未知错误") }, { status: 502 });
   }
-  if (!raw.trim()) return NextResponse.json({ error: `AI 没有返回内容（模型 ${model}）。请稍后重试；若一直如此，请老师在后台“模型配置”里换一个非推理模型。` }, { status: 502 });
+  if (!raw.trim()) return NextResponse.json({ error: `AI 没有返回内容（模型 ${model}${finish ? "，结束原因 " + finish : ""}）。请稍后重试；若一直如此，请老师在后台“模型配置”里点“测试连接”看看能否正常回复。` }, { status: 502 });
   if (!pickJson(raw)) {
     console.warn("[ontology/generate] 模型返回的不是 JSON", { step, model, head: raw.slice(0, 300) });
     return NextResponse.json({ error: `AI 返回的不是规定格式（模型 ${model}），请重试一次。` }, { status: 502 });

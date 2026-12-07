@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import OpenAI from "openai";
+import { makeClient } from "@/lib/ai/compat";
 import { getProfile } from "@/lib/auth";
 import { sqlite } from "@/lib/db";
 import type { PlatformLLM } from "@/lib/ai/platform";
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
   if (b.action === "test") {
     const t0 = Date.now();
     try {
-      const client = new OpenAI({ baseURL: cfg.base_url, apiKey: cfg.api_key });
+      const client = makeClient(cfg.base_url, cfg.api_key);
       const r = await Promise.race([
         client.chat.completions.create({ model: cfg.model, messages: [{ role: "user", content: "只回复一个字：好" }], max_tokens: 8 }),
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error("20 秒内没有响应")), 20_000)),

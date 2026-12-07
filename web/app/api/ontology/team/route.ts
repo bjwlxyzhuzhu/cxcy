@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * 小组名单（组长挑组员用）。挑人时只用学号；组员填好分工后显示“张*”（只露姓）+ 分工，不再显示学号。
- *   taken：本班已被占用的组号（组号 + 项目名），新建项目时用来避开
+ *   taken：本班已被占用的组号（组号、项目名、人数、组长只露姓），学生选组、选身份时用
  *   members：本项目成员 { label: 学号或“张*”, account（仅组长/教师/本人可见）, role, duty, me }
  *   free：同班还没加入任何项目的同学学号（仅组长或教师可见）
  */
@@ -30,11 +30,15 @@ export async function GET(req: Request) {
     ? (c.prepare("select f.class from project_members m join profiles f on f.id = m.user_id where m.project_id = ? and m.role = 'owner' limit 1").get(pid) as { class?: string | null } | undefined)?.class
     : (c.prepare("select class from profiles where id = ?").get(user.id) as { class?: string | null } | undefined)?.class;
   const klass = ownerClass || "";
+  // 本班各组：组号、题目、人数、组长（只露姓，如“张*”），学生选组、选身份时用
   const taken = klass
     ? (c.prepare(
-        `select p.group_no, p.name from projects p join profiles f on f.id = p.user_id
+        `select p.group_no, p.name, (select count(*) from project_members x where x.project_id = p.id) members, f.name lead_name, u.account lead_account
+         from projects p join project_members m on m.project_id = p.id and m.role = 'owner'
+         join users u on u.id = m.user_id left join profiles f on f.id = m.user_id
          where p.group_no is not null and coalesce(f.class, '') = ? order by p.group_no`
-      ).all(klass) as { group_no: number; name: string }[])
+      ).all(klass) as { group_no: number; name: string; members: number; lead_name: string | null; lead_account: string }[])
+        .map((r) => ({ group_no: r.group_no, name: r.name, members: Number(r.members), lead: maskName(r.lead_name, r.lead_account) }))
     : [];
   if (!pid) return NextResponse.json({ taken, members: [], free: [] });
 

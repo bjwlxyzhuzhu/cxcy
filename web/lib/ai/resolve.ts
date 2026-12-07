@@ -1,5 +1,5 @@
 import "server-only";
-import OpenAI from "openai";
+import { makeClient } from "./compat";
 import { db } from "@/lib/db";
 import { apimart } from "./apimart";
 import { MODELS } from "./models";
@@ -22,7 +22,7 @@ export async function resolveAIClient(userId: string, purpose: Purpose) {
 
   if (data?.api_key && data?.base_url) {
     return {
-      client: new OpenAI({ baseURL: data.base_url, apiKey: data.api_key }),
+      client: makeClient(data.base_url, data.api_key),
       model: data.model || MODELS.chat,
       usingOwnKey: true as const,
     };
@@ -35,12 +35,12 @@ export async function resolveAIClient(userId: string, purpose: Purpose) {
 
   // 管理员在后台“模型配置”里填写的平台模型（DeepSeek 官方接口、中转站等兼容 OpenAI 的服务）
   const plat = getPlatformLLM();
-  if (plat) return { client: new OpenAI({ baseURL: plat.base_url, apiKey: plat.api_key }), model: plat.model, usingOwnKey: false as const };
+  if (plat) return { client: makeClient(plat.base_url, plat.api_key), model: plat.model, usingOwnKey: false as const };
 
   // 平台默认「思考/对话」模型：优先用专配的对话提供方（如 DeepSeek），否则回退 APIMart
   const chatBase = process.env.CHAT_BASE_URL, chatKey = process.env.CHAT_API_KEY;
   if (chatBase && chatKey) {
-    return { client: new OpenAI({ baseURL: chatBase, apiKey: chatKey }), model: MODELS.chat, usingOwnKey: false as const };
+    return { client: makeClient(chatBase, chatKey), model: MODELS.chat, usingOwnKey: false as const };
   }
   return { client: apimart, model: MODELS.chat, usingOwnKey: false as const };
 }

@@ -81,7 +81,7 @@ export default function StudioPage() {
   const g = STEP_GUIDE[idx];
   const s = pr?.steps[idx];
   const mine = projects.find((p) => p.id === pid);
-  const showTeam = team || !pid;
+  const showTeam = team || !pid || !mine?.group_no; // 还没选组时一直展开“选择分组与身份”
   return (
     <LearnChrome emoji="🛰️" title="我的项目" subtitle="人判断，AI 执行 · 用真实用户证据把 V0.1 做到 V1.0" wide>
       {authed === false && <div style={box}>请先登录（右上角），再进入你的项目工作台。</div>}

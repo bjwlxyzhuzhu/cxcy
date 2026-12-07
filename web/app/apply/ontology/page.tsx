@@ -24,7 +24,7 @@ const listText = (v: unknown) => (Array.isArray(v) ? v.join("\n") : String(v ?? 
 const ACTION_LABEL: Record<string, string> = {
   "material.add": "上传资料", "draft.import": "AI 起草本体", "object.create": "新建", "object.update": "修改", "object.certify": "认证",
   "object.confirm": "教师确认", "object.reject": "驳回", "link.create": "建立关系", "link.remove": "删除关系",
-  "project.create": "新建项目", "project.add_member": "添加成员", "project.update": "修改题目 / 组号", "project.remove_member": "移出成员",
+  "project.create": "新建项目", "project.add_member": "添加成员", "project.update": "修改题目 / 组号", "project.remove_member": "移出成员", "project.join": "加入小组", "project.leave": "退出小组", "project.set_duty": "填写分工",
   "draft.glossary_import": "AI 检查口径", "glossary.resolve": "确认口径已对齐",
   "class.term_upsert": "维护课堂口径", "class.term_retire": "停用课堂口径", "class.seed_terms": "导入推荐口径",
 };

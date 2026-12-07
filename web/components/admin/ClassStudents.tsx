@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import RegroupBar from "@/components/teacher/RegroupBar";
 
 // 班级学生名单：按班级查看、手动添加、删除（无记录直接删，有记录则移出班级并停用）、恢复；同名学生对比登录与学习痕迹。
 type S = {
@@ -124,6 +125,8 @@ export default function ClassStudents() {
       </div>
 
       {msg && <div style={{ fontSize: 14, color: msg.startsWith("✓") ? "var(--cyan)" : red, userSelect: "all" }}>{msg}</div>}
+
+      <RegroupBar klass={klass} />
 
       {table(d.students, "class")}
 

@@ -22,6 +22,14 @@ function checkGroup(ctx: Ctx, groupNo: number | null, ownerId: string, exceptPro
   ).get(groupNo, exceptProject, klass) as { name: string } | undefined;
   if (clash) throw new ActionError(409, `第 ${groupNo} 组已经被「${clash.name}」占用，请换一个组号`);
 }
+// 已经在某个组里：参加了有组号的项目，或者是别人项目的组员（2026-12-07：学生自己选组、选身份）
+const myGroup = (ctx: Ctx, userId: string, exceptProject = "") =>
+  ctx.c.prepare(
+    `select p.id, p.name, p.group_no, m.role from project_members m join projects p on p.id = m.project_id
+     where m.user_id = ? and p.id <> ? and (p.group_no is not null or m.role = 'member') limit 1`
+  ).get(userId, exceptProject) as { id: string; name: string; group_no: number | null; role: string } | undefined;
+const inGroupMsg = (g: { name: string; group_no: number | null; role: string }) =>
+  `你已经在${g.group_no ? `第 ${g.group_no} 组` : ""}「${g.name}」里当${g.role === "owner" ? "组长" : "组员"}了，先在“我的小组”里退出，再换组`;
 const groupOf = (v: unknown) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n > 0 ? n : null; };
 const ownerOnly = (ctx: Ctx, projectId: string) => {
   const r = ctx.c.prepare("select role from project_members where project_id = ? and user_id = ?").get(projectId, ctx.actor.userId) as { role?: string } | undefined;
@@ -33,6 +41,7 @@ defineAction({
   key: "project.create", label: "新建项目（当组长）", humanOnly: true,
   parse: (r) => ({ name: str(r.name, 120) || "我的项目", group_no: groupOf(r.group_no), scenario: str(r.scenario, 400) }),
   run: (ctx, p) => {
+    if (p.group_no != null) { const g = myGroup(ctx, ctx.actor.userId); if (g) throw new ActionError(409, inGroupMsg(g)); }
     checkGroup(ctx, p.group_no, ctx.actor.userId);
     const row = ctx.c.prepare("insert into projects (user_id, name, group_no, scenario) values (?, ?, ?, nullif(?, '')) returning id").get(ctx.actor.userId, p.name, p.group_no, p.scenario) as { id: string };
     ctx.c.prepare("insert into project_members (project_id, user_id, role) values (?, ?, 'owner')").run(row.id, ctx.actor.userId);
@@ -49,6 +58,7 @@ defineAction({
   run: (ctx, p) => {
     ctx.scope.projectId = p.project_id;
     ownerOnly(ctx, p.project_id);
+    if (p.group_no != null && !ctx.isTeacher) { const g = myGroup(ctx, ctx.actor.userId, p.project_id); if (g) throw new ActionError(409, inGroupMsg(g)); }
     checkGroup(ctx, p.group_no, ownerIdOf(ctx, p.project_id), p.project_id);
     ctx.c.prepare("update projects set name = coalesce(nullif(?, ''), name), group_no = ?, updated_at = ? where id = ?").run(p.name, p.group_no, ctx.now, p.project_id);
     if (p.scenario !== null) ctx.c.prepare("update projects set scenario = nullif(?, '') where id = ?").run(p.scenario, p.project_id);
@@ -68,6 +78,48 @@ defineAction({
     if (r.role === "owner") throw new ActionError(400, "组长的身份固定为“组长”");
     ctx.c.prepare("update project_members set duty = nullif(?, '') where project_id = ? and user_id = ?").run(p.duty, p.project_id, ctx.actor.userId);
     return { ok: true };
+  },
+});
+
+// 学生自己选组、身份选“组员”：加入本班第 N 组（这一组必须已经有组长），可以顺手填分工
+defineAction({
+  key: "project.join", label: "以组员身份加入小组", humanOnly: true,
+  parse: (r) => ({ group_no: groupOf(r.group_no), duty: str(r.duty, 16) }),
+  run: (ctx, p) => {
+    if (!p.group_no || p.group_no > MAX_GROUP) throw new ActionError(400, `请选择 1–${MAX_GROUP} 组`);
+    const g = myGroup(ctx, ctx.actor.userId);
+    if (g) throw new ActionError(409, inGroupMsg(g));
+    const klass = classOf(ctx, ctx.actor.userId);
+    const proj = ctx.c.prepare(
+      `select p.id, p.name from projects p join project_members m on m.project_id = p.id and m.role = 'owner' left join profiles f on f.id = m.user_id
+       where p.group_no = ? and coalesce(f.class, '') = ? limit 1`
+    ).get(p.group_no, klass) as { id: string; name: string } | undefined;
+    if (!proj) throw new ActionError(404, `第 ${p.group_no} 组还没有组长。请等组长先选这一组，或者你来当组长`);
+    ctx.scope.projectId = proj.id;
+    const n = (ctx.c.prepare("select count(*) n from project_members where project_id = ?").get(proj.id) as { n: number }).n;
+    if (n >= MAX_MEMBERS) throw new ActionError(409, `第 ${p.group_no} 组已满 ${MAX_MEMBERS} 人，请换一组`);
+    ctx.c.prepare("insert or ignore into project_members (project_id, user_id, role, duty) values (?, ?, 'member', nullif(?, ''))").run(proj.id, ctx.actor.userId, p.duty);
+    const backfilled = backfillProject(ctx.c, proj.id, ctx.actor.userId);
+    return { id: proj.id, name: proj.name, backfilled };
+  },
+});
+
+// 退出小组：组员直接退出；组长只有在组里没有其他人时才能退出（项目和资料保留，只是让出组号）
+defineAction({
+  key: "project.leave", label: "退出小组", humanOnly: true,
+  parse: (r) => ({ project_id: str(r.project_id, 64) }),
+  run: (ctx, p) => {
+    ctx.scope.projectId = p.project_id;
+    const r = ctx.c.prepare("select role from project_members where project_id = ? and user_id = ?").get(p.project_id, ctx.actor.userId) as { role?: string } | undefined;
+    if (!r) throw new ActionError(403, "你不在这个小组里");
+    if (r.role === "member") {
+      ctx.c.prepare("delete from project_members where project_id = ? and user_id = ? and role = 'member'").run(p.project_id, ctx.actor.userId);
+      return { ok: true, left: "member" };
+    }
+    const n = (ctx.c.prepare("select count(*) n from project_members where project_id = ? and role = 'member'").get(p.project_id) as { n: number }).n;
+    if (n > 0) throw new ActionError(409, `组里还有 ${n} 位组员，组长不能退出；请先请组员退出，或请老师处理`);
+    ctx.c.prepare("update projects set group_no = null, updated_at = ? where id = ?").run(ctx.now, p.project_id);
+    return { ok: true, left: "owner" };
   },
 });
 

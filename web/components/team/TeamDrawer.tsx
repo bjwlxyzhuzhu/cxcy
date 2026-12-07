@@ -1,6 +1,8 @@
 "use client";
-// 小组面板：学生自己当组长（定题目 + 选组号 + 写项目情景），按学号挑组员；
-// 组员自己填分工，填好后组内显示“张*”（只露姓）而不是学号，用来区分每个人的贡献（不计分）。
+// 小组面板（2026-12-07 改）：学生自己选组、选身份。
+//   组长：认领一个还没人带的组，定题目、写项目情景；原来有项目的直接沿用，资料不丢。
+//   组员：加入已有组长的组，分工现在填或以后再填；填好后组内显示“张*”（只露姓）而不是学号（不计分）。
+// 组员可以自己退出、重新选组；组长可以移出组员。
 // 组长没写情景时，按本地产业、文旅、农业、社会服务、教育推荐题目。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/components/arena/ui";
@@ -8,7 +10,7 @@ import { BAOJI_SCENARIOS, type Scenario } from "@/lib/baoji-scenarios";
 export type TeamProject = { id: string; name: string; role: string; members: number; group_no: number | null };
 
 type Member = { label: string; account: string; role: string; duty: string; me: boolean };
-type Team = { taken: { group_no: number; name: string }[]; members: Member[]; free: string[]; scenario?: string };
+type Team = { taken: { group_no: number; name: string; members?: number; lead?: string }[]; members: Member[]; free: string[]; scenario?: string };
 const DUTY_HINTS = ["用户访谈", "原型设计", "数据与本体", "市场调研", "财务测算", "路演答辩"];
 const GROUPS = [1, 2, 3, 4, 5, 6, 7, 8];
 const SEATS_PER_GROUP = 6;
@@ -32,11 +34,10 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const [gno, setGno] = useState<number | 0>(0);
-  const [pick, setPick] = useState<string[]>([]);
-  const [manual, setManual] = useState("");
   const [scen, setScen] = useState("");
   const [duty, setDuty] = useState("");
   const [recoAt, setRecoAt] = useState(0);
+  const [ident, setIdent] = useState<"" | "lead" | "member">("");
   const owner = project?.role === "owner";
   const load = useCallback(async () => {
     try { setTeam(await api<Team>(`/api/ontology/team${project ? `?project_id=${project.id}` : ""}`)); }
@@ -53,7 +54,6 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
     lastPid.current = project?.id;
     if (switched) { dirty.current = false; setSaveNote(null); }
     if (!dirty.current) { setName(project?.name || ""); setGno(project?.group_no || 0); }
-    setPick([]);
   }, [project]);
   const edit = <T,>(set: (v: T) => void) => (v: T) => { dirty.current = true; setSaveNote(null); set(v); };
   const act = async (body: Record<string, unknown>, ok: string, nextPid?: string, onSaved?: () => void) => {
@@ -61,18 +61,6 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
     try { const r = await api<{ id?: string }>("/api/ontology/action", { body }); onSaved?.(); setMsg("✓ " + ok); await onChanged(nextPid ?? r?.id); await load(); return true; }
     catch (e) { setMsg("✗ " + (e as Error).message); return false; }
     finally { setBusy(false); }
-  };
-  const addMany = async () => {
-    const list = [...pick, ...manual.split(/[\s,，、]+/).map((s) => s.trim()).filter(Boolean)];
-    setBusy(true); setMsg("");
-    const fail: string[] = [];
-    for (const account of list) {
-      try { await api("/api/ontology/action", { body: { action: "project.add_member", project_id: project!.id, account } }); }
-      catch (e) { fail.push((e as Error).message); }
-    }
-    setBusy(false); setPick([]); setManual("");
-    setMsg(fail.length ? "✗ " + fail.join("；") : `✓ 已加入 ${list.length} 位组员`);
-    await onChanged(project!.id); await load();
   };
   const takenBy = (n: number) => team.taken.find((t) => t.group_no === n && n !== project?.group_no);
   const ownerLabel = team.members.find((m) => m.role === "owner")?.label;
@@ -90,7 +78,68 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
       ))}
     </div>
   );
-  const room = SEATS_PER_GROUP - team.members.length;
+  // 还没有组：没有项目，或者自己原来的项目还没选组号（老师“重新分组”后就是这样）
+  const ownOld = project && owner && !project.group_no ? project : undefined;
+  const needPick = !project || !!ownOld;
+  const JoinPanel = (
+    <div className="tm-sec">
+      <div className="tm-h">选择分组与身份 <small>全班 8 组，每组最多 {SEATS_PER_GROUP} 人</small></div>
+      <p className="tm-p">
+        先选身份：<b>组长</b>认领一个还没人带的组，定题目和项目情景；<b>组员</b>加入已经有组长的组，分工可以现在填，也可以以后再填。
+        {ownOld && <>你原来的项目「{ownOld.name}」和里面的资料都还在：当组长就直接沿用它。</>}
+      </p>
+      <div className="tm-ident" role="radiogroup" aria-label="选择身份">
+        {(["lead", "member"] as const).map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={ident === k} className={"tm-id" + (ident === k ? " on" : "")} onClick={() => { setIdent(k); setGno(0); setMsg(""); }}>
+            <b>{k === "lead" ? "我当组长" : "我当组员"}</b>
+            <span>{k === "lead" ? "认领空组，定题目和情景，带着大家做项目" : "加入已有组长的组，填自己的分工"}</span>
+          </button>
+        ))}
+      </div>
+      {ident && (
+        <div className="tm-jgs" role="radiogroup" aria-label="选择组号">
+          {GROUPS.map((n) => {
+            const t = team.taken.find((g) => g.group_no === n);
+            const cnt = t?.members ?? 0, full = !!t && cnt >= SEATS_PER_GROUP;
+            const off = ident === "lead" ? !!t : !t || full;
+            const on = gno === n;
+            return (
+              <button key={n} type="button" role="radio" aria-checked={on} disabled={off} className={"tm-jg" + (on ? " on" : "") + (off ? " off" : "")} onClick={() => setGno(n)}
+                title={off ? (ident === "lead" ? "这一组已经有组长" : !t ? "这一组还没有组长" : "这一组已满") : `第 ${n} 组`}>
+                <b>第 {n} 组</b>
+                {t ? <><span className="nm">{t.name}</span><span>组长 {t.lead || "—"} · {cnt}/{SEATS_PER_GROUP} 人{full ? " · 已满" : ""}</span></>
+                  : <span>{ident === "lead" ? "空组，可以认领" : "还没有组长"}</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {ident === "lead" && (
+        <>
+          <input value={name} onChange={(e) => edit(setName)(e.target.value)} placeholder="本组项目题目，例如：猕猴桃产销助手" className="tm-in" aria-label="项目题目" />
+          <textarea value={scen} onChange={(e) => edit(setScen)(e.target.value)} placeholder="项目情景：谁、在什么场景、遇到什么问题（课堂“本体拼图”会直接用它当情景卡）" className="tm-in tm-ta" maxLength={400} aria-label="项目情景" />
+          {!scen.trim() && Recos}
+          <button type="button" className="tm-go" disabled={busy || !name.trim() || !gno}
+            onClick={() => ownOld
+              ? act({ action: "project.update", project_id: ownOld.id, name: name.trim(), group_no: gno, scenario: scen.trim() }, `已成为第 ${gno} 组组长`, ownOld.id, () => { dirty.current = false; })
+              : act({ action: "project.create", name: name.trim(), group_no: gno, scenario: scen.trim() }, `已成为第 ${gno} 组组长`)}>
+            {!gno ? "先选一个空组" : !name.trim() ? "先填题目" : `成为第 ${gno} 组组长`}
+          </button>
+        </>
+      )}
+      {ident === "member" && (
+        <>
+          {team.taken.length === 0 && <p className="tm-p" style={{ color: "#B45309" }}>本班还没有组长认领小组。等组长选好组号后刷新这里，或者你来当组长。</p>}
+          <input value={duty} onChange={(e) => setDuty(e.target.value)} maxLength={16} placeholder="我的分工（可以以后再填），例如：用户访谈" className="tm-in" aria-label="我的分工" />
+          <div className="tm-hints">{DUTY_HINTS.map((h) => <button key={h} type="button" onClick={() => setDuty(h)}>{h}</button>)}</div>
+          <button type="button" className="tm-go" disabled={busy || !gno}
+            onClick={() => act({ action: "project.join", group_no: gno, duty: duty.trim() }, `已作为组员加入第 ${gno} 组`)}>
+            {gno ? `以组员身份加入第 ${gno} 组` : "先选一个有组长的组"}
+          </button>
+        </>
+      )}
+    </div>
+  );
   // 8 个组号做成一排“桌位”：占用的变暗，自己的高亮
   const GroupPicker = (
     <div className="tm-groups" role="radiogroup" aria-label="选择组号">
@@ -108,21 +157,8 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
   );
   return (
     <div className="glass tm">
-      {/* 没有项目：自己当组长 */}
-      {!project && (
-        <div className="tm-sec">
-          <div className="tm-h">我来当组长</div>
-          <p className="tm-p">定一个题目、选一个组号（全班 8 组，每组 6 人），新建后你就是本组的团队负责人，再按学号把组员拉进来。已被别人邀请的同学，等组长把你加进去即可。</p>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="本组项目题目，例如：猕猴桃产销助手" className="tm-in" />
-          <textarea value={scen} onChange={(e) => setScen(e.target.value)} placeholder="项目情景：谁、在什么场景、遇到什么问题（课堂“本体拼图”会直接用它当情景卡）" className="tm-in tm-ta" maxLength={400} />
-          {!scen.trim() && Recos}
-          {GroupPicker}
-          <button type="button" className="tm-go" disabled={busy || !name.trim() || !gno} onClick={() => act({ action: "project.create", name: name.trim(), group_no: gno, scenario: scen.trim() }, `已成为第 ${gno} 组组长`)}>
-            {gno ? `成为第 ${gno} 组组长` : "先选组号"}
-          </button>
-        </div>
-      )}
-      {project && (
+      {needPick && JoinPanel}
+      {project && !ownOld && (
         <>
           <div className="tm-head">
             <span className="tm-no">{project.group_no ? `第 ${project.group_no} 组` : "未定组号"}</span>
@@ -148,7 +184,6 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
               <text x={TG.x} y={TG.y + 8} textAnchor="middle">{team.members.length}/{SEATS_PER_GROUP}</text>
             </svg>
           </div>
-          {owner && !project.group_no && <div className="tm-warn">还没选组号：在下面“题目、情景与组号”里选一个 1–8 的组号并保存，老师大屏才会显示“第 N 组 · {project.name}”。</div>}
           {team.scenario && <div className="tm-scen"><em>项目情景</em>{team.scenario}</div>}
           {!owner && me && (
             <div className="tm-sec tm-duty">
@@ -159,26 +194,19 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
               </div>
               <div className="tm-hints">{DUTY_HINTS.map((h) => <button key={h} type="button" onClick={() => setDuty(h)}>{h}</button>)}</div>
               <p className="tm-p">填好分工后，组内座位上显示“张*”这样的姓氏，不再显示学号；分工只用来区分每个人的贡献，不计分。</p>
+              <button type="button" className="tm-ghost" disabled={busy}
+                onClick={() => { if (window.confirm(`确定退出${project.group_no ? `第 ${project.group_no} 组` : "本组"}「${project.name}」？退出后可以重新选组。`)) act({ action: "project.leave", project_id: project.id }, "已退出本组，可以重新选组", ""); }}>退出本组</button>
             </div>
           )}
           {owner && (
             <div className="tm-cols">
               <div className="tm-sec">
-                <div className="tm-h">挑组员 <small>还空 {Math.max(0, room)} 个座位</small></div>
-                {team.free.length === 0 ? <p className="tm-p">本班暂时没有未分组的同学，可以直接填学号。</p> : (
-                  <div className="tm-free">
-                    {team.free.map((a) => {
-                      const on = pick.includes(a);
-                      return (
-                        <label key={a} className={"tm-chip" + (on ? " on" : "")}>
-                          <input type="checkbox" checked={on} disabled={!on && pick.length >= room} onChange={() => setPick(on ? pick.filter((x) => x !== a) : [...pick, a])} />{a}
-                        </label>
-                      );
-                    })}
-                  </div>
+                <div className="tm-h">组员 <small>{team.members.length}/{SEATS_PER_GROUP} 人</small></div>
+                <p className="tm-p">组员自己在“我的小组”里选第 {project.group_no} 组、身份选“组员”加入，分工由组员自己填。座位上点 × 可以移出不是本组的人。</p>
+                {team.members.length <= 1 && (
+                  <button type="button" className="tm-ghost" disabled={busy}
+                    onClick={() => { if (window.confirm(`让出第 ${project.group_no} 组？项目「${project.name}」和资料都保留，之后可以重新选组。`)) act({ action: "project.leave", project_id: project.id }, "已让出组号，可以重新选组", project.id); }}>让出组号，重新选组</button>
                 )}
-                <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="或直接填学号，多个用逗号隔开" className="tm-in" />
-                <button type="button" className="tm-go" disabled={busy || (!pick.length && !manual.trim())} onClick={addMany}>加入本组</button>
               </div>
               <div className="tm-sec">
                 <div className="tm-h">题目、情景与组号</div>
@@ -258,8 +286,18 @@ export default function TeamDrawer({ project, onChanged, children }: { project?:
         .tm-hints button{border:1px solid var(--line);background:var(--card2);color:var(--mut);border-radius:999px;padding:4px 12px;cursor:pointer;font:inherit;font-size:13px}
         .tm-hints button:hover{color:var(--ink);border-color:#0891B2}
         .tm-seat span.duty{color:#B45309}
+        .tm-ident{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .tm-id{display:grid;gap:4px;text-align:left;padding:12px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font:inherit}
+        .tm-id b{font-size:16.5px}.tm-id span{font-size:13.5px;color:var(--mut);line-height:1.5}
+        .tm-id.on{border-color:#0891B2;background:rgba(56,214,255,.14)}
+        .tm-jgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+        .tm-jg{display:grid;gap:3px;align-content:start;text-align:left;min-height:84px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font:inherit}
+        .tm-jg b{font-size:15.5px}.tm-jg span{font-size:12.5px;color:var(--mut);line-height:1.45}
+        .tm-jg .nm{color:var(--ink);font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .tm-jg.on{border-color:transparent;background:var(--pill);color:#fff}.tm-jg.on span{color:#fff}
+        .tm-jg.off{opacity:.42;cursor:not-allowed}
         .tm-msg{font-size:14.5px;color:#DC2626}.tm-msg.ok{color:#15803D}
-        @media (max-width:900px){.tm-cols{grid-template-columns:1fr}.tm-groups{grid-template-columns:repeat(4,1fr)}}
+        @media (max-width:900px){.tm-cols{grid-template-columns:1fr}.tm-groups{grid-template-columns:repeat(4,1fr)}.tm-jgs{grid-template-columns:repeat(2,1fr)}}
       ` }} />
     </div>
   );
