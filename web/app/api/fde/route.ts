@@ -4,8 +4,6 @@ import { sqlite, type Sqlite } from "@/lib/db";
 import { isTeacherSync } from "@/lib/ontology/engine";
 import { classScope } from "@/lib/classes";
 import { ontologyGraph, checkup, evalSummary, briefOf, briefForView } from "@/lib/fde";
-import { runAction } from "@/lib/ontology";
-import { fdeProjectOf } from "@/lib/fde-projects";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,13 +42,8 @@ export async function POST(req: Request) {
   const c = sqlite();
   // 领取 FDE 真实项目：新建一个以项目库名称命名的团队项目（领取者为负责人），并预填任务书的需求方、场景与待确认问题
   if (b.action === "claim") {
-    const lib = fdeProjectOf(String((b as { key?: string }).key || ""));
-    if (!lib) return NextResponse.json({ error: "项目不存在" }, { status: 404 });
-    const own = c.prepare("select p.id from projects p join project_members m on m.project_id = p.id where m.user_id = ? and m.role = 'owner' and p.name = ?").get(user.id, lib.name) as { id: string } | undefined;
-    if (own) return NextResponse.json({ ok: true, id: own.id, existed: true });
-    const id = runAction<{ id: string }>("project.create", { userId: user.id, kind: "human" }, { name: lib.name }).id;
-    c.prepare("insert into fde_briefs (project_id, client, scene, need, acceptance, updated_by) values (?, ?, ?, ?, '[]', ?)").run(id, lib.client, lib.scene, lib.need, user.id);
-    return NextResponse.json({ ok: true, id });
+    // 2026-12-07 起不再单独“领取”：学生误点会各建一个没有组号的 1 人项目。改为在“我的项目 → 选择分组与身份”里当组长、认领组号、定题目
+    return NextResponse.json({ error: "请在“我的项目 → 选择分组与身份”里选“我当组长”，认领组号后再定题目（可参考 FDE 项目库）" }, { status: 410 });
   }
   const pid = b.project_id || "";
   if (access(c, user.id, pid) !== "member") return NextResponse.json({ error: "只有团队成员可以编辑任务书" }, { status: 403 });

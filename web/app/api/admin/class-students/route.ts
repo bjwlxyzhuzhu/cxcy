@@ -76,6 +76,15 @@ export async function GET(req: Request) {
   // 已停用（被移出班级）的学生，供恢复；恢复时只能放回自己的班级
   const removed = c.prepare(`${SELECT} and u.disabled = 1 order by p.student_no`).all() as Row[];
 
+  // 班级 ↔ 任课教师关联（仅管理员可见可改）：教师登录后只看关联到自己的班级
+  const isAdmin = (me as { role?: string }).role === "admin";
+  const teachers = isAdmin
+    ? (c.prepare(`select u.id, u.account, p.name, p.role, (select group_concat(ct.class, '、') from class_teachers ct where ct.teacher_id = u.id) classes
+        from users u join profiles p on p.id = u.id where p.role in ('teacher', 'admin') and u.disabled = 0 order by p.role desc, u.account`).all() as
+        { id: string; account: string; name: string | null; role: string; classes: string | null }[])
+        .map((t) => ({ ...t, classes: t.classes ? t.classes.split("、") : [] }))
+    : null;
+
   const tr = traces([...new Set([...students, ...groups.flatMap(([, v]) => v), ...removed].map((r) => r.id))]);
   const view = (r: Row) => ({ ...r, disabled: !!r.disabled, ...(tr.get(r.id) || { records: 0, last_active: null }), dup: dupIds.has(r.id) });
   return NextResponse.json({
@@ -83,6 +92,7 @@ export async function GET(req: Request) {
     students: students.map(view),
     duplicates: groups.map(([name, v]) => ({ name, items: v.map(view) })),
     removed: removed.map(view),
+    teachers,
   });
 }
 
@@ -96,6 +106,19 @@ export async function POST(req: Request) {
   const canClass = (k: string | null) => !!k && (scope.all || scope.classes.includes(k));
 
   try {
+    // 把班级关联给某位教师 / 解除关联（只有管理员能做；不改表结构，写 class_teachers）
+    if (body.op === "link" || body.op === "unlink") {
+      if ((me as { role?: string }).role !== "admin") return NextResponse.json({ error: "只有管理员能调整班级的任课教师" }, { status: 403 });
+      const tid = String(body.user_id || "");
+      const klass = String(body.class || "").trim().slice(0, 64);
+      if (!tid || !klass) return NextResponse.json({ error: "请选择教师和班级" }, { status: 400 });
+      const ok = c.prepare("select 1 from profiles where id = ? and role in ('teacher', 'admin')").get(tid);
+      if (!ok) return NextResponse.json({ error: "这个账号不是教师" }, { status: 400 });
+      if (body.op === "link") c.prepare("insert or ignore into class_teachers (class, teacher_id) values (?, ?)").run(klass, tid);
+      else c.prepare("delete from class_teachers where class = ? and teacher_id = ?").run(klass, tid);
+      return NextResponse.json({ ok: true });
+    }
+
     if (body.op === "add") {
       const no = String(body.student_no || "").trim().slice(0, 32);
       const name = String(body.name || "").trim().slice(0, 32);

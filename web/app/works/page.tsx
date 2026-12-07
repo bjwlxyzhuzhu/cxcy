@@ -8,7 +8,8 @@ import { Btn, Tag, api, field } from "@/components/arena/ui";
 import { WORK_STAGE_LABEL } from "@/lib/curriculum";
 type Rv = { id?: string; n?: number; tried?: boolean; rating?: number | null; basis?: string; question?: string; highlight?: string; verdict?: string; reply?: string; valid?: boolean; hidden?: boolean };
 type MyRv = { tried: number; rating: number | null; basis: string; question: string; highlight: string; verdict: string; reply: string } | null;
-type Item = { id: string; title: string; version: string; url: string; stage: string; note: string; screenshot: string; project: string; mine: boolean; myReview: MyRv; stats: { reviews: number; tried: number; avg: number | null; adopted: number }; reviews: Rv[] };
+type Team = { group_no: number | null; lead: string; members: string[]; count: number } | null;
+type Item = { id: string; title: string; version: string; url: string; stage: string; note: string; screenshot: string; project: string; team: Team; mine: boolean; myReview: MyRv; stats: { reviews: number; tried: number; avg: number | null; adopted: number }; reviews: Rv[] };
 type Data = { items: Item[]; points: { total: number; given: number; received: number; adopted: number }; rules: { given: number; highlight: number; dailyGiven: number; received: number; receivedCap: number; adopted: number; reply: number; minText: number }; teacher: boolean };
 const BASIS = ["用户证据不足", "和现有工具区别不清", "真实使用数据少", "数据来源不明", "体验不顺", "隐私与伦理", "其他建议"];
 
@@ -21,7 +22,8 @@ export default function WorksPage() {
   if (err) return <LearnChrome title="作品广场"><Section>{/未登录/.test(err) ? "请先登录。" : err}</Section></LearnChrome>;
   if (!d) return <LearnChrome title="作品广场"><Section>加载中…</Section></LearnChrome>;
   const others = d.items.filter((x) => !x.mine), mine = d.items.filter((x) => x.mine);
-  const list = tab === "all" ? (d.teacher ? d.items : others) : mine;
+  const byGroup = (a: Item, b: Item) => (a.team?.group_no ?? 99) - (b.team?.group_no ?? 99);
+  const list = (tab === "all" ? (d.teacher ? d.items : others) : mine).slice().sort(byGroup);
   const r = d.rules;
   return (
     <LearnChrome title="作品广场" subtitle="试用同学的智能体作品，用证据提问；点评者和被点评的团队都能获得贡献值">
@@ -101,12 +103,21 @@ function WorkCard({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
   };
   return (
     <div className="glass" style={{ borderRadius: 20, padding: 18, display: "flex", flexDirection: "column", gap: 10 }}>
+      <Thumb it={it} />
       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <b style={{ fontSize: 18 }}>🤖 {it.title}</b><Tag color={C.accent}>{it.version}</Tag><Tag color="#2F5FD0">{WORK_STAGE_LABEL[it.stage] || it.stage}</Tag>
+        {it.team?.group_no ? <span style={{ fontFamily: "Consolas,monospace", fontWeight: 800, fontSize: 14, padding: "2px 10px", borderRadius: 999, background: "rgba(56,214,255,.16)", color: "#0E7490", border: "1px solid rgba(56,214,255,.4)" }}>第 {it.team.group_no} 组</span>
+          : <span style={{ fontSize: 13, padding: "2px 10px", borderRadius: 999, border: "1px dashed var(--line)", color: "var(--mut)" }}>未选组号</span>}
+        <b style={{ fontSize: 18 }}>{it.title}</b><Tag color={C.accent}>{it.version}</Tag><Tag color="#2F5FD0">{WORK_STAGE_LABEL[it.stage] || it.stage}</Tag>
         {it.mine && <Tag color={C.orange}>我的团队</Tag>}
       </div>
+      {it.team && (
+        <div style={{ fontSize: 14.5, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <span style={{ fontWeight: 800, color: "#B45309" }}>组长 {it.team.lead || "—"}</span>
+          <span style={{ color: "var(--mut)" }}>· 组员 {it.team.members.length ? it.team.members.join("、") : "暂无"}</span>
+          <span style={{ color: "var(--mut)" }}>（共 {it.team.count} 人）</span>
+        </div>
+      )}
       <div style={{ fontSize: 14.5, color: "var(--mut)" }}>项目：{it.project}{it.note ? ` · 最新改动：${it.note.slice(0, 60)}` : ""}</div>
-      {it.screenshot && <img src={it.screenshot} alt={`${it.title} 截图`} style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 8, border: "1px solid var(--line)" }} />}
       <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", fontSize: 15 }}>
         <a href={it.url} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 800, color: "#0891B2" }}>打开试用 ↗</a>
         <span>有效点评 <b>{it.stats.reviews}</b></span><span>亲手试用 <b>{it.stats.tried}</b></span>
@@ -162,5 +173,49 @@ function Received({ it, teacher, onDone, minText }: { it: Item; teacher: boolean
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * 作品缩略图：优先用组长上传的截图；没有截图时自动识别——
+ * 作品网页有分享图（og:image）就用分享图；网页允许嵌入时缩小显示网页首屏；都没有时画一张带题目和网址的封面。
+ */
+type Pv = { title: string; image: string; frameable: boolean; host: string; ok: boolean };
+const pvCache = new Map<string, Promise<Pv | null>>();
+function Thumb({ it }: { it: Item }) {
+  const [pv, setPv] = useState<Pv | null>(null);
+  const [bad, setBad] = useState(false);
+  useEffect(() => {
+    if (it.screenshot) return;
+    let live = true;
+    if (!pvCache.has(it.id)) pvCache.set(it.id, fetch(`/api/works/thumb?id=${encodeURIComponent(it.id)}`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+    pvCache.get(it.id)!.then((v) => { if (live) setPv(v); });
+    return () => { live = false; };
+  }, [it.id, it.screenshot]);
+  const H = 170;
+  const frame: React.CSSProperties = { position: "relative", height: H, borderRadius: 12, overflow: "hidden", border: "1px solid var(--line)", background: "var(--card2)", display: "block" };
+  const img = it.screenshot || (!bad && pv?.image) || "";
+  let host = pv?.host || "";
+  try { host = host || new URL(it.url).host; } catch { /* 网址不合法 */ }
+  // 页面是 https 时，http 的作品网页嵌不进来（浏览器会拦），直接用封面
+  const canFrame = !img && pv?.frameable && !(typeof window !== "undefined" && window.location.protocol === "https:" && it.url.startsWith("http:"));
+  return (
+    <a href={it.url} target="_blank" rel="noopener noreferrer" style={frame} aria-label={`打开 ${it.title}`}>
+      {img ? <img src={img} alt={`${it.title} 缩略图`} onError={() => setBad(true)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        : canFrame ? (
+          <iframe src={it.url} title={`${it.title} 预览`} loading="lazy" tabIndex={-1} sandbox="allow-scripts allow-same-origin"
+            style={{ width: "400%", height: H * 4, border: 0, transform: "scale(.25)", transformOrigin: "0 0", pointerEvents: "none", background: "#fff" }} />
+        ) : (
+          <div style={{ position: "absolute", inset: 0, display: "grid", alignContent: "center", justifyItems: "center", gap: 6, padding: 16, textAlign: "center",
+            background: "linear-gradient(135deg, rgba(56,214,255,.22), rgba(139,123,255,.28))" }}>
+            <b style={{ fontSize: 34, lineHeight: 1, color: "#1E3A8A" }}>{[...(it.title || "作品")].slice(0, 2).join("")}</b>
+            <span style={{ fontSize: 14.5, fontWeight: 700, color: "#1F2937" }}>{(pv?.title || it.title).slice(0, 28)}</span>
+            <span style={{ fontSize: 12.5, color: "#475569", fontFamily: "Consolas,monospace" }}>{pv === null && !it.screenshot ? "正在识别…" : host}</span>
+          </div>
+        )}
+      <span style={{ position: "absolute", right: 8, bottom: 8, fontSize: 12.5, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(15,23,42,.72)", color: "#fff" }}>
+        {it.screenshot ? "截图" : img ? "自动识别" : canFrame ? "网页预览" : "封面"} · 点击试用
+      </span>
+    </a>
   );
 }

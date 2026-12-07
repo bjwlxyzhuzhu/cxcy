@@ -7,6 +7,7 @@ import { getCredits, deductCredits } from "@/lib/credits";
 import { COST } from "@/lib/ai/models";
 import { apimart } from "@/lib/ai/apimart";
 import { webSearch } from "@/lib/ai/websearch";
+import { keywordSearch } from "@/lib/kb";
 import { webfetchBlock } from "@/lib/ai/webfetch";
 import { ASK_GATES, parseRadar, logEvidence, excerpt } from "@/lib/evidence";
 
@@ -47,6 +48,14 @@ export async function POST(req: Request) {
   // —— 知识库检索（失败不致命，降级为无 RAG）——
   let context = "";
   const sources: { title: string; source: string }[] = [];
+  const addHits = (good: Hit[]) => {
+    context = good.map((h, i) => `【资料${i + 1}·${h.source}/${h.title || ""}】${h.chunk}`).join("\n");
+    const seen = new Set<string>();
+    for (const h of good) {
+      const k = (h.source || "") + "/" + (h.title || "");
+      if (!seen.has(k)) { seen.add(k); sources.push({ title: h.title || "", source: h.source || "" }); }
+    }
+  };
   if (lastUser) {
     try {
       const emb = await apimart.embeddings.create({ model: EMBED_MODEL, input: lastUser });
@@ -57,15 +66,10 @@ export async function POST(req: Request) {
         match_count: 6,
       });
       const good = (((data as Hit[]) || []).filter((h) => h.similarity > 0.2));
-      if (good.length) {
-        context = good.map((h, i) => `【资料${i + 1}·${h.source}/${h.title || ""}】${h.chunk}`).join("\n");
-        const seen = new Set<string>();
-        for (const h of good) {
-          const k = (h.source || "") + "/" + (h.title || "");
-          if (!seen.has(k)) { seen.add(k); sources.push({ title: h.title || "", source: h.source || "" }); }
-        }
-      }
-    } catch { /* 检索失败 → 无 RAG 继续 */ }
+      if (good.length) addHits(good);
+    } catch { /* 向量检索失败 → 下面改用关键词检索 */ }
+    // 没有向量接口、或知识块没有向量时：用关键词检索（本机计算，不调外部服务）
+    if (!context) { try { const kw = keywordSearch(lastUser, 6) as Hit[]; if (kw.length) addHits(kw); } catch { /* 无 RAG 继续 */ } }
   }
 
   // —— 联网检索（可选，需配置 SEARCH_API_*；未配置则降级）——

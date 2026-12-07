@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
-import { db } from "@/lib/db";
+import { db, sqlite, tx } from "@/lib/db";
 
 export const runtime = "nodejs";
 
@@ -27,15 +27,35 @@ export async function GET() {
     admin.from("cases").select("id", { count: "exact", head: true }),
     admin.from("templates").select("id", { count: "exact", head: true }),
   ]);
-  return NextResponse.json({ knowledge: total, sources, cases: casesRes.count || 0, templates: tplRes.count || 0 });
+  const embedded = Number((sqlite().prepare("select count(*) n from knowledge where embedding is not null").get() as { n: number }).n);
+  return NextResponse.json({ knowledge: total, embedded, sources, cases: casesRes.count || 0, templates: tplRes.count || 0 });
 }
 
-/** 按来源删除知识块（service-role）。 */
+/**
+ * 按来源删除知识块；或导入知识包（op = "import"）。
+ * 知识包是本机用 scripts/export-knowledge.mjs 导出的 JSON：{ rows: [{ source, title, tags, chunk }] }。
+ * 导入时按来源整体替换（先删该来源旧块，再插入），可重复导入；不含向量时 AI 助教用关键词检索。
+ */
 export async function POST(req: Request) {
   const me = await requireAdmin();
   if (!me) return NextResponse.json({ error: "无管理员权限" }, { status: 403 });
-  let body: { op?: string; source?: string };
-  try { body = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误" }, { status: 400 }); }
+  let body: { op?: string; source?: string; rows?: { source?: string; title?: string; tags?: unknown; chunk?: string }[] };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: "请求格式错误（知识包须为 JSON）" }, { status: 400 }); }
+  if (body.op === "import") {
+    const rows = (Array.isArray(body.rows) ? body.rows : [])
+      .map((r) => ({ source: String(r.source || "").trim().slice(0, 60), title: String(r.title || "").slice(0, 200), tags: JSON.stringify(Array.isArray(r.tags) ? r.tags.slice(0, 20) : []), chunk: String(r.chunk || "").slice(0, 6000) }))
+      .filter((r) => r.source && r.chunk.trim());
+    if (!rows.length) return NextResponse.json({ error: "知识包里没有可导入的知识块" }, { status: 400 });
+    if (rows.length > 20000) return NextResponse.json({ error: "知识包太大（超过 20000 块），请分来源导出" }, { status: 400 });
+    const sources = [...new Set(rows.map((r) => r.source))];
+    tx((x) => {
+      const del = x.prepare("delete from knowledge where source = ?");
+      for (const s of sources) del.run(s);
+      const ins = x.prepare("insert into knowledge (source, title, tags, chunk) values (?, ?, ?, ?)");
+      for (const r of rows) ins.run(r.source, r.title, r.tags, r.chunk);
+    });
+    return NextResponse.json({ ok: true, imported: rows.length, sources: sources.map((s) => ({ source: s, n: rows.filter((r) => r.source === s).length })) });
+  }
   if (body.op !== "delete-source" || !body.source) return NextResponse.json({ error: "参数错误" }, { status: 400 });
   const admin = db();
   const { error, count } = await admin.from("knowledge").delete({ count: "exact" }).eq("source", body.source);

@@ -1,8 +1,9 @@
 "use client";
-// 授课工作台（上课投屏）：虚拟教室席位 + 实时学情 + 本节课流程与打点 + 对局状态 + 功能坞。
+// 授课工作台（上课投屏）：讲稿提示与进度（代替板书）+ 虚拟教室席位 + 实时学情 + 本节课流程与打点 + 对局状态 + 功能坞。
 // 屏幕上只出现席位号与虚拟头像，不出现学生姓名；所有数字来自数据库真实记录，每 8 秒刷新。
 import { useCallback, useEffect, useMemo, useState } from "react";
 import FormalBar from "@/components/teacher/FormalBar";
+import PromptBoard from "@/components/teacher/PromptBoard";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import type { CampusTeam } from "@/components/campus/Campus3D";
@@ -84,6 +85,7 @@ export default function LivePage() {
         {d?.lesson && now > 0 && <span style={{ fontSize: 14.5, color: "#C2410C" }}>已上课 {mmss(now - started)}</span>}
       </div>
       <FormalBar klass={klass} unit={d?.lesson?.unit_no || unit} lessonOpen={!!d?.lesson} onDone={load} />
+      <PromptBoard unit={d?.lesson?.unit_no || unit} started={started} now={now} lessonId={d?.lesson?.id} />
       {err && <div style={{ color: `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))`, margin: "8px 4px" }}>{err}</div>}
       <div style={{ display: "grid", gridTemplateColumns: "minmax(200px,250px) minmax(0,1fr) minmax(230px,290px)", gap: 12, marginTop: 12 }} className="live-grid">
         {/* 左：班级概况与学情 */}

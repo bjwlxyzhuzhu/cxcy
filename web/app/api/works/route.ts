@@ -31,6 +31,17 @@ function latestWorks(c: Sqlite): Work[] {
 const isMember = (c: Sqlite, userId: string, w: { user_id: string; project_id: string | null }) =>
   w.user_id === userId || (!!w.project_id && !!c.prepare("select 1 from project_members where project_id = ? and user_id = ?").get(w.project_id, userId));
 
+// 作品所属小组：组号、组长、组员（只露姓，如“张*”；不显示学号和全名）
+const mask = (n: string | null) => { const t = (n || "").trim(); return t ? `${[...t][0]}*` : "同学"; };
+function teamOf(c: Sqlite, projectId: string | null) {
+  if (!projectId) return null;
+  const p = c.prepare("select group_no from projects where id = ?").get(projectId) as { group_no: number | null } | undefined;
+  const ms = c.prepare(
+    `select m.role, f.name from project_members m left join profiles f on f.id = m.user_id where m.project_id = ? order by m.role = 'owner' desc, m.joined_at`
+  ).all(projectId) as { role: string; name: string | null }[];
+  return { group_no: p?.group_no ?? null, lead: ms.filter((m) => m.role === "owner").map((m) => mask(m.name))[0] || "", members: ms.filter((m) => m.role !== "owner").map((m) => mask(m.name)), count: ms.length };
+}
+
 export async function GET() {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "未登录" }, { status: 401 });
@@ -46,7 +57,7 @@ export async function GET() {
     const mine = isMember(c, user.id, w);
     const myReview = (c.prepare("select * from work_reviews where work_id = ? and reviewer_id = ?").get(w.id, user.id) as ReviewRow | undefined) || null;
     return {
-      id: w.id, title: w.title, version: w.version, url: w.url, stage: w.stage, note: w.note, screenshot: w.screenshot, project: w.project || "个人作品", project_id: w.project_id,
+      id: w.id, title: w.title, version: w.version, url: w.url, stage: w.stage, note: w.note, screenshot: w.screenshot, project: w.project || "个人作品", project_id: w.project_id, team: teamOf(c, w.project_id),
       mine, myReview,
       stats: { reviews: q.length, tried: rs.filter((r) => r.tried).length, avg: q.length ? Math.round((q.reduce((s, r) => s + Number(r.rating), 0) / q.length) * 10) / 10 : null, adopted: rs.filter((r) => r.verdict === "adopted").length },
       // 只有作品团队能看到完整点评列表（点评者匿名编号）；其他人只看问题类型与亮点

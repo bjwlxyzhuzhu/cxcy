@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Stats = { knowledge: number; sources: { source: string; n: number }[]; cases: number; templates: number };
+type Stats = { knowledge: number; embedded?: number; sources: { source: string; n: number }[]; cases: number; templates: number };
 type CaseRow = { id: number; code: string; title: string; region: string | null; industry: string | null };
 type TplRow = { id: number; name: string; category: string | null; ext: string | null; size_kb: number | null; file: string | null };
 
@@ -41,6 +41,21 @@ export default function KnowledgeAdmin() {
     const data = await res.json().catch(() => ({}));
     if (res.ok) { setMsg(`✓ 已删除「${source}」${data.deleted} 块`); loadStats(); } else setMsg("✗ " + (data.error || res.status));
   }
+  // 导入知识包：本机 node scripts/export-knowledge.mjs 导出的 JSON，按来源整体替换
+  async function importPack(f: File | undefined) {
+    if (!f) return;
+    let rows: unknown[] = [];
+    try { const j = JSON.parse(await f.text()); rows = Array.isArray(j) ? j : j.rows; } catch { setMsg("✗ 不是有效的知识包 JSON"); return; }
+    if (!Array.isArray(rows) || !rows.length) { setMsg("✗ 知识包里没有知识块"); return; }
+    const srcs = [...new Set(rows.map((r) => String((r as { source?: string }).source || "")).filter(Boolean))];
+    if (!window.confirm(`导入 ${rows.length} 个知识块，来源：${srcs.join("、")}。
+同名来源的旧知识块会被替换，确定？`)) return;
+    setMsg("导入中…");
+    const res = await fetch("/api/admin/knowledge", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ op: "import", rows }) });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) { setMsg(`✓ 已导入 ${data.imported} 块（${(data.sources || []).map((x: { source: string; n: number }) => `${x.source} ${x.n}`).join("，")}）`); loadStats(); }
+    else setMsg("✗ " + (data.error || res.status));
+  }
   async function delCase(c: CaseRow) {
     if (!window.confirm(`删除案例《${c.title}》？`)) return;
     const error = await libOp({ op: "delete-case", id: c.id });
@@ -69,7 +84,8 @@ export default function KnowledgeAdmin() {
     <div>
       {msg && <div style={{ fontSize: 14, marginBottom: 12, color: msg.startsWith("✓") ? "var(--cyan)" : `color-mix(in srgb, #B91C1C, #fff var(--lift, 0%))` }}>{msg}</div>}
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-        <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>知识块（向量）</div><div style={{ fontSize: 26, fontWeight: 800, color: "var(--cyan)" }}>{stats?.knowledge ?? "—"}</div></div>
+        <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>知识块</div><div style={{ fontSize: 26, fontWeight: 800, color: "var(--cyan)" }}>{stats?.knowledge ?? "—"}</div>
+          <div style={{ fontSize: 13, color: "var(--mut)" }}>{stats?.embedded ? `其中 ${stats.embedded} 块有向量` : "无向量：AI 助教按关键词检索"}</div></div>
         <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>案例</div><div style={{ fontSize: 26, fontWeight: 800 }}>{stats?.cases ?? "—"}</div></div>
         <div style={card}><div style={{ fontSize: 15, color: "var(--mut)" }}>模板</div><div style={{ fontSize: 26, fontWeight: 800 }}>{stats?.templates ?? "—"}</div></div>
       </div>
@@ -85,7 +101,14 @@ export default function KnowledgeAdmin() {
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 14.5, color: "var(--mut)", marginTop: 8 }}>※ 新增知识请用入库脚本（含切块+向量化），后台只做查看与按来源清理。</div>
+        {(stats?.sources || []).length === 0 && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>知识库是空的。</div>}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
+          <label style={{ padding: "7px 14px", borderRadius: 10, border: 0, background: "linear-gradient(120deg,#0891B2,#2F5FD0)", color: "#fff", fontWeight: 800, fontSize: 14.5, cursor: "pointer" }}>
+            导入知识包（JSON）
+            <input type="file" accept=".json,application/json" style={{ display: "none" }} onChange={(e) => { importPack(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+          <span style={{ fontSize: 14, color: "var(--mut)" }}>在本机课件入库后，于 web 目录运行 <code>node scripts/export-knowledge.mjs</code> 导出 data/知识库包_日期.json，再在这里上传；同名来源整体替换。</span>
+        </div>
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>

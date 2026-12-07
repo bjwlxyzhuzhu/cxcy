@@ -11,7 +11,7 @@ import type { CardDraft, PreReview } from "@/lib/ontology/guide";
 
 type Ability = { key: string; label: string; score: number; count: number };
 type Item = {
-  id: string; name: string; members: number; teams: string; steps: StepStatus[]; current: number; done: number;
+  id: string; name: string; group_no: number | null; members: number; teams: string; steps: StepStatus[]; current: number; done: number;
   blockers: { key: string; text: string; n: number }[]; abilities: Ability[]; drafts: CardDraft[]; updated_at: string;
 };
 type Verifying = { id: string; text: string; evidence: string; evidence_url: string; team: string; prereview: PreReview };
@@ -29,6 +29,18 @@ export default function TeacherPage() {
   const [classes, setClasses] = useState<string[]>([]);
   const [klass, setKlass] = useState("");
   const [own, setOwn] = useState(false);
+  // 删除没有组号的项目（学生误领 FDE 项目、建错后没认领组号），释放里面的学生重新选组
+  async function cleanup(list: Item[]) {
+    if (!list.length) return;
+    const names = list.slice(0, 12).map((it) => `· ${it.name}（${it.members} 人${it.done ? `，已完成 ${it.done} 步` : ""}）`).join("\n") + (list.length > 12 ? `\n… 共 ${list.length} 个` : "");
+    if (!window.confirm(`删除下面这些没有组号的项目，并把里面的学生释放出来重新选组？\n\n${names}\n\n项目里的资料会一并删除（删除前自动备份）；已认领组号的项目不受影响。`)) return;
+    setBusy(true); setMsg("");
+    try {
+      const r = await api<{ removed: number; released: number; backup: string }>("/api/teacher/project-cleanup", { body: { ids: list.map((it) => it.id), confirm: true } });
+      setMsg(`✓ 已删除 ${r.removed} 个项目，释放 ${r.released} 名学生（已备份：${r.backup}）。学生进入“我的项目”即可重新选组。`);
+      await load();
+    } catch (e) { setMsg("✗ " + (e as Error).message); } finally { setBusy(false); }
+  }
 
   const load = useCallback(async () => {
     try {
@@ -123,7 +135,9 @@ export default function TeacherPage() {
           </div>
 
           <div id="panel">
-          <Section title="各项目进度与卡点" extra={<>{(["done", "doing", "todo"] as StepStatus[]).map((k) => <span key={k} style={{ fontSize: 14.5, color: "var(--mut)", display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: COLOR[k], border: "1px solid var(--line)" }} />{STEP_STATUS_LABEL[k]}</span>)}</>}>
+          <Section title="各项目进度与卡点" extra={<>{(() => { const un = (items || []).filter((it) => it.group_no == null); return un.length ? (
+              <button type="button" disabled={busy} onClick={() => cleanup(un)} title="删除所有没有组号的项目，释放里面的学生重新选组"
+                style={{ padding: "4px 12px", borderRadius: 8, border: `1px solid ${C.danger}`, background: "transparent", color: C.danger, cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 700 }}>清理未选组号的项目（{un.length}）</button>) : null; })()}{(["done", "doing", "todo"] as StepStatus[]).map((k) => <span key={k} style={{ fontSize: 14.5, color: "var(--mut)", display: "inline-flex", alignItems: "center", gap: 6 }}><span style={{ width: 14, height: 14, borderRadius: 3, background: COLOR[k], border: "1px solid var(--line)" }} />{STEP_STATUS_LABEL[k]}</span>)}</>}>
             {items === null && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>加载中…</div>}
             {items?.length === 0 && <div style={{ fontSize: 14.5, color: "var(--mut)" }}>还没有学生项目。学生在“项目工作台”新建项目后会出现在这里。</div>}
             <div style={{ display: "grid", gap: 10 }}>
@@ -147,6 +161,8 @@ export default function TeacherPage() {
                       {" "}<Link href={`/apply/ontology?project=${it.id}`} style={{ color: "var(--cyan)" }}>看本体</Link>
                       {it.drafts.length > 0 && <>{" · "}<button onClick={() => { setCardFor(cardFor === it.id ? "" : it.id); setCard(it.drafts[0]); }}
                         style={{ background: "none", border: "none", color: `color-mix(in srgb, #2F5FD0, #fff var(--lift, 0%))`, cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>起草干预卡</button></>}
+                      {it.group_no == null && <>{" · "}<button type="button" disabled={busy} onClick={() => cleanup([it])} title="没有组号：删除项目，把学生释放出来重新选组"
+                        style={{ background: "none", border: "none", color: C.danger, cursor: "pointer", fontFamily: "inherit", fontSize: 14, padding: 0 }}>删除并释放学生</button></>}
                     </span>
                   </div>
                   {cardFor === it.id && card && (
